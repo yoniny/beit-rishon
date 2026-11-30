@@ -2125,7 +2125,7 @@
           tombG.traverse((o) => { if (o.isMesh) o.userData.noPick = true; });
           ML.tombDoor = [ex5 + nx5 * FX, ty5 + 1, ez5 + nz5 * FX]; }
         // David's house (Nehemiah 12:37 "מעל לבית דויד"), and the tent he pitched for the ark until it went up to the Temple ("להעלות את־ארון
-        // ברית־יהוה מעיר דוד", I Kings 8:1) - the tent only before Solomon's house of God
+        // ברית־ה׳ מעיר דוד", I Kings 8:1) - the tent only before Solomon's house of God
         const davidG = new Group(), arkTent = new Group(); CG.add(davidG, arkTent);
         { const [dx2, dz2] = ML.davidAt, [dg0, dg1] = footMin(dx2, dz2, 22, 14, 0, 6), dy = dg0 - 0.5; H2.box(davidG, 22, dg1 + 9 - dy, 14, M2.stoneLight || M2.stone, dx2, dy, dz2); H2.box(davidG, 23, 0.6, 15, roofM, dx2, dg1 + 9, dz2); check(dx2, dz2, 22, 14, 0, dy);
           const tx2 = dx2 + 24, tz2 = dz2 + 2, ty2 = footMin(tx2, tz2, 11, 8, 0, 4)[0] - 0.2; const tm2 = new Mesh(new ConeGeometry(4.2, 5.5, 4, 1, true).rotateY(Math.PI / 4).translate(0, 2.75, 0), tentMs[0]); tm2.position.set(tx2, ty2, tz2); tm2.scale.set(1.4, 1, 1); tm2.castShadow = true; arkTent.add(tm2); ML.arkAt = [tx2, ty2, tz2]; }

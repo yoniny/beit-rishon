@@ -299,7 +299,7 @@
     const pad = 26;
     const cv = document.createElement("canvas");
     let c = cv.getContext("2d");
-    const lt = ui_labelText(c, text, font, fontSmall);
+    const lt = ui_labelText(c, ui_stripSrc(text), font, fontSmall);
     const tw = Math.max(8, Math.ceil(lt.w));
     cv.width = tw + pad * 2;
     cv.height = 48 + pad * 2;

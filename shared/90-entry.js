@@ -28,7 +28,10 @@
     const pad = 26;
     const cv = document.createElement("canvas");
     let c = cv.getContext("2d");
-    const lt = ui_labelText(c, text, font, fontSmall);
+    // LABEL_NO_SRC_501 (the user, 30.11.2026: the small source brackets in the floating titles - "אפשר לראות את זה בכרטיסיה"): the title
+    // carries no source; the card keeps all of them. ui_stripSrc takes only a source's bracket (a measure in brackets stays), and a title
+    // that is nothing but a bracket stays whole.
+    const lt = ui_labelText(c, ui_stripSrc(text), font, fontSmall);
     const tw = Math.max(8, Math.ceil(lt.w));
     cv.width = tw + pad * 2;
     cv.height = 48 + pad * 2;

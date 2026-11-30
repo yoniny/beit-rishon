@@ -53,5 +53,18 @@ for (const k of ['aliyot', 'ulamRambam', 'palace']) { if (!new RegExp('layers\\.
 for (const k of ['seaPlacement', 'kodeshLayout', 'kodeshOpinion', 'devirCenter']) { if (!new RegExp('shared\\.' + k + '\\s*=').test(others)) warn('no module sets ctx.shared.' + k); if (!ui.includes(k)) console.log('WARN: UI never references shared.' + k); }
 console.log('flyPoints defined:', [...fpKeys].sort().join(', '));
 console.log('flyPoints used by UI:', [...used].sort().join(', '));
+// DIVINE_NAME_501 (the user, 1.12.2026: "שם ה' כדאי לסנן את שם הויה שלא יופיע ככתבו"; his decision: ה\u05f3): no source file of either house,
+// and none of the shell's, may carry the four letters as written (with or without vowels and cantillation) - write ה\u05f3
+{
+  const NAME = /\u05D9[\u0591-\u05C7]*\u05D4[\u0591-\u05C7]*\u05D5[\u0591-\u05C7]*\u05D4/;
+  for (const d of ['src', 'src/slots', 'shared', 'shared/frag', 'sheni/src', 'sheni/src/slots', 'unified']) {
+    const dd = path.join(root, d);
+    if (!fs.existsSync(dd)) continue;
+    for (const f of fs.readdirSync(dd)) {
+      if (!/\.(js|json|md|html|txt)$/.test(f)) continue;
+      fs.readFileSync(path.join(dd, f), 'utf8').split('\n').forEach((ln, i) => { if (NAME.test(ln)) warn(d + '/' + f + ':' + (i + 1) + ' carries the divine name as written - write ה\u05f3'); });
+    }
+  }
+}
 console.log(problems ? problems + ' problem(s)' : 'OK: no blocking problems');
 process.exit(problems ? 1 : 0);
