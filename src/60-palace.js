@@ -3815,7 +3815,32 @@
       // THR_PILLS_461 (the user 26.11.2026: "תזיז את הכפתורים מהשני למיקום של הראשון"): the two pills off the king's head, beside the
       // throne's title "כסא שלמה" on the wall behind it (its label, wherever it stands), one on each side
       const titleL = palLabels.find((l) => l.text === "כסא שלמה");
-      const A1 = titleL ? [titleL.x - 5.2, titleL.y - 0.2, titleL.z] : thrAPI.anchors.ascent, A2 = titleL ? [titleL.x + 5.2, titleL.y - 0.2, titleL.z] : thrAPI.anchors.witnesses;
+      // THR_PILLS_SCREEN_501 (the user, 1.12.2026, with a picture: once the ascent ran, "עצור את העלייה" stood lower than "עדי שקר"): the pills
+      // stood 5.2 amot to the left and right of the title along the wall (the model's x) - level in the model, but from the oblique eye of the
+      // ascent's view the perspective lowered one of them. Now each keeps its place along the wall, an amah before it towards the eye, and is
+      // raised or lowered so that ON THE SCREEN it stands exactly at the title's height (the height h that gives it the title's y over z in
+      // the camera's own space); the mute pill 1.3 under the witnesses' pill as before. (Without the title: the old fixed places by the king.)
+      const thrT = new Vector3(), thrV = new Vector3(), thrP = new Vector3(), thrTc = new Vector3(), thrPc = new Vector3(), thrU = new Vector3();
+      const thrSide = (s, dy, out) => {
+        const cam = ctx.camera;
+        if (!titleL || !cam) return s < 0 ? thrAPI.anchors.ascent : thrAPI.anchors.witnesses;
+        thrT.set(titleL.x, titleL.y - 0.2, titleL.z);
+        thrV.copy(cam.position).sub(thrT);
+        const d = thrV.length();
+        if (d > 1e-6) thrT.addScaledVector(thrV, 1 / d);
+        thrP.set(thrT.x + 5.2 * s, thrT.y, thrT.z);
+        thrTc.copy(thrT).applyMatrix4(cam.matrixWorldInverse);
+        thrPc.copy(thrP).applyMatrix4(cam.matrixWorldInverse);
+        thrU.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
+        const den = thrU.y * thrTc.z - thrTc.y * thrU.z;
+        const h = Math.abs(den) > 1e-6 ? (thrTc.y * thrPc.z - thrPc.y * thrTc.z) / den : 0;
+        out[0] = thrP.x;
+        out[1] = thrP.y + Math.max(-3, Math.min(3, h)) + dy;
+        out[2] = thrP.z;
+        return out;
+      };
+      const thrA1 = [0, 0, 0], thrA2 = [0, 0, 0], thrA3 = [0, 0, 0];   // reused: no allocation per frame
+      const A1 = () => thrSide(-1, 0, thrA1), A2 = () => thrSide(1, 0, thrA2);
       (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push(   // 1.3.4: any switch stops the scene
         // DEMO_PAUSE_207: a paused scene still counts as running (a switch ends it); the bar resumes it or starts it again
         { id: "palaceThroneAscent", running: () => thrAPI.ascent.running || thrAPI.ascent.paused, stop: () => thrAPI.ascent.reset(),
@@ -3825,21 +3850,21 @@
       ctx.shared.modelButtons.push({
         id: "palaceThroneAscent", label: "הצג את עליית המלך לכסא", labelOn: "עצור את העלייה", maxDist: 150, layer: "palace",
         title: "מציג את עליית המלך לכסא (המלך בלבוש מלכות) לפי המדרש שנבחר בתפריט, תחת ״שיטות ומחלוקות״: בכל מעלה חוזר גלגל המנגנון — ״חוזר הגלגל בתוך המגנון״ (מדרש אבא גוריון) — והארי פושט את ידו והנשר את כנפו לקראת העולה, ״והארי, פושט את ידו של ימין, והנשר גפו של שמאל... והנשר פושט גפו של ימין, והארי ידו של שמאל״ (אבא גוריון; אסתר רבה א, יב ״עלה במעלה הראשונה והארי פושט לו יד, ובשניה נשר פושט לו יד״); ובסוף יונת הזהב פותחת את הארון ומביאה את ספר התורה אל ידו של המלך. לתרגום שני: בכל מעלה שתי החיות שבה פושטות לו יד (בראשונה השור והארי), הנשרים מושיבים אותו, הנשר הגדול מניח את הכתר, והאריות מזלפים בשמים. בסוף הכל חוזר למנוחה.",
-        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A1),
+        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A1()),
         get: () => thrAPI.ascent.running,
         set: (on) => { if (on) { if (thrAPI.ascent.start()) thrFly("throneSteps"); } else thrAPI.ascent.reset(); }
       });
       ctx.shared.modelButtons.push({
         id: "palaceThroneMute", label: "השתק את הרעש", labelOn: "השמע את הרעש", maxDist: 150, layer: "palace", keepDemos: true,   // 1.3.4: it controls the running scene
         title: "משתיק את רעש עדי השקר או מחזיר אותו. הרעש נשמע רק בעת הסצנה.",
-        anchor: () => (thrAPI.witnesses.running ? [A2[0], A2[1] - 1.3, A2[2]] : null),   // only while the scene runs, under its own pill
+        anchor: () => (thrAPI.witnesses.running ? thrSide(1, -1.3, thrA3) : null),   // only while the scene runs, under its own pill
         get: () => pal_witSound.muted,
         set: (on) => { pal_witSound.muted = !!on; if (on) pal_witSound.stop(); else if (thrAPI.witnesses.running) pal_witSound.start(); }
       });
       ctx.shared.modelButtons.push({
         id: "palaceThroneWitnesses", label: "עדי שקר — הכסא מרעיש", labelOn: "עצור את הרעש", maxDist: 150, layer: "palace",
         title: "כשעולים עדים להעיד לפני המלך, גלגלי המנגנון מסתובבים וכל החיות שבכסא נוהמות ומנפנפות — ״וכד הוון עלין סהדיא דיסהדון קדם מלכא שלמה הוו מנגניא פקעין גלגילא חזרין תורין געיין אריותא נהמין... למחטף לבהון דסהדיא דלא יסהדון סהדותא דשיקרא״ (תרגום שני לאסתר א, ב). כמה שניות, ואז הכל חוזר למנוחה.",
-        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A2),
+        anchor: () => (thrAPI.throneVersion.current === "pesukim" ? null : A2()),
         get: () => thrAPI.witnesses.running,
         set: (on) => { if (on) { thrAPI.witnesses.start(); } else thrAPI.witnesses.reset(); }   // 1.0.1-L (the user): the view stays where it is
       });

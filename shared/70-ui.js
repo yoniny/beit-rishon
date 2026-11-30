@@ -4403,6 +4403,42 @@ body.tm-measuring canvas{cursor:crosshair}
           },
           get: () => ulamOpen, set: (on) => setUlamCut(on)
         });
+        // ULAM_ENTER_501 (the user, 30.11.2026: "ניסיתי הרבה זמן להכנס לתוך האולם"; 1.12.2026, of a clear button: "כן"): ENTERING THE ULAM.
+        // A house that describes its ulam (ctx.shared.ulamEnter = { door, outside, inside, box: [x0, x1, z0, z1, y0, y1], maxDist }) gets a
+        // pill in its doorway, seen from the east: the eye flies to the threshold at a man's height and on through the doorway into the hall,
+        // where dragging turns the view in place (under a roof the controls are in "look"). Inside, the pill ("יציאה מן האולם") floats before
+        // the eye and takes it back to the threshold. Nothing is opened or hidden: the eye walks in through the open doorway. Walk mode, if on,
+        // is switched off first (the flight and the walking would pull the eye two ways).
+        if (ctx.shared.ulamEnter && ctx.shared.ulamEnter.door) {
+          const U = ctx.shared.ulamEnter;
+          const inU = (p) => p.x > U.box[0] && p.x < U.box[1] && p.z > U.box[2] && p.z < U.box[3] && p.y > U.box[4] && p.y < U.box[5];
+          const fwdU = new Vector3();
+          let enterT = 0;
+          reg({
+            id: "ui-ulam-enter", label: "כניסה לאולם", labelOn: "יציאה מן האולם", maxDist: U.maxDist || 220,
+            title: "נכנס לתוך האולם בגובה אדם, דרך הפתח. בפנים — גרירה בעכבר מסובבת את המבט סביב. לחיצה נוספת — יציאה אל הפתח.",
+            get occlude() { return !inU(camP()); },   // inside, the pill floats before the eye: nothing can hide it
+            anchor: () => {
+              const c = camP();
+              if (inU(c)) {
+                ctx.camera.getWorldDirection(fwdU);
+                return [c.x + fwdU.x * 5, c.y + fwdU.y * 5 - 1.5, c.z + fwdU.z * 5];
+              }
+              return c.x > U.door[0] + 0.5 ? U.door : null;   // from the east only: the doorway's face
+            },
+            get: () => inU(camP()),
+            set: (on) => {
+              clearTimeout(enterT);
+              try { if (ctx.shared.walkMode && ctx.shared.walkMode.on) ctx.shared.walkMode.set(false); } catch (_) {}
+              if (!on) { fly(U.outside.pos, U.outside.target, 1500); return; }
+              const c = camP(), o = U.outside.pos, far = Math.hypot(c.x - o[0], c.y - o[1], c.z - o[2]);
+              if (far < 4) { fly(U.inside.pos, U.inside.target, 1700); return; }
+              const d1 = Math.max(1400, Math.min(3200, 900 + 8 * far));
+              fly(U.outside.pos, U.outside.target, d1);
+              enterT = setTimeout(() => fly(U.inside.pos, U.inside.target, 1700), d1 + 150);
+            }
+          });
+        }
         // the boards of the roofing of בית יער הלבנון (ctx.forestBoardsCut) - seen from above, with the palace layer on.
         // 1.0.1-K review (palace-courts-5): the tooltip follows the reading shown (a getter: the renderer reads b.title every frame and
         // re-sets the tip only when it changes; two constant strings, no allocation) - Rashi: without the 45 boards and the thin boards

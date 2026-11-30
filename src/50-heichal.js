@@ -1642,7 +1642,13 @@
         const m = tm_copper(hex, rough, { glow: 0.6, raw: hex === 0xffffff });
         return Object.assign(m, extra || {});
       };
-      const shaftMat = copper(0xf2a477, 0.28);                  // the smooth shaft (the book)
+      // COPPER_SHAFT_501 (the user, 30.11.2026: "הצבע של הנחושת בעמודים יהיה יותר יפה, כמו המכונות או כמו הצבע העיטורים עצמם למעלה";
+      // 1.12.2026: "תשווה לפי הספר מקרא מפורש"): the shaft was the lightest copper of the model (0xf2a477) - re-hued it stood at the yellow
+      // end, and its shaded side read mustard-brown (the render #a4641c) where the book's pillar (p. כז) darkens to red-brown (#8e341e,
+      // #6a2e1e) round an orange middle (#d16731..#e27935). Now a middle tone of the bases' and the capital's family (0xd08050 -> hue 22.6,
+      // lightness .5, the book's middle): the same hue going red in the shade; polished as the capital (0.32). (0xc4844a, the bases' own,
+      // rendered #b5511f..#933b15 - a little darker and redder than the book's shaft.)
+      const shaftMat = copper(0xd08050, 0.32);                  // the smooth shaft (the book)
       const capMat = atlasMap                                   // the weave and the roses: the atlas colours, a glow that follows them
         ? copper(0xffffff, 0.36, { map: atlasMap, bumpMap: atlasBump, bumpScale: 2.2, emissiveMap: atlasMap })
         : copper(0xd98a55, 0.4);
@@ -1653,7 +1659,10 @@
       const basinMat = copper(0x8a4a22, 0.5, { metalness: 0.7 });   // the lower basin between the roses (the book: dark)
       basinMat.emissive.set(tm_copperHex(0x2a1006));
       basinMat.emissiveIntensity = 1;
-      const pomMat = copper(0xf5ad80, 0.3);                     // the pomegranates
+      // COPPER_SHAFT_501 (the user, 1.12.2026, with a picture of the capital's two rows of beads: "זה גם לתקן לנחושת"): the pomegranates
+      // were the lightest tone of the model (0xf5ad80) - re-hued they read yellow, as gold. Now the shaft's copper (the book's capital, p. כח:
+      // its pomegranates one copper with the net and the roses).
+      const pomMat = copper(0xd08050, 0.3);                     // the pomegranates
       const chainMat = copper(0xb06030, 0.42);                  // the chains
       chainMat.emissive.set(tm_copperHex(0x2a1006));
       // ---- geometry ----
@@ -2666,6 +2675,15 @@
       // 1.0.1-L (verifier): the target stood inside the closed chambers (x -70: the ray met the chamber wall at 135.5 of its 147.4); now 0.1 before that wall's outer face (x -80.5)
       heichalWest: { pos: [-200, 60, -60], target: [-80.6, 25, 0] }
     });
+    // ULAM_ENTER_501 (70-ui.js): the ulam for the pill "כניסה לאולם" - the doorway (10 x 22, its outer face x 18.5, the floor 12), the
+    // threshold at a man's height (3 amot), the hall inside (x 2.5..12.5 behind its front wall, z +-10), the eye level (the controls do not look up)
+    ctx.shared.ulamEnter = {
+      door: [18.9, 17, 0],
+      outside: { pos: [19.4, 14.6, 0], target: [2.5, 14.4, 0] },   // on the top tread (y 11.5: the steps rise 0.5 a tread from x 24.5 to 18.5)
+      inside: { pos: [11.2, 15.0, 0], target: [2.5, 14.8, 0] },
+      box: [2.5, 18.5, -10, 10, 12, 42],
+      maxDist: 150
+    };
     // 1.3.4: in the Rambam's reading (his strips to z 35 and the galleries to 42) the section's eye stands 30 from the cut and looks at z 26
     Object.defineProperty(ctx.shared.flyPoints, "yatziaSection", {
       configurable: true, enumerable: true,

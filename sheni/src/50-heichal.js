@@ -355,6 +355,16 @@
         under: () => !!(ctx2.shared.camUnder && ctx2.shared.camUnder(ctx2.ulamOpenCut))
       });
     }
+    // ULAM_ENTER_501 (70-ui.js; the user, 30.11.2026: "ניסיתי הרבה זמן להכנס לתוך האולם"): the ulam for the pill "כניסה לאולם" - its doorway
+    // 20 x 40 (Middot 3:7; its outer face x 17.5, the floor 22 = LV.HEI), low in the opening (the pill "פתח את האולם" stands over it, y 66.5); the
+    // threshold on the top landing at a man's height (3 amot); the hall inside (x 1.5..12.5, behind the front wall of 5, Middot 4:7), the eye level
+    ctx2.shared.ulamEnter = {
+      door: [18.6, 27.5, 0],
+      outside: { pos: [20.2, 25.2, 0], target: [1.5, 25.0, 0] },
+      inside: { pos: [11.0, 25.2, 0], target: [1.5, 25.0, 0] },
+      box: [1.5, 17.5, -50, 50, LV.HEI, LV.HEI + 90],
+      maxDist: 150
+    };
     // 1.8.0 (the user: "מתג רוחב האולם ב־3 הקריאות, מבט מלמעלה שיראו ההבדלים"): the Tiferet Yisrael's reading (Middot 4:7, Yachin 70-72) as a
     // third: the fifteen amot by which the ulam exceeds the house on each side are its wall, 5 (z 45..50), and a room, 10 north-south by 11
     // east-west ("והוא היה נקרא בית החליפות אותו רווח של י׳ אמה מצפון לדרום וי״א אמה ממזרח למערב... היה חדר מכאן ומכאן"), where each
