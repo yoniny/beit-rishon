@@ -5131,7 +5131,7 @@ body.tm-measuring canvas{cursor:crosshair}
           // 1.2.1 (the user): only THIS version's list, whatever was seen before (the older lists stay in the table for the record)
           const vers = UI_NEWS_VERS.filter((v) => v[0] === ver);
           void known;
-          t.textContent = known ? "מה חדש בגרסה " + ver : "מה חדש בתוסף";
+          t.textContent = "מה חדש בגרסה " + ver;   // 4.7.0: only this version is kept (UI_NEWS_VERS)
           const ul = document.createElement("ul");
           for (const [vv, its] of vers) {
             if (vers.length > 1) {
