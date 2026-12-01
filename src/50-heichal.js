@@ -2316,7 +2316,7 @@
       ctx.layers.aliyot = gA;
       const A0 = TOP, AT = F + 120;                            // 46 .. 132: on the house's cedars, up to 120 over the floor
       const ax0 = wx[3], ax1 = E, acx = (ax0 + ax1) / 2;       // -67.5 .. 18.5
-      layerLabel(gA, "העליות: הבית כולו 120 אמה (דברי הימים ב ג, ד לפי רש\"י)", acx, AT + 4, 0, 5);
+      layerLabel(gA, "העליות: הבית כולו 120 אמה (דברי הימים ב ג, ד לפי רש״י)", acx, AT + 4, 0, 5);
       let aliyotBuilt = false;
       const open = { on: false, walls: [] };
       const buildAliyot = () => {
@@ -2460,7 +2460,7 @@
           for (const x of [-70, -56, -42, -28, -14]) wm.push(hei_m4(x, WIN_Y, s * (ZW + 0.05)));
         }
         hei_inst(gR, new BoxGeometry(1.5, 2, 0.12), dark, wm, false);
-        layerLabel(gR, "האולם לשיטת הרמב\"ם: הבליטה נמשכת לכל אורך הבית", -40, ROOF + 5, ZW + 3, 4);
+        layerLabel(gR, "האולם לשיטת הרמב״ם: הבליטה נמשכת לכל אורך הבית", -40, ROOF + 5, ZW + 3, 4);
       } catch (e) {
         console.warn("[heichal] ulamRambam layer:", e && e.message);
       }
