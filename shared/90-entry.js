@@ -991,19 +991,19 @@
     let h = Math.round(Math.max(200, Math.min(420, W * 0.26)) * 0.62);
     h = Math.max(72, Math.min(h, H - 56 - 214));
     const w = Math.round(h / 0.62);
-    const first = ent_wm.view === "first";
+    const first = ent_wm.view === "first" || !!ent_wm.tight;   // WALK_UNDER_470: while tight, as in the view through his eyes
     el.style.width = (first ? 150 : w) + "px"; el.style.height = (first ? 44 : h) + "px";
     el.style.borderColor = first ? "transparent" : "rgba(255,210,90,.9)"; el.style.boxShadow = first ? "none" : "0 2px 10px rgba(0,0,0,.45)";
     if (el.firstChild) el.firstChild.style.display = first ? "none" : "block";
     const bt = el.querySelector("#tm-walk-view");
-    if (bt) bt.textContent = first ? "מבט מבחוץ — הדמות והתמונה הקטנה" : "מבט מן העיניים";
+    if (bt) bt.textContent = ent_wm.view === "first" ? "מבט מבחוץ — הדמות והתמונה הקטנה" : "מבט מן העיניים";
     return { x: 12, y: 56, w, h, W, H };   // (under the top bar)
   }
   // WALK_PIP_470: the small picture's rectangle while it is drawn - the model's pills keep off it (70-ui.js place; ctx.shared.walkPipRect)
-  function ent_walkerPipRect() { return ent_wm.on && ent_wm.view === "third" && !ent_xr.on && ent_wm.pipEl ? ent_walkerPipSize() : null; }
+  function ent_walkerPipRect() { return ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on && ent_wm.pipEl ? ent_walkerPipSize() : null; }
   function ent_walkerView(v) {
     ent_wm.view = v === "first" ? "first" : "third";
-    if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third";
+    if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third" && !ent_wm.tight;
     ent_walkerPipSize();
     ent_walkerCam(true);
     if (ent_wm.on && ctx && ctx.shared && typeof ctx.shared.xcardPlace === "function") { try { ctx.shared.xcardPlace(); } catch (_) {} }   // WALK_CARD_470: the small picture's size changed
@@ -1021,14 +1021,37 @@
       const back = 10.5, up = 3.8 - W.pitch * 4;   // behind and above him: he low in the picture, the way before him seen
       const want = ent_wv.c.set(W.x - f.x * back, eyeY + up, W.z - f.z * back), head = ent_wv.d.set(W.x, eyeY - 0.2, W.z);
       // a wall or a roof between his head and the eye: the eye before it
+      // WALK_UNDER_470: and when that leaves the eye closer than 3 amot to his head (4 to leave it again), first a steeper eye - up and back
+      // over him; failing that too (a low roof over him), the view through his own eyes until there is room again ("tight": his figure and
+      // the small picture - which would show the same - are not drawn; the view he chose, V, stays as it was)
+      let tight = false;
       try {
         const dir = want.clone().sub(head), L = dir.length(); dir.divideScalar(L);
         const ray = cam.ray || (cam.ray = new Raycaster()); ray.camera = camera; ray.set(head, dir); ray.near = 0.3; ray.far = L;
         const h = ent_intersect.first(ray, ent_solids(false));
-        if (h) want.copy(head).addScaledVector(dir, Math.max(1.2, h.distance - 0.4));
+        if (h) {
+          const room = W.tight ? 4 : 3, d1 = Math.max(1.2, h.distance - 0.4);
+          if (d1 >= room) want.copy(head).addScaledVector(dir, d1);
+          else {
+            const w2 = ent_wv.e || (ent_wv.e = new Vector3());
+            w2.set(W.x - f.x * 4.5, eyeY + 9, W.z - f.z * 4.5);
+            const dir2 = w2.sub(head), L2 = dir2.length(); dir2.divideScalar(L2);
+            ray.set(head, dir2); ray.far = L2;
+            const h2 = ent_intersect.first(ray, ent_solids(false)), d2 = h2 ? Math.max(1.2, h2.distance - 0.4) : L2;
+            if (d2 >= room) want.copy(head).addScaledVector(dir2, d2);
+            else tight = true;
+          }
+        }
       } catch (_) {}
-      if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 0.25);
-      q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
+      if (tight !== !!W.tight) { W.tight = tight; if (W.fig) W.fig.visible = W.on && W.view === "third" && !tight; ent_walkerPipSize(); snap = true; }
+      if (tight) {
+        ent_walkerDir(f, W.pitch);
+        p.copy(e);
+        q.copy(e).addScaledVector(f, 12);
+      } else {
+        if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 0.25);
+        q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
+      }
     }
     camera.lookAt(q);
   }
@@ -1104,7 +1127,12 @@
       // WALK_START_470 (the scan: from the first view - the house's middle under it - he started inside the closed house): from far off
       // (90 amot and more) he starts before what the view looks at - on the first floor with no roof over it, from the view's point toward
       // the eye - facing it; from near, under the view's point as before
-      if (p.distanceTo(q) > 90) {
+      // WALK_UNDER_470 (the scan of 1.12.2026: from the place "המזבח" of Beit Sheni, 85 amot off, he started under the ramp's head - inside
+      // the altar's structure, the eye behind him one amah from the ramp): from near too, when the floor under the view's point has a roof
+      // over it and the eye has none (the view looks from outside at a point under a ramp or an overhang), he starts as from far - on the
+      // first open floor toward the eye. An eye inside a house (its rooms seen from within) - under the view's point, as before
+      const under = p.distanceTo(q) <= 90 && Number.isFinite(fy) && ent_roofed(new Vector3(q.x, fy + ent_wm.eye, q.z)) && !ent_roofed(p);
+      if (p.distanceTo(q) > 90 || under) {
         const hx = p.x - q.x, hz = p.z - q.z, hl = Math.hypot(hx, hz) || 1, at = new Vector3();
         let d0 = -1;
         for (let d = 0; d <= 70; d += 2.5) {
@@ -1112,16 +1140,37 @@
           if (!Number.isFinite(y)) continue;
           if (!ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; d0 = d; break; }
         }
+        // WALK_DOWN_470 (the scan of 1.12.2026: from the far view of "מזבח הנחושת" he started on the altar's ledge, six amot over the
+        // court): when the view's point itself stands on an open floor raised over the ground before it (the altar's top, its ledges), he
+        // starts on that ground - the first point out from there whose floor is within WALK_UP of the lowest floor that goes on (three
+        // samples, five amot, within WALK_UP: not a pit) in the next thirty amot toward the eye; and the fourteen amot further out keep to
+        // that floor (WALK_UP, not 8). Out of a roofed house (d0 > 0, the threshold first) - as before
+        let tol = 8;
+        if (d0 === 0) {
+          tol = WALK_UP;
+          const ys = [];
+          for (let d = 0; d <= 30; d += 2.5) { const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d; ys.push([d, ent_walkerFloor(sx, sz, q.y + 1.2), sx, sz]); }
+          let low = Infinity;
+          for (let i = 0; i + 2 < ys.length; i++) {
+            const a = ys[i][1], b = ys[i + 1][1], c = ys[i + 2][1];
+            if (Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && Math.max(a, b, c) - Math.min(a, b, c) <= WALK_UP && a < low) low = a;
+          }
+          if (fy > low + WALK_UP) {
+            for (const [d, y, sx, sz] of ys) {
+              if (Number.isFinite(y) && y <= low + WALK_UP && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; d0 = d; break; }
+            }
+          }
+        }
         // and some fourteen amot further out, where the floor goes on - the house before him, not its wall at his nose (the first open
         // floor is often the threshold itself)
         for (let d = d0 + 14; d0 >= 0 && d > d0; d -= 2) {
           const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
-          if (Number.isFinite(y) && Math.abs(y - fy) < 8 && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
+          if (Number.isFinite(y) && Math.abs(y - fy) < tol && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
         }
       }
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
       if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
-      Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null });
+      Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
       ent_walkerFig();
       controls.enabled = false;
       ent_walkerPip(true);
@@ -2629,7 +2678,7 @@
       if (!ent_xr.on) ent_hq.frame();   // VR_470: the plain drawing in the headset
       if (ent_load.printed) {
         renderer.render(scene, camera);
-        if (ent_wm.on && ent_wm.view === "third" && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
+        if (ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
         renderer.render(scene, camera);
