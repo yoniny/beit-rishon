@@ -104,7 +104,7 @@
 //@@begin tour_CSS
 #tm-tour-box .opts{display:none;flex-wrap:wrap;gap:4px 9px;padding:6px 12px 1px;flex:none;font-size:11px;color:var(--tm-ui-dim,#c4b28c)}
 #tm-tour-box .opts.on{display:flex}
-#tm-tour-box .opts .og{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#tm-tour-box .opts .og{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;white-space:nowrap}   /* CHIP_WRAP_480 (the scan: at 800x600 "ר׳ יוסי בר״י" was cut at the box's edge): a group's chips wrap */
 #tm-tour-box .opts .og b{font-weight:600;color:var(--tm-ui-accent,#ddb965);margin-left:2px}
 #tm-tour-box .opts button{background:var(--tm-ui-btn,rgba(201,168,76,.13));border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));color:var(--tm-ui-ink,#f0e4c8);border-radius:6px;padding:1px 7px;font:inherit;line-height:1.5;cursor:pointer}
 #tm-tour-box .opts button:hover{background:rgba(201,168,76,.3)}

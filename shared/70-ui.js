@@ -599,7 +599,7 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-foot{margin-top:8px;font-size:10px;color:var(--tm-ui-dim);text-align:center}
 #tm-nav{position:fixed;bottom:14px;left:90px;z-index:30;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 108px);direction:ltr}   /* NAV_ROW_470 (the scan of 1.12.2026): from 90 px (78 until now) - a wrapped row began inside the compass's circle (58 px scaled 1.25: to 84.5 px) */
 #tm-nav button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-ink);font-size:14px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);touch-action:none;user-select:none;-webkit-user-select:none}
-#tm-nav button:hover{background:rgba(201,168,76,.28)}
+#tm-nav button:hover{background:linear-gradient(rgba(201,168,76,.28),rgba(201,168,76,.28)),rgba(var(--tm-ui-rgb),.88)}   /* HOVER_INK_480 */
 #tm-nav button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-nav .sp{width:5px}
 #tm-nav button.tm-txt{width:auto;padding:0 9px;border-radius:13px;font:11.5px 'Segoe UI',Arial,sans-serif;direction:rtl;white-space:nowrap}
@@ -612,10 +612,10 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-nav .tm-sec button.tm-txt{width:auto;padding:0 7px;height:20px;font-size:11px}
 #tm-nav button#tm-nav-walk.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-nav .tm-grp.off{opacity:.55}
-#tm-nav #tm-reset-all{display:none;background:rgba(201,168,76,.42);color:#fff2c8;border-color:rgba(201,168,76,.8)}
-#tm-nav #tm-reset-all:hover{background:rgba(201,168,76,.6)}
+#tm-nav #tm-reset-all{display:none;background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}   /* HOVER_INK_480 (the scan of 4.8.0: pale gold with near-white letters, 1.5:1 over a light model): solid gold, dark letters */
+#tm-nav #tm-reset-all:hover{background:var(--tm-ui-on);filter:brightness(1.12)}
 .tm-pill{position:fixed;z-index:28;display:none;left:0;top:0;transform:translate(-50%,-50%);padding:4px 11px;border-radius:14px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-title);font:12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
-.tm-pill:hover{background:rgba(201,168,76,.35)}
+.tm-pill:hover{background:linear-gradient(rgba(201,168,76,.3),rgba(201,168,76,.3)),rgba(var(--tm-ui-rgb),.92)}   /* HOVER_INK_480: the gold over the brown, not over the model - the light letters stay readable over a light wall */
 .tm-pill.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-tip{position:fixed;z-index:120;display:none;max-width:280px;padding:6px 10px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.95);color:#efe3b8;font:12px/1.5 'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:normal}
 #tm-measure-out{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:31;background:rgba(var(--tm-ui-rgb),.9);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-title);padding:6px 12px;border-radius:8px;font-size:12px;display:none;direction:rtl;text-align:center;pointer-events:none;max-width:92vw}
