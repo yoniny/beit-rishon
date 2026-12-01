@@ -1197,6 +1197,16 @@
     flyTo(pos, target, dur, opts);
     ent_wm.resume = was;
   }
+  function ent_walkViewStart(p, q) {   // WALK_VIEW_472: the walk's own start of the view the eye stands at, or null
+    const F = ctx && ctx.shared && ctx.shared.flyPoints;
+    if (!F) return null;
+    for (const k in F) {
+      const w = F[k];
+      if (!w || !Array.isArray(w.walk) || !Array.isArray(w.pos) || !Array.isArray(w.target)) continue;
+      if (Math.hypot(p.x - w.pos[0], p.y - w.pos[1], p.z - w.pos[2]) < 4 && Math.hypot(q.x - w.target[0], q.y - w.target[1], q.z - w.target[2]) < 4) return w.walk;
+    }
+    return null;
+  }
   function ent_walkModeSet(on) {
     on = !!on;
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
@@ -1213,8 +1223,13 @@
       const v = cam.tmp.copy(q).sub(p); v.y = 0;
       if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
       v.normalize();
-      const yaw = Math.atan2(v.x, v.z);
+      let yaw = Math.atan2(v.x, v.z);
       let x = q.x, z = q.z, fy = ent_walkerFloor(q.x, q.z, q.y + 1.2);
+      // WALK_VIEW_472 (the user, 1.12.2026 21:15, "4. כן": from the view "העזרה" of Beit Sheni he started in the pocket by the walk to the
+      // yesod; he starts in the open court before the altar): a view of ctx.shared.flyPoints may say where the walk starts from it -
+      // walk: [x, z, yaw] - while the eye still stands at that view (a few amot of slack: the flight's end, the camera's own corrections)
+      const vw = ent_walkViewStart(p, q), vwY = vw ? ent_walkerFloor(vw[0], vw[1], q.y + 3) : NaN;
+      if (vw && Number.isFinite(vwY)) { x = vw[0]; z = vw[1]; fy = vwY; yaw = vw[2]; }
       // WALK_START_470 (the scan: from the first view - the house's middle under it - he started inside the closed house): from far off
       // (90 amot and more) he starts before what the view looks at - on the first floor with no roof over it, from the view's point toward
       // the eye - facing it; from near, under the view's point as before
@@ -1222,8 +1237,8 @@
       // the altar's structure, the eye behind him one amah from the ramp): from near too, when the floor under the view's point has a roof
       // over it and the eye has none (the view looks from outside at a point under a ramp or an overhang), he starts as from far - on the
       // first open floor toward the eye. An eye inside a house (its rooms seen from within) - under the view's point, as before
-      const under = p.distanceTo(q) <= 90 && Number.isFinite(fy) && ent_roofed(new Vector3(q.x, fy + ent_wm.eye, q.z)) && !ent_roofed(p);
-      if (p.distanceTo(q) > 90 || under) {
+      const under = !vw && p.distanceTo(q) <= 90 && Number.isFinite(fy) && ent_roofed(new Vector3(q.x, fy + ent_wm.eye, q.z)) && !ent_roofed(p);
+      if (!(vw && Number.isFinite(vwY)) && (p.distanceTo(q) > 90 || under)) {
         const hx = p.x - q.x, hz = p.z - q.z, hl = Math.hypot(hx, hz) || 1, at = new Vector3();
         let d0 = -1;
         for (let d = 0; d <= 70; d += 2.5) {
