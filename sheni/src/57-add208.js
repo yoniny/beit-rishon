@@ -2686,7 +2686,7 @@
       AG.userData.noPickTree = true;   // NOPICK_TREE_470: the walkers are no floor (the floor under them is taken with them hidden too: mkPath)
       const altDz = () => { const AP = SH.altarPlace; return AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; };
       const F = LV.KOH, YT = F + 1;   // the yesod's top
-      const AR = { circuit: "priests", built: false, walkers: { priests: [], all: [] }, t0: 0 };
+      const AR = { circuit: "priests", built: false, walkers: { priests: [], all: [] }, t0: 0, pausedAt: null };
       const trunkM = new MeshStandardMaterial({ color: 0x6d6a3e, roughness: 0.85 });
       const leafM = new MeshStandardMaterial({ color: 0x6f9a52, roughness: 0.8, side: DoubleSide });
       const leafIM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: DoubleSide });
@@ -2864,7 +2864,7 @@
       // the way's direction: on the south side eastward, then north on the east side - the altar on the left, as one who turns to the
       // right from the ramp and goes round (a model choice: the Mishnah does not say). The walkers are in AG, which carries the place's shift
       const pose = () => {
-        const t = (performance.now() - AR.t0) / 1000, sp = 2.4;
+        const t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000, sp = 2.4;   // ARAVAH_PAUSE_470: held while paused
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         const gap = pathNow().len / list.length;
@@ -2890,12 +2890,18 @@
       };
       SH.features = SH.features || {};
       SH.features.aravah = { key: "aravah", timed: false, isOn: () => AG.visible,
-        on: () => { build(); sync(); AR.t0 = performance.now(); AG.visible = true; tefOn(true); pose(); },
-        off: () => { AG.visible = false; tefOn(false); } };
+        on: () => { build(); sync(); AR.t0 = performance.now(); AR.pausedAt = null; AG.visible = true; tefOn(true); pose(); },
+        off: () => { AG.visible = false; AR.pausedAt = null; tefOn(false); } };
       // DEMO_STOP_G (the user, 23.11.2026 01:18: "הדגמת הערבה לא נעצרה, למרות שאני בכרכוב בכלל"): the circuit is a demonstration like the others -
       // any switch, place or view (90-entry.js: the click that calls stopDemos) ends it and takes its figures away; its own place and row turn
       // it on again after that click
-      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", running: () => AG.visible, stop: () => SH.features.aravah.off() });
+      // ARAVAH_PAUSE_470 (the scan of 1.12.2026: the circuit had no bar of its own - the bar is built for a demonstration that can pause): as
+      // the other demonstrations of this file (simcha-shoeva) - pause, resume, paused, restart; the circuit's clock held while it is paused
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", running: () => AG.visible, stop: () => SH.features.aravah.off(),
+        pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
+        resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
+        paused: () => AR.pausedAt != null,
+        restart: () => { SH.features.aravah.off(); SH.features.aravah.on(); } });
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         if (!AG.visible) return;
         sync();
