@@ -575,6 +575,7 @@
       ctx.layers.aravahDemo = AG;
       const YT = AZ + 1;   // the yesod's top
       const AR = { circuit: "priests", built: false, walkers: { priests: [], all: [] }, t0: 0 };
+      const AR_SP = 2.4;   // ROUND_HOLD_470: the walkers' pace on the way, amot a second (pose; roundLeft below)
       const trunkM = new MeshStandardMaterial({ color: 0x6d6a3e, roughness: 0.85 });
       const leafM = new MeshStandardMaterial({ color: 0x6f9a52, roughness: 0.8, side: DoubleSide });
       const leafIM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: DoubleSide });
@@ -706,7 +707,7 @@
         return [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u, Math.atan2(a[0] - c[0], a[1] - c[1])];   // walking toward smaller s
       };
       const pose = () => {
-        const t = (performance.now() - AR.t0) / 1000, sp = 2.4;
+        const t = (performance.now() - AR.t0) / 1000, sp = AR_SP;
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         if (!list.length || !PATH) return;
@@ -739,7 +740,10 @@
       // DEMO_PAUSE_ARAVAH_420: and the bar of the demonstrations - "השהה" holds the circuit where it is (the figures stay), "המשך" goes on from
       // there, "מההתחלה" starts it again
       AR.pausedAt = null;
+      // ROUND_HOLD_470 (the scan of 1.12.2026, V-B-25: the reading's slide that turned it on stood two minutes - the engine's cap): roundLeft() -
+      // the seconds left of the present circuit (the way's length at the walkers' pace), so that a slide of the presentation shows one circuit
       (ctx.shared.demoStops || (ctx.shared.demoStops = [])).push({ id: "aravahDemo1", continuous: true, running: () => AG.visible, stop: () => ctx.shared.features.aravah.off(),
+        roundLeft: () => { const per = PATH ? PATH.len / AR_SP : 0, t = ((AR.pausedAt !== null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },
         pause: () => { if (AG.visible && AR.pausedAt === null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt !== null) { AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; } },
         paused: () => AG.visible && AR.pausedAt !== null,

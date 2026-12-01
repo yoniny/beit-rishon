@@ -429,6 +429,10 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       };
       // ---- the opinions table (rows of ctx.ui.opinions: options [[key, label, info, refs]], onPick, mark, cur, fly) ----
       const rowsOf = () => (Array.isArray(U.opinions) ? U.opinions : []).filter((r) => r && !r.disabled && Array.isArray(r.options) && r.options.length > 1 && fnc(r.onPick));
+      // SLIDE_START_470 (the scan of 1.12.2026, V-B-25 a): a reading's own calls (its onPick, its way back, its view) run inside inSlide - a
+      // presentation started from them (sh61's fly starts "tamid") does not end the one that runs (start() refuses; sh61's own guard stays)
+      let inSlide = 0;
+      const slideCall = (fn) => { inSlide++; try { return fn(); } finally { inSlide--; } };
       const setRow = (row, key) => {
         if (!row || row.cur === key) return;
         call(row.onPick, key);
@@ -506,6 +510,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         for (const d of L) {
           try {
             if (!d || !fnc(d.running) || !d.running()) continue;
+            if (d.continuous && !fnc(d.roundLeft)) continue;   // ROUND_HOLD_470 (V-B-25 b): an endless one with no round does not hold the slide
             if (fnc(d.roundLeft)) {
               const R = rt.rounds || (rt.rounds = {});
               if (R[d.id] === undefined) R[d.id] = elapsed + Math.max(0, +d.roundLeft() || 0) * 1000;
@@ -1249,8 +1254,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           rt.undo.push(() => {
             for (const [r, k] of rows0) if (r.cur !== k) setRow(r, k);
           });
-          setRow(s.row, s.key);
-          rt.undo.push(() => setRow(s.row, s.def));
+          slideCall(() => setRow(s.row, s.key));   // SLIDE_START_470
+          rt.undo.push(() => slideCall(() => setRow(s.row, s.def)));
         }
         if (s.ver) versionFor(rt, s.ver);   // 1.0.1-L: before the camera is chosen (a version may re-aim the throne's fly points)
         if (s.lay) layerNeed(rt, s.lay);
@@ -1284,7 +1289,11 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         }
         if (s.kind === "opinion") {
           const before = snapOpen();
-          if (fnc(s.row.fly)) call(s.row.fly, s.key);
+          // TOUR_FLY_470 (the scan of 1.12.2026, V-A-15: a row with no fly left its slide in the view of the slide before - the scale figure
+          // inside the closed house, the kiddush's slide on empty steps): a row may have a view for the presentation alone (tourFly), called in
+          // place of its fly - a chip clicked by hand still leaves the view as it is
+          if (fnc(s.row.tourFly)) slideCall(() => call(s.row.tourFly, s.key));
+          else if (fnc(s.row.fly)) slideCall(() => call(s.row.fly, s.key));   // SLIDE_START_470
           keepClosed(before);
           rt.lv = rt.lv.filter(([n, v]) => layerOn(n) !== v);   // (tour-5) only the layers this slide's own calls changed
           if (confirmOpen()) {
@@ -1444,6 +1453,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const panelOpen = () => !!(U.panel && U.panel.style.display !== "none");
       const start = (key, opts) => {
         if (confirmOpen()) return false;
+        if (running && inSlide) return false;   // SLIDE_START_470: not from inside a slide's own calls
         if (running) finish(true);
         const M = tour_MODES.find((m) => m.key === key) || tour_MODES[typeof key === "number" ? key : 0] || tour_MODES[0];
         mode = M;
@@ -1818,7 +1828,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         return list.map((s, i) => {
           const base = { n: i + 1, kind: s.kind, title: s.title, sub: s.sub || "", group: s.group || "", part: s.part, bubble: !!s.bubble, ver: s.ver || null, anim: s.anim ? s.anim + (s.animW ? "+witnesses" : "") : null, chars: (s.text || "").length, refs: (s.refs || []).length };
           if (s.nofly) return Object.assign(base, { target: "nofly" });
-          if (s.kind === "opinion") return Object.assign(base, { target: "row.fly(" + s.key + ")" });
+          if (s.kind === "opinion") return Object.assign(base, { target: (fnc(s.row.tourFly) ? "row.tourFly(" : "row.fly(") + s.key + ")" });   // TOUR_FLY_470
           const r = pick(s.go);
           if (!r) return Object.assign(base, { target: "MISSING -> __general" });
           const c = r.c;

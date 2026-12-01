@@ -2687,6 +2687,7 @@
       const altDz = () => { const AP = SH.altarPlace; return AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; };
       const F = LV.KOH, YT = F + 1;   // the yesod's top
       const AR = { circuit: "priests", built: false, walkers: { priests: [], all: [] }, t0: 0, pausedAt: null };
+      const AR_SP = 2.4;   // ROUND_HOLD_470: the walkers' pace on the way, amot a second (pose; roundLeft below)
       const trunkM = new MeshStandardMaterial({ color: 0x6d6a3e, roughness: 0.85 });
       const leafM = new MeshStandardMaterial({ color: 0x6f9a52, roughness: 0.8, side: DoubleSide });
       const leafIM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, side: DoubleSide });
@@ -2864,7 +2865,7 @@
       // the way's direction: on the south side eastward, then north on the east side - the altar on the left, as one who turns to the
       // right from the ramp and goes round (a model choice: the Mishnah does not say). The walkers are in AG, which carries the place's shift
       const pose = () => {
-        const t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000, sp = 2.4;   // ARAVAH_PAUSE_470: held while paused
+        const t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000, sp = AR_SP;   // ARAVAH_PAUSE_470: held while paused
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
         const gap = pathNow().len / list.length;
@@ -2897,7 +2898,11 @@
       // it on again after that click
       // ARAVAH_PAUSE_470 (the scan of 1.12.2026: the circuit had no bar of its own - the bar is built for a demonstration that can pause): as
       // the other demonstrations of this file (simcha-shoeva) - pause, resume, paused, restart; the circuit's clock held while it is paused
-      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", running: () => AG.visible, stop: () => SH.features.aravah.off(),
+      // ROUND_HOLD_470 (the scan of 1.12.2026, V-B-25: a reading's slide that turned it on stood two minutes - the engine's cap - for an
+      // endless circuit): continuous, as Beit Rishon's, with roundLeft() - the seconds left of the present circuit (the way's length at the
+      // walkers' pace), so that a slide of the presentation shows one circuit
+      (SH.demoStops || (SH.demoStops = [])).push({ id: "aravahDemo", continuous: true, running: () => AG.visible, stop: () => SH.features.aravah.off(),
+        roundLeft: () => { const per = pathNow().len / AR_SP, t = ((AR.pausedAt != null ? AR.pausedAt : performance.now()) - AR.t0) / 1000; return per > 0 ? Math.max(0, per - (((t % per) + per) % per)) : 0; },
         pause: () => { if (AG.visible && AR.pausedAt == null) AR.pausedAt = performance.now(); },
         resume: () => { if (AR.pausedAt == null) return; AR.t0 += performance.now() - AR.pausedAt; AR.pausedAt = null; },
         paused: () => AR.pausedAt != null,
