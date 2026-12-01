@@ -1130,6 +1130,7 @@
       for (const s of [-1, 1]) {
         const hinge = new Group();
         hinge.name = "ulam-door-hinge";
+        hinge.userData.walkDoor = true;   // WALK_DOOR_480
         hinge.position.set(UD_HX, F, s * UD_DZ);
         hinge.rotation.y = 0;
         g.add(hinge);
@@ -1144,6 +1145,7 @@
       const bronze = typeof vsl_bronze === "function" ? vsl_bronze(M, 0xad733a, 0.32) : M.bronze;
       const pv = hei_inst(g, new CylinderGeometry(0.14, 0.14, 0.3, 10), bronze, pivots, false);
       pv.name = "ulam-door-pivots";
+      pv.userData.walkDoor = true;   // WALK_DOOR_480
       ctx.ulamCut.push(pv);
     }
     for (const s of [-1, 1]) {

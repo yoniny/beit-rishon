@@ -479,6 +479,7 @@
   function doors(parent, { axis = "x", cx = 0, cz = 0, y = 0, width = 10, height = 20, inward = 1, mat, open = 1.0, thick = 0.4, inset = 0 }) {
     const grp = new Group();
     grp.userData.tmDoors = { inward, open };   // DOORS_TAG_195: the lotteries' night (55-payis.js) shuts every gate and gives it back
+    grp.userData.walkDoor = true;   // WALK_DOOR_480: the leaves (and what rides on them) are no wall for the walker (90-entry.js ent_solids)
     const lw = width / 2 - 0.1;
     for (const s of [-1, 1]) {
       const geo = uvWorldBox(new BoxGeometry(lw, height - 0.3, thick), lw, height - 0.3, thick);

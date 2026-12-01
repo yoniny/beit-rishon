@@ -176,6 +176,7 @@
     const leaves = [];
     for (const s of [-1, 1]) {
       const leaf = new Group();
+      leaf.userData.walkDoor = true;   // WALK_DOOR_480: no wall for the walker (90-entry.js ent_solids)
       const ajar = s === 1 ? 0.38 : 0.2; // 1.0.19 values (model choice): the two leaves stand ajar at different angles, as if just pushed open
       if (axis === "x" && tadi) {   // TADI_C: the leaf's head aslant, from the jamb (doorH) up toward the apex, under the stones
         leaf.position.set(gx + s * openW / 2, y, gz);
@@ -634,6 +635,7 @@
           // the lintel), hung on the west jamb and standing open into the chamber at ~70 deg (model choice). rotation.y = -s * 1.22: for the
           // north chamber the leaf swings toward -z (into the chamber), for the south chamber toward +z.
           const leaf = new Group();
+          leaf.userData.walkDoor = true;   // WALK_DOOR_480
           leaf.position.set(cx - LK.DOOR_W / 2 + 0.05, WC.y + 0.2, zFront);
           H2.box(leaf, LK.DOOR_W - 0.2, LK.DOOR_H - 0.3, 0.15, doorMat, (LK.DOOR_W - 0.2) / 2, 0, 0);
           leaf.rotation.y = -s * 1.22;

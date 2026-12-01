@@ -254,6 +254,7 @@
       const pw = 4.8;
       for (const s of leaves ? [-1, 1] : []) {   // 1.9.5: Tadi has its own leaves (tadiLeaves, below) - the two upright cedar ones stood before them
         const leaf = new Group();
+        leaf.userData.walkDoor = true;   // WALK_DOOR_480
         const ajar = s === 1 ? 0.38 : 0.2;
         if (axis === "x") {
           leaf.position.set(gx + s * 5, 0, gz);
@@ -1199,6 +1200,7 @@
     {
       const grp = new Group();
       grp.name = "tadiLeaves";
+      grp.userData.walkDoor = true;   // WALK_DOOR_480
       const lw = 4.9, th = 0.4, h0 = 19.7, h1 = 19.7 + 4 * (lw / 5);
       for (const sd of [-1, 1]) {
         const sh = new Shape();
