@@ -915,6 +915,14 @@
   var WALK_PACE = 6, WALK_RUN = 15, WALK_UP = 1.2;
   var ent_wv = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3() };
   function ent_walkerFloor(x, z, from) { const y = cam_floorY({ x, y: from, z }, ent_solids("floor")); return Number.isFinite(y) ? y : NaN; }
+  // WALK_SKY_470 (the check of F-A-7, 1.12.2026: from the place "המזבח" of Beit Sheni he started INSIDE the ramp's body - its floor was
+  // looked for from under the ramp's slope, so the court under the ramp was found, and the roofed test sees no roof from within a solid;
+  // the eye behind him saw the ramp's side, not him): a floor to start on away from the view's point is open - the first surface down
+  // from the sky there is that floor itself (nothing over him: no roof, no ramp, no solid he would stand in) - and not roofed
+  function ent_walkOpen(x, y, z) {
+    const top = cam_floorY({ x, y: y + 60, z }, ent_solids(true));
+    return !(Number.isFinite(top) && top > y + 0.3) && !ent_roofed(new Vector3(x, y + ent_wm.eye, z));
+  }
   function ent_walkerFig() {   // a man in a plain robe and a head covering, facing +z; his eye at ent_wm.eye; noPick - no ray, no click
     if (ent_wm.fig) return ent_wm.fig;
     const g = new Group(); g.name = "tm-walker";
@@ -1157,7 +1165,7 @@
         for (let d = 0; d <= 70; d += 2.5) {
           const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
           if (!Number.isFinite(y)) continue;
-          if (!ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; d0 = d; break; }
+          if (ent_walkOpen(sx, y, sz)) { x = sx; z = sz; fy = y; d0 = d; break; }   // WALK_SKY_470
         }
         // WALK_DOWN_470 (the scan of 1.12.2026: from the far view of "מזבח הנחושת" he started on the altar's ledge, six amot over the
         // court): when the view's point itself stands on an open floor raised over the ground before it (the altar's top, its ledges), he
@@ -1176,7 +1184,7 @@
           }
           if (fy > low + WALK_UP) {
             for (const [d, y, sx, sz] of ys) {
-              if (Number.isFinite(y) && y <= low + WALK_UP && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; d0 = d; break; }
+              if (Number.isFinite(y) && y <= low + WALK_UP && ent_walkOpen(sx, y, sz)) { x = sx; z = sz; fy = y; d0 = d; break; }   // WALK_SKY_470
             }
           }
         }
@@ -1184,7 +1192,7 @@
         // floor is often the threshold itself)
         for (let d = d0 + 14; d0 >= 0 && d > d0; d -= 2) {
           const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
-          if (Number.isFinite(y) && Math.abs(y - fy) < tol && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
+          if (Number.isFinite(y) && Math.abs(y - fy) < tol && ent_walkOpen(sx, y, sz)) { x = sx; z = sz; fy = y; break; }   // WALK_SKY_470
         }
       }
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
