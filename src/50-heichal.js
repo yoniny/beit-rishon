@@ -659,7 +659,7 @@
           capEl.id = "tm-walk-cap";
           capEl.setAttribute("dir", "rtl");
           Object.assign(capEl.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(760px, 74vw)",
-            background: "rgba(14,17,28,0.8)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+            background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.8)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
             borderRadius: "10px", zIndex: "40", pointerEvents: "none", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)" });
           document.body.appendChild(capEl);
         }
