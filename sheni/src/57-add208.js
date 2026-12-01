@@ -2683,6 +2683,7 @@
     await tm_yield();   // LOAD_SLICE_R10
     {
       const AG = grp("aravahDemo", false);
+      AG.userData.noPickTree = true;   // NOPICK_TREE_470: the walkers are no floor (the floor under them is taken with them hidden too: mkPath)
       const altDz = () => { const AP = SH.altarPlace; return AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; };
       const F = LV.KOH, YT = F + 1;   // the yesod's top
       const AR = { circuit: "priests", built: false, walkers: { priests: [], all: [] }, t0: 0 };
@@ -2817,19 +2818,41 @@
           }
         }
       };
-      // the way round, in the altar's frame: a rounded rectangle round the altar and its ramp (x 36.5..74.5, z -22.5..45.5)
-      const PATH = (() => {
-        const X0 = 36.5, X1 = 74.5, Z0 = -22.5, Z1 = 45.5, R = 3, P = [];
-        const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
+      // the way round, in the altar's frame: a rounded rectangle round the altar and its ramp (x 36.5..74.5, z -22.5..45.5).
+      // KIYOR_FIT_470 (the laver's new place - its base and its machine stood on this way, by the altar's south-west corner; the user: "לא
+      // לשכוח לעדכן את כל ההדגמות!"): the way goes round them (55-tamid.js SH.kiyorAvoid, in the court's frame), and each walker stands on
+      // the floor under him (round them the way climbs a step or two of the ulam's steps; until now every walker at the court's floor); made
+      // again when the laver's layout or the altar's place changes
+      let PATH = null, pathKey = "";
+      const mkPath = () => {
+        const X0 = 36.7, X1 = 74.5, Z0 = -22.5, Z1 = 45.5, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered
+        const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
         arc(X1 - R, Z0 + R, -Math.PI / 2); arc(X1 - R, Z1 - R, 0); arc(X0 + R, Z1 - R, Math.PI / 2); arc(X0 + R, Z0 + R, Math.PI);
+        const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
+        let P1 = P0;
+        if (AV) { const w = AV(P0.concat([P0[0]]).map((q) => [q[0], q[1] + dz])); P1 = w.slice(0, -1).map((q) => [q[0], q[1] - dz]); }
+        const P = [];
+        for (let i = 0; i < P1.length; i++) {
+          const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.75));
+          for (let k = 0; k < n; k++) {
+            const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
+            let y = F; try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}
+            P.push([x, z, y]);
+          }
+        }
         const L = [0]; for (let i = 1; i <= P.length; i++) { const a = P[i - 1], b = P[i % P.length]; L.push(L[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
         return { P, L, len: L[P.length] };
-      })();
-      const at = (s) => {   // a point on the way at arc length s
-        const { P, L, len } = PATH; s = ((s % len) + len) % len;
+      };
+      const pathNow = () => {
+        const k = ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + altDz();
+        if (!PATH || k !== pathKey) { pathKey = k; const was = AG.visible; AG.visible = false; try { PATH = mkPath(); } finally { AG.visible = was; } }
+        return PATH;
+      };
+      const at = (s) => {   // a point on the way at arc length s: [x, z, yaw, the floor]
+        const { P, L, len } = pathNow(); s = ((s % len) + len) % len;
         let i = 1; while (i < L.length && L[i] < s) i++;
         const a = P[(i - 1) % P.length], b = P[i % P.length], u = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]);
-        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(a[0] - b[0], a[1] - b[1])];   // walking toward smaller s
+        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(a[0] - b[0], a[1] - b[1]), a[2] + (b[2] - a[2]) * u];   // walking toward smaller s
       };
       // the way's direction: on the south side eastward, then north on the east side - the altar on the left, as one who turns to the
       // right from the ramp and goes round (a model choice: the Mishnah does not say). The walkers are in AG, which carries the place's shift
@@ -2837,10 +2860,10 @@
         const t = (performance.now() - AR.t0) / 1000, sp = 2.4;
         const list = AR.circuit === "all" ? AR.walkers.priests.concat(AR.walkers.all) : AR.walkers.priests;
         for (const G of AR.walkers.priests.concat(AR.walkers.all)) if (!list.includes(G)) G.visible = false;
-        const gap = PATH.len / list.length;
+        const gap = pathNow().len / list.length;
         list.forEach((G, i) => {
-          const [x, z, yaw] = at(-t * sp + i * gap);
-          G.position.set(x, F + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = true;
+          const [x, z, yaw, fy] = at(-t * sp + i * gap);
+          G.position.set(x, fy + Math.abs(Math.sin(t * 4.2 + i * 1.3)) * 0.05, z); G.rotation.y = yaw; G.visible = true;   // KIYOR_FIT_470: on the floor under him
           { const hs = G.userData.holds, want = AR.circuit === "all" ? "four" : "aravah";   // ARAVAH_209_K: the priest's - by the reading
             if (hs && G.userData.holdK !== want) { for (const o of hs[G.userData.holdK].parts) o.visible = false; for (const o of hs[want].parts) o.visible = true; G.userData.hold = hs[want]; G.userData.holdK = want; } }
           if (G.userData.hold && G.userData.hold.tick) G.userData.hold.tick(t + i * 0.37);   // FOUR_K: the willow shaken
@@ -3204,6 +3227,7 @@
     {
       const BK = { run: false, built: false };
       const BG = grp("bikkurimDemo", false);
+      BG.userData.noPickTree = true;   // NOPICK_TREE_470: his figures, the ox and the basket are no floor (hAt hides them too)
       const RPb = SH.chuldaRamp || { zf: 364.5, yf: -28, yAt: (z) => -28 * Math.min(1, Math.max(0, (z - 335) / 29.5)) };
       const altDzB = () => { const AP = SH.altarPlace; return AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5; };
       // READING_B2 (the user's decision 125 c: "מתג — תנא קמא (קורא כשהסל על כתפו, ואחר כך מניף) / רבי יהודה (מניף ב׳ארמי אובד אבי׳ וממשיך
@@ -3253,7 +3277,17 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
         const RG = SH.beastRampGeo; this.rf = RG ? { xT: RG.xTop, xf: RG.xFoot, zi: RG.zIn } : { xT: this.gx - 6, xf: this.gx - 60, zi: 74 };
         this.ex = sg && typeof sg.dalk === "number" ? sg.dalk : -78;
         this.found = true; return this; } };
-      const SW = () => { const dz = altDzB(), A = (x, z) => [x, z + dz], { gx: g, xb } = BKW.geo();
+      // KIYOR_FIT_470 (the laver's new place, by the altar's south-west corner - the user: "לא לשכוח לעדכן את כל ההדגמות!"): his ways on the
+      // court's floor go round the laver's base and its machine (55-tamid.js SH.kiyorAvoid - until now along x 38.3 straight through them)
+      let swMemo = null, swT = null, swK = "";
+      const SW = () => {
+        const k = altDzB() + "|" + tyt() + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || "") + "|" + BKW.geo().gx;
+        if (swMemo && swT === T && swK === k) return swMemo;
+        const W0 = SW0(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
+        swMemo = AV ? W0.map((w) => (w[3] === "floor" && Array.isArray(w[0]) && w[0].length > 1 ? [AV(w[0])].concat(w.slice(1)) : w)) : W0; swT = T; swK = k;
+        return swMemo;
+      };
+      const SW0 = () => { const dz = altDzB(), A = (x, z) => [x, z + dz], { gx: g, xb } = BKW.geo();
         return [
           [[[0, RPb.zf + 5], [0, 336]], 0.4, T.gate, "ramp"],
           [[[0, 336], [0, 333.5]], T.gate, T.take, "floor", 0],
@@ -3281,7 +3315,7 @@ const T0 = { gate: 6.4, take: 7.6, ezn0: 9.6, ezn1: 20.6, steps1: 22.0, nik: 23.
       // twenty inside the gate. The ways, the floor's heights and the ox's tables are made again when the reading changes
       const tyt = () => !!(SH.chelSteps && SH.chelSteps.mode === "around");
       let wayKey = null;
-      const wayCheck = () => { const k = tyt() ? "tyt" : "rambam"; if (k !== wayKey) { wayKey = k; hCache.clear(); OXC._p = null; OXC.tab = null; } };
+      const wayCheck = () => { const k = (tyt() ? "tyt" : "rambam") + "|" + ((SH.kiyorLayout && SH.kiyorLayout.key) || ""); if (k !== wayKey) { wayKey = k; hCache.clear(); OXC._p = null; OXC.tab = null; } };   // KIYOR_FIT_470: and the laver's layout
       // OX_K: the ray from 21 amot at most (over every floor of the way: 16 in the priests' court), not from 30 - from 30 the walkers in the
       // Nikanor gate stood on the gate's roof (23.6)
       // BIKKURIM_N1: a flat slab lying on the floor (the cover at the altar's south-west corner: 8 cm, over a black frame of 3 cm) is not a floor to walk on - the

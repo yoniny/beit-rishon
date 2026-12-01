@@ -1217,6 +1217,7 @@
     // mortar joints crossed the small rock as a plus sign. The foundation stone is a natural, unhewn rock (Yoma 5:2 "אבן היתה שם"): a plain
     // speckled surface of its own, no courses and no joints, the same tan (0xB9A58C as before).
     const rockMat = std(int_rockTex(), { roughness: 0.9, bumpScale: 1.2 });
+    rockMat.color = new Color(0xBEB093);   // ROCK_TONE_470 (the scan: the plain rock came out much lighter, #c4b8a7 against #927e5f): tinted as the ashlar's own warm grain tinted it before
 
     // ---- ulam interior: no gold (Rashi, Metzudot, Ralbag on II Chr 3:4 "ולא האולם"; Malbim: the ulam gilded too - DEV note) ----
     // The hall's own side walls (z +-10..+-16) carry their cedar courses after I Kings 7:12 "ולאלם הבית" (3 stone courses + 1 cedar course)

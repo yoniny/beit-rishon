@@ -57,7 +57,10 @@ console.log('flyPoints used by UI:', [...used].sort().join(', '));
 // and none of the shell's, may carry the four letters as written (with or without vowels and cantillation) - write ה\u05f3
 {
   const NAME = /\u05D9[\u0591-\u05C7]*\u05D4[\u0591-\u05C7]*\u05D5[\u0591-\u05C7]*\u05D4/;
-  for (const d of ['src', 'src/slots', 'shared', 'shared/frag', 'sheni/src', 'sheni/src/slots', 'unified']) {
+  // NAME_BUILT_470 (the scan of 1.12.2026: the old builds kept in the repository - plugin/ and unified-plugin/ - still carried it): with
+  // --release (after the new build is copied in) the built folders too
+  const REL = process.argv.includes('--release');
+  for (const d of ['src', 'src/slots', 'shared', 'shared/frag', 'sheni/src', 'sheni/src/slots', 'unified'].concat(REL ? ['plugin', 'unified-plugin', 'unified-plugin/rishon', 'unified-plugin/sheni'] : [])) {
     const dd = path.join(root, d);
     if (!fs.existsSync(dd)) continue;
     for (const f of fs.readdirSync(dd)) {

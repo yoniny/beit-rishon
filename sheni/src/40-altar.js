@@ -1850,7 +1850,7 @@
     //    at the altar's west face, over against its southern end; across four (kiyorSize d4) it takes an amah of the first step, across
     //    three (d3) it fills the three amot.
     //  * Tiferet Yisrael - Yachin, Middot 3:61 (819:435): "הבאר, שממעל לו היה תלוי הכיור בגלגל, הבאר ההוא היה בנוי באמצע המעלות לצד דרום,
-    //    על שפוע ההר"; 3:52 (819:417): "היה הכיור משוך כלפי כבש לדרום, כדי שלא יפסיק בין אולם למזבח"; 3:60. The well amid the steps - on
+    //    על שפוע ההר"; 3:52 (819:417): "היה הכיור משוך כנפי כבש לדרום, כדי שלא יפסיק בין אולם למזבח" (so in the book); 3:60. The well amid the steps - on
     //    the landing nearest their middle - over against the ramp's middle, the steps cut round it.
     //  * The altar wholly in the north (R. Yose HaGlili, ctx2.shared.altarPlace "north"): "בין האולם ולמזבח, משוך קימעא כלפי הדרום"
     //    (Zevachim 59a, 130:2023), Rashi (2191): "מזוית המזבח ולדרום, נמצא שאינו כנגד המזבח כלל" - in either reading the well is south of
@@ -1923,19 +1923,22 @@
     }
     // the spouts: eleven lower ones round the belly (y 1.0), the upper one above them toward the east (y 2.25), each in the middle of a
     // face; a short pipe out and a little down, its tap a small handle across it (brass)
+    // KIYOR_FIT_470 (the scan of 1.12.2026: the taps stood 0.5 out of the belly and could not go down the well's mouth): each spout 0.22
+    // long (0.5 until now) - the laver, its taps and all, goes down a mouth a little broader than itself (solve: wellR). A model choice
+    const SPOUT_LEN = 0.22, SPOUT_TILT = 0.12, SPOUT_NZ = SPOUT_LEN - 0.02;
     const SPOUTS = [];
     {
-      const gs = new CylinderGeometry(0.06, 0.085, 0.5, 8); gs.rotateX(Math.PI / 2); gs.translate(0, 0, 0.25);
-      const gd = new CylinderGeometry(0.05, 0.06, 0.18, 8); gd.translate(0, -0.08, 0.48);
-      const gt = new CylinderGeometry(0.028, 0.028, 0.24, 6); gt.translate(0, 0.12, 0.3);
-      const gk = new BoxGeometry(0.24, 0.045, 0.045); gk.translate(0, 0.25, 0.3);
+      const gs = new CylinderGeometry(0.06, 0.085, SPOUT_LEN, 8); gs.rotateX(Math.PI / 2); gs.translate(0, 0, SPOUT_LEN / 2);
+      const gd = new CylinderGeometry(0.05, 0.06, 0.18, 8); gd.translate(0, -0.08, SPOUT_NZ);
+      const gt = new CylinderGeometry(0.028, 0.028, 0.24, 6); gt.translate(0, 0.12, SPOUT_LEN * 0.6);
+      const gk = new BoxGeometry(0.24, 0.045, 0.045); gk.translate(0, 0.25, SPOUT_LEN * 0.6);
       const geo = mergeGeometries([gs, gd, gt, gk].map((q) => { q.deleteAttribute("uv"); return q; }));
       const inst = new InstancedMesh(geo, new MeshStandardMaterial({ color: 0xc89a3c, roughness: 0.3, metalness: 0.85 }), 12);
       const m42 = new Matrix4(), q = new Quaternion(), e = new Euler(), p = new Vector3(), s = new Vector3(1, 1, 1);
       for (let i = 0; i < 12; i++) {
         const upper = i === 0, a = upper ? Math.PI / 2 : Math.PI / 2 + (i * Math.PI * 2) / 12;   // the upper toward +x (east); the eleven in the other faces
         const y = upper ? 2.25 * HB : 1.0 * HB, r = upper ? 2.42 : 2.5;
-        e.set(0.12, a, 0, "YXZ");
+        e.set(SPOUT_TILT, a, 0, "YXZ");
         q.setFromEuler(e);
         p.set(Math.sin(a) * r, y, Math.cos(a) * r);
         m42.compose(p, q, s);
@@ -1952,7 +1955,7 @@
     // base, the well and the machine are as they were; the pipes are the laver's and go with it into the well. Their form and height -
     // a model choice (the card: "גובה הדדים — בחירת מודל")
     const PIPE_Y = 1.5, PIPE_RB = 0.12, PIPE_NZ = 0.07;   // over the floor (amot); the bend's radius and the nozzle's length (the laver's own units)
-    const pipeTop = (o) => ({ r: o.r + 0.456, y: o.y - 0.226 });   // the spout's own nozzle's foot (gd, turned down 0.12 with the spout)
+    const pipeTop = (o) => ({ r: o.r - 0.17 * Math.sin(SPOUT_TILT) + SPOUT_NZ * Math.cos(SPOUT_TILT), y: o.y - 0.17 * Math.cos(SPOUT_TILT) - SPOUT_NZ * Math.sin(SPOUT_TILT) });   // the spout's own nozzle's foot (gd, turned down with the spout; KIYOR_FIT_470: from SPOUT_NZ - r + 0.456, y - 0.226 at 0.48)
     const pipeFoot = (s) => (PIPE_Y - (KEN_H - 0.15)) / s;          // the pipe's foot in the laver's own frame (its foot on the base at F + KEN_H - 0.15)
     const pipeMouth = (o, s) => ({ r: pipeTop(o).r + PIPE_RB + PIPE_NZ, y: pipeFoot(s) });
     const pipeI = new InstancedMesh((() => { const q = new CylinderGeometry(0.042, 0.042, 1, 8, 1, true); q.translate(0, -0.5, 0); q.deleteAttribute("uv"); return q; })(), copperM, 12);
@@ -1965,10 +1968,14 @@
     pipeI.castShadow = bendI.castShadow = true;
     pipeI.name = "kiyorPipes"; bendI.name = "kiyorPipeMouths";
     bowlG.add(pipeI, bendI);
-    const pipesAt = (s) => {   // (the size changes the laver's scale - the pipes' feet stay PIPE_Y over the floor)
-      const m4 = new Matrix4(), qq = new Quaternion(), pp = new Vector3(), sc = new Vector3();
+    // KIYOR_FIT_470: cut - how far (the laver's own units) the pipes are drawn up from below: going down into the well their feet and
+    // nozzles (broader than its mouth) stay over the stone round it and the pipes draw up into the spouts; out of it they come down again
+    const TAP_R = Math.max(KR0, ...SPOUTS.map((o) => o.r + SPOUT_NZ * Math.cos(SPOUT_TILT) + 0.065));   // the belly and the taps (not the pipes), the laver's own units
+    const pipesAt = (s, cut = 0) => {   // (the size changes the laver's scale - the pipes' feet stay PIPE_Y over the floor)
+      const m4 = new Matrix4(), qq = new Quaternion(), pp = new Vector3(), sc = new Vector3(), zero = new Matrix4().makeScale(1e-6, 1e-6, 1e-6);
       SPOUTS.forEach((o, i) => {
-        const T = pipeTop(o), yb = pipeFoot(s), L = Math.max(0.01, T.y - (yb + PIPE_RB));
+        const T = pipeTop(o), yb = pipeFoot(s) + cut, L = T.y - (yb + PIPE_RB);
+        if (L < 0.02) { pipeI.setMatrixAt(i, zero); bendI.setMatrixAt(i, zero); return; }
         qq.setFromAxisAngle(new Vector3(0, 1, 0), o.a);
         pp.set(Math.sin(o.a) * T.r, T.y, Math.cos(o.a) * T.r); sc.set(1, L, 1); m4.compose(pp, qq, sc); pipeI.setMatrixAt(i, m4);
         pp.set(Math.sin(o.a) * T.r, yb, Math.cos(o.a) * T.r); sc.set(1, 1, 1); m4.compose(pp, qq, sc); bendI.setMatrixAt(i, m4);
@@ -2035,7 +2042,7 @@
     const clearG = (grp) => { for (const m of grp.children.slice()) { grp.remove(m); m.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
     const buildWell = (Lw) => {
       clearG(wellG); clearG(lidG);
-      const r = Lw.D / 2 + 0.03, W = Lw.W, top = Lw.hP, bot = 10.3, x = Lw.P[0], z = Lw.P[1];
+      const r = Lw.wellR, W = Lw.W, top = Lw.hP, bot = 10.3, x = Lw.P[0], z = Lw.P[1];   // KIYOR_FIT_470: the mouth (D / 2 + 0.03 until now)
       const sh = new Shape(); sh.moveTo(-W / 2, -W / 2); sh.lineTo(W / 2, -W / 2); sh.lineTo(W / 2, W / 2); sh.lineTo(-W / 2, W / 2); sh.lineTo(-W / 2, -W / 2);
       const hole = new Path(); hole.absarc(0, 0, r, 0, Math.PI * 2, true); sh.holes.push(hole);
       const bg = new ExtrudeGeometry(sh, { depth: top - (F - 0.3), bevelEnabled: false, curveSegments: 40 }); bg.rotateX(-Math.PI / 2);
@@ -2131,41 +2138,68 @@
       const kind = SH.kiyorPlace && SH.kiyorPlace.mode === "ty" ? "ty" : "tyt";
       const sk = SH.kiyorSize && SIZES[SH.kiyorSize.mode] ? SH.kiyorSize.mode : "d4", D = SIZES[sk], s = D / 5.25;
       const AP = SH.altarPlace, ak = AP && AP.current ? AP.current : "middot", dz = AP && AP.dz && typeof AP.dz[ak] === "number" ? AP.dz[ak] : 12.5, north = ak === "north";
-      const aS = ACZ + 16 + dz;   // the altar's south face (its body x 39.5 .. 71.5, z aS - 32 .. aS)
+      // KIYOR_FIT_470: the altar's own measures (R. Yose's first altar, 28 - its west and south faces 4 amot in: buildBody), and the ramps,
+      // the two tables and the walks to the yesod that go with it (rampG: 2 east, 4 north)
+      const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), AWD = yo ? 28 : 32, ax0 = 71.5 - AWD, rx = yo ? 2 : 0, rz = yo ? -4 : 0;
+      const aS = -19.5 + AWD + dz, aN = -19.5 + dz;   // the altar's south and north faces (its body x ax0 .. 71.5)
       const sm = SH.ulamSteps && PROF[SH.ulamSteps.mode] ? SH.ulamSteps.mode : "bartenura", st = PROF[sm], foot = st[0][1];
-      const mouthR = SPOUTS.reduce((m, o) => Math.max(m, pipeMouth(o, s).r * s), 0);
+      const mouthR = SPOUTS.reduce((m, o) => Math.max(m, pipeMouth(o, s).r * s), 0);   // the water's mouths (the pipes' nozzles)
       const rpr = mouthR + KID_DX + 0.35;              // the ring of the twelve (their spots and a body)
-      const ARM0 = rpr + 1.5, W = D + 0.1;             // the machine clear of the ring; the well's square (its mouth D + 0.06)
+      // KIYOR_FIT_470: the well's mouth as broad as the laver (Tosafot Yom Tov: "שרוחב פי הבאר יהיה רחב כמותו") - and its taps pass through
+      // it (TAP_R; until now D / 2 + 0.03, and the taps went through the stone); the pipes draw up as it goes down (place)
+      const wellR = Math.max(D / 2 + 0.03, TAP_R * s + 0.05), W = 2 * wellR + 0.04;
+      const RR = (Math.max(KR0, ...SPOUTS.map((o) => pipeMouth(o, s).r)) + 0.05) * s;   // the laver with its pipes, at its broadest
+      const PDROP = KEN_H - 0.15 - PIPE_Y + 0.05;      // the pipes' nozzles under the laver's own foot
+      const ARM0 = rpr + 1.5;                          // the machine clear of the ring
       const plH = 1.66 * s * 1.1 + 0.22;               // half the side of the stone block under the base
-      // what stands west of the ramp (40-altar.js): the two tables (rampTables, moved with the small ramps' reading), the walks to the
-      // yesod (Rashi's, and the one along Tosafot's third ramp), the third ramp itself - [x, z, half w, half d] and [x1, z1, x2, z2, half width]
-      const RT = SH.rampTables || { marble: [40, 16], silver: [40, 18.2] };
-      const rects = [[RT.marble[0], RT.marble[1] + dz, 0.75, 0.95], [RT.silver[0], RT.silver[1] + dz, 0.75, 0.95], [46.41, (12.6 + 31.93) / 2 + dz, 1.1, (31.93 - 12.6) / 2]];
-      const segs = [[47.9, 36.5 + dz, 40.9, 12.6 + dz, 0.95], [44.41, 31.93 + dz, 44.41, 27.93 + dz, 0.95], [44.41, 27.93 + dz, 40.07, 12.6 + dz, 0.95]];
+      // what stands west of the ramp (40-altar.js): the two tables (rampTables, moved with the small ramps' reading), the walk to the yesod
+      // of the reading in force (Rashi's; or Tosafot's, along their third ramp, and the third ramp itself) - [x, z, half w, half d] and
+      // [x1, z1, x2, z2, half width]; KIYOR_FIT_470: and the shitin's slab by the altar's south-west corner (buildBody: ax0 - 0.5, aS + 0.8)
+      const RT = SH.rampTables || { marble: [40, 16], silver: [40, 18.2] }, tos = !!(SH.ramps && SH.ramps.tosafot);
+      const rects = [[RT.marble[0] + rx, RT.marble[1] + rz + dz, 0.75, 0.95], [RT.silver[0] + rx, RT.silver[1] + rz + dz, 0.75, 0.95]]
+        .concat(tos ? [[46.41 + rx, (12.6 + 31.93) / 2 + rz + dz, 1.1, (31.93 - 12.6) / 2]] : []);
+      const slab = [ax0 - 0.5, aS + 0.8, 0.56, 0.56];
+      const segs = (tos ? [[44.41, 31.93, 44.41, 27.93], [44.41, 27.93, 40.07, 12.6]] : [[47.9, 36.5, 40.9, 12.6]]).map((q) => [q[0] + rx, q[1] + rz + dz, q[2] + rx, q[3] + rz + dz, 0.95]);
       const dSeg = (x, z, q) => { const vx = q[2] - q[0], vz = q[3] - q[1], t = Math.max(0, Math.min(1, ((x - q[0]) * vx + (z - q[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - q[0] - vx * t, z - q[1] - vz * t) - q[4]; };
       const dRect = (x, z, q) => Math.hypot(Math.max(0, Math.abs(x - q[0]) - q[2]), Math.max(0, Math.abs(z - q[1]) - q[3]));
-      const clear = (x, z, r) => rects.every((q) => dRect(x, z, q) >= r) && segs.every((q) => dSeg(x, z, q) >= r)
-        && !(x + r > 39.5 && x - r < 71.5 && z + r > aS - 32 && z - r < aS) && !(x + r > 47.5 && x - r < 63.5 && z + r > dz + 10.6 && z - r < dz + 42.6);
-      const sWall = north ? 0 : aS;                    // the ring and the well south of the altar's line
+      const inAltar = (x, z, r) => x + r > ax0 && x - r < 71.5 && z + r > aN && z - r < aS;
+      const inRamp = (x, z, r) => x + r > 47.5 + rx && x - r < 63.5 + rx && z + r > dz + rz + 10.6 && z - r < dz + rz + 42.6;
+      const clear = (x, z, r, rSlab = r) => rects.every((q) => dRect(x, z, q) >= r) && dRect(x, z, slab) >= rSlab && segs.every((q) => dSeg(x, z, q) >= r) && !inAltar(x, z, r) && !inRamp(x, z, r);
+      // a square (the well's stone, half side h) m clear of the tables, the slab and the walk - the walk sampled along its length
+      const segSq = (x, z, h, q) => { let m = 1e9; for (let i = 0; i <= 24; i++) { const u = i / 24, sx = q[0] + (q[2] - q[0]) * u, sz = q[1] + (q[3] - q[1]) * u; m = Math.min(m, Math.hypot(Math.max(0, Math.abs(sx - x) - h), Math.max(0, Math.abs(sz - z) - h))); } return m - q[4]; };
+      const sqClear = (x, z, h, m) => !rects.concat([slab]).some((q) => Math.abs(x - q[0]) < h + q[2] + m && Math.abs(z - q[1]) < h + q[3] + m) && segs.every((q) => segSq(x, z, h, q) >= m) && !inAltar(x, z, h - 0.03) && !inRamp(x, z, h + m);
       let P, hP, B;
       if (kind === "ty") {
         // Yachin, Middot 3:61: amid the steps on the south - the landing nearest the steps' middle (the Bartenura's 25.5 .. 28.5, Tiferet
-        // Yisrael's 28.5 .. 31.5), or the slope's middle (the Rambam's half-amah steps); over against the ramp's middle (its run 10.6 .. 42.6).
-        // The base on the same landing, south of the well (a model choice)
-        const mid = (17.5 + foot) / 2; let px = mid, best = 1e9;
+        // Yisrael's 28.5 .. 31.5); over against the ramp's middle (its run 10.6 .. 42.6). The base on the same landing, south of the well -
+        // KIYOR_FIT_470: so far that the twelve round it stand clear of the well (4.2 until now, one stood on its lid). The Rambam's steps
+        // have no landing: the well and the base at their foot, on the court's floor (until now a block in the slope's middle). Model choices
+        const mid = (17.5 + foot) / 2; let px = null, best = 1e9;
         for (const [x0, x1] of st) if (x1 - x0 >= 2.99 && Math.abs((x0 + x1) / 2 - mid) < best) { best = Math.abs((x0 + x1) / 2 - mid); px = (x0 + x1) / 2; }
-        const pz = north ? W / 2 + 0.3 : dz + 26.6;
+        const landing = px !== null;
+        if (!landing) px = foot + W / 2 + 0.05;
+        const pz = north ? aS + W / 2 + 0.3 : dz + rz + 26.6;
         P = [px, pz]; hP = F + stepAt(st, px);
-        B = [px, pz + W / 2 + plH + 0.5];
+        B = [landing ? px : foot + rpr + 0.1, pz + Math.max(W / 2 + plH + 0.5, W * 0.6 + rpr - 0.1)];
       } else {
-        // Tosafot Yom Tov: in the three free amot at the altar's west face, over against its southern end (by four it takes an amah of the
-        // first step); with R. Yose HaGlili's altar, south of its corner. The base by day in the same strip, south of the altar's line and
-        // of the two tables, clear of the walk to the yesod (a model choice: "הכיור עצמו... גבוה על הארץ והיו דדיו מטין על המעלות")
-        const px = Math.min(39.5 - W / 2 + 0.1, Math.max(39.5 - W / 2, foot + W / 2)), pz = north ? W / 2 + 0.3 : aS - D / 2 + 0.4;
-        P = [px, pz]; hP = F;
+        // Tosafot Yom Tov: in the three free amot at the altar's west face, over against its southern end (by four it takes of the first
+        // step); with R. Yose HaGlili's altar, south of its corner. KIYOR_FIT_470: clear of the shitin's slab and the two tables (by the
+        // corner too - Ra'avad): the nearest spot, the well moved along the altar's face (south of the corner in R. Yose HaGlili's reading)
+        // or west into the steps, the steps three times dearer (a model choice; until now it lay over the slab, and over the marble table)
+        const px0 = ax0 - W / 2 - 0.02, pz0 = north ? aS + W / 2 + 0.3 : aS - W / 2 + 0.1;
+        let bestP = null;
+        for (let i = 0; i <= 16; i++) for (let j = 0; j <= 48; j++) {
+          const ddx = i * 0.25, ddz = j * 0.25, cost = ddz + 3 * ddx;
+          if (bestP && cost >= bestP[2]) continue;
+          const px = px0 - ddx, pz = north ? pz0 + ddz : pz0 - ddz;
+          if (sqClear(px, pz, W / 2, 0.1)) bestP = [px, pz, cost];
+        }
+        P = bestP ? [bestP[0], bestP[1]] : [px0, pz0]; hP = F;
+        // the base by day in the same strip, south of the altar's line and of the two tables, clear of the walk to the yesod, the twelve
+        // clear of the well (a model choice: "הכיור עצמו... גבוה על הארץ והיו דדיו מטין על המעלות")
         const bx = Math.max(37.8, foot + plH + 0.05);
-        let bz = Math.max(sWall + rpr + 0.4, pz + W / 2 + plH + 0.5);
-        for (let k = 0; k < 160 && !clear(bx, bz, rpr - 0.1); k++) bz += 0.25;
+        let bz = Math.max(aS + rpr + 0.4, P[1] + W / 2 + plH + 0.5);
+        for (let k = 0; k < 200 && (!clear(bx, bz, rpr - 0.1, plH * 1.42 + 0.1) || Math.hypot(bx - P[0], bz - P[1]) < W * 0.6 + rpr - 0.1); k++) bz += 0.25;
         B = [bx, bz];
       }
       // the twelve priests' spots (55-tamid.js KID.flatSpot) and the floor under each: the block under the base lifts the spouts' mouths
@@ -2187,17 +2221,18 @@
       if (!C) C = [mx - uz * t0, mz + ux * t0];
       const ARM = Math.hypot(C[0] - B[0], C[1] - B[1]);
       const hC = F + stepMax(st, C[0] - 1.2, C[0] + 1.2);
-      // the arm's way from the base to the well: the shorter turn, unless it crosses the altar or the ramp; lifted over what it passes
+      // the arm's way from the base to the well: the shorter turn, unless it crosses the altar or the ramp; lifted over what it passes -
+      // KIYOR_FIT_470: the laver with its pipes (RR, their nozzles PDROP under its foot; until now its belly and its foot)
       const angTo = (x, z) => Math.atan2(-(z - C[1]), x - C[0]);
       const thK = angTo(B[0], B[1]), thP = angTo(P[0], P[1]);
       let dS = thP - thK; while (dS > Math.PI) dS -= 2 * Math.PI; while (dS < -Math.PI) dS += 2 * Math.PI;
-      const dL = dS - Math.sign(dS || 1) * 2 * Math.PI, R = KR0 * s;
+      const dL = dS - Math.sign(dS || 1) * 2 * Math.PI, R = RR + 0.05;
       const way = (d) => {
         let g = -1e9;
         for (let i = 1; i < 36; i++) {
           const th = thK + (d * i) / 36, x = C[0] + Math.cos(th) * ARM, z = C[1] - Math.sin(th) * ARM;
-          if (x + R > 39.5 && x - R < 71.5 && z + R > aS - 32 && z - R < aS) return null;                 // the altar
-          if (x + R > 47.5 && x - R < 63.5 && z + R > dz + 10.6 && z - R < dz + 42.6) return null;         // the ramp
+          if (inAltar(x, z, R)) return null;   // the altar
+          if (inRamp(x, z, R)) return null;    // the ramp
           g = Math.max(g, F + stepMax(st, x - R - 0.05, x + R + 0.05), rects.some((q) => dRect(x, z, q) < R) ? F + 1.6 : F);
         }
         return g;
@@ -2205,12 +2240,12 @@
       let gw = way(dS), dTh = dS;
       if (gw === null) { const g2 = way(dL); if (g2 !== null) { gw = g2; dTh = dL; } else gw = F + 6; }
       const footB = hB + KEN_H - 0.15;
-      const lift = Math.max(1.2, gw + 0.35 - footB, hP + 0.35 - footB);
+      const lift = Math.max(1.2, gw + 0.35 - (footB - PDROP), hP + 0.35 - (footB - PDROP));
       const AY = footB + 7.25 + (lift - 1.2);   // (F + 9.4 over a base on the floor, as until now)
       const cuts = [{ x: P[0], z: P[1], w: W, d: W }];
       if (hC > F + 0.01) cuts.push({ x: C[0], z: C[1], w: 2.4, d: 2.4 });
       if (hB > F + 0.01) cuts.push({ x: B[0], z: B[1], w: 2 * plH, d: 2 * plH });
-      return { kind, sk, D, s, W, P, hP, B, hB, plH, C, hC, ARM, thK, dTh, lift, AY, rpr, north, aS, dz, steps: sm, cuts, well: [cuts[0]] };
+      return { kind, sk, D, s, W, wellR, P, hP, B, hB, plH, C, hC, ARM, thK, dTh, lift, AY, rpr, north, aS, dz, steps: sm, cuts, well: [cuts[0]] };
     };
     const place = () => {
       if (!L.C) return;
@@ -2219,9 +2254,14 @@
       bowlG.position.set(x, K.foot, z);
       bowlG.scale.setScalar(K.s);
       if (armG) armG.rotation.y = K.th;
-      // KIYOR_PLACE_470: the pipes are broader than the well's mouth - out of sight while the laver is in it
-      const inPit = K.foot < L.hP + 0.7;
-      if (inPit !== K.inPit) { K.inPit = inPit; pipeI.visible = bendI.visible = !inPit; mochR.visible = !inPit && !!(ctx2.shared.mochani && ctx2.shared.mochani.mode === "rambam"); }
+      // KIYOR_FIT_470: the pipes' feet and nozzles are broader than the well's mouth - over the well, going down, they draw up into the
+      // spouts, their feet staying over the stone round the mouth (until now they went on into the stone and were put out of sight at the
+      // bottom); the Rambam's vessel round the laver (broader still) is out of sight while it is in the well
+      let cut = 0;
+      if (Math.hypot(x - L.P[0], z - L.P[1]) < 0.3) { const bot = K.foot + (pipeFoot(K.s) - 0.05) * K.s; if (bot < L.hP + 0.03) cut = (L.hP + 0.03 - bot) / K.s; }
+      if (Math.abs(cut - (K.pcut || 0)) > 1e-4) { K.pcut = cut; pipesAt(K.s, cut); }
+      const inPit = K.foot + 1.85 * K.s < L.hP + 0.3;
+      if (inPit !== K.inPit) { K.inPit = inPit; mochR.visible = !inPit && !!(ctx2.shared.mochani && ctx2.shared.mochani.mode === "rambam"); }
       // KIYOR_CHALAMISH_A2: the rope from the drum up between the posts to the root pulley, along the arm, over the end pulley and down
       // to the ring on the lid's knob (one rope, as drawn; the four chains are gone)
       const hook = K.foot + (LAVER_TOP + 0.1) * K.s, rx = L.C[0] + Math.cos(K.th) * 0.25, rz = L.C[1] - Math.sin(K.th) * 0.25;
@@ -2236,7 +2276,7 @@
       set(m) {
         this.mode = SIZES[m] ? m : "d4";
         K.s = SIZES[this.mode] / 5.25;
-        pipesAt(K.s);   // SPOUT_211_K
+        K.pcut = 0; pipesAt(K.s);   // SPOUT_211_K
         kenG.scale.set(K.s * 1.1, 1, K.s * 1.1);   // its mouth (1.36) holds the laver's foot (1.7 of the laver's own size)
         relayout();
         return this.mode;
@@ -2277,7 +2317,8 @@
       if (!spr || !spr.parent) { spr = null; try { (ctx2.root || ctx2.scene).traverse((o) => { if (!spr && o.userData && o.userData.label === l) spr = o; }); } catch (_) {} l.__kspr = spr; }
       if (spr) spr.position.set(p[0], p[1], p[2]);
     };
-    const kKey = () => { const SH = ctx2.shared, AP = SH.altarPlace; return [SH.kiyorPlace && SH.kiyorPlace.mode, SH.kiyorSize && SH.kiyorSize.mode, AP && AP.current, SH.ulamSteps && SH.ulamSteps.mode, typeof SH.ulamStepsCut === "function", !!SH.kiyorFill, typeof SH.benchesCut === "function"].join("|"); };
+    const kKey = () => { const SH = ctx2.shared, AP = SH.altarPlace; return [SH.kiyorPlace && SH.kiyorPlace.mode, SH.kiyorSize && SH.kiyorSize.mode, AP && AP.current, SH.ulamSteps && SH.ulamSteps.mode, typeof SH.ulamStepsCut === "function", !!SH.kiyorFill, typeof SH.benchesCut === "function",
+      !!(SH.ramps && SH.ramps.tosafot), SH.altarMeasures && SH.altarMeasures.mode].join("|"); };   // KIYOR_FIT_470: the small ramps' reading (the tables move with it) and the altar's measures
     // the demonstration's captions (layers mukhniEve / mukhniNight / mukhniMorning)
     const capG = { eve: new Group(), night: new Group(), morning: new Group() };
     for (const k of Object.keys(capG)) { capG[k].visible = false; g.add(capG[k]); }
@@ -2351,10 +2392,11 @@
       if (L.hB > F + 0.01) H2.box(kenPl, 2 * L.plH, L.hB - F, 2 * L.plH, M2.stoneSmooth, L.B[0], F, L.B[1]);   // the block under the base
       try { if (ctx2.shared.kiyorFill) ctx2.shared.kiyorFill.rebuild(L.well); } catch (e) { console.warn("[kiyor] the floor round the well:", e && e.message); }
       try { if (typeof ctx2.shared.ulamStepsCut === "function") ctx2.shared.ulamStepsCut(L.cuts); } catch (e) { console.warn("[kiyor] the steps round the well:", e && e.message); }
-      // the high benches (57-add208.js) cut under the base, the machine and round the well (the user: "שים לב שהכיור לא נתקע באיצטבא")
-      try { if (typeof ctx2.shared.benchesCut === "function") ctx2.shared.benchesCut([L.cuts[0], { x: L.B[0], z: L.B[1], w: 2 * L.plH, d: 2 * L.plH }, { x: L.C[0], z: L.C[1], w: 2.4, d: 2.4 }]); } catch (e) { console.warn("[kiyor] the benches:", e && e.message); }
+      // the high benches (57-add208.js) cut under the base, the machine and round the well (the user: "שים לב שהכיור לא נתקע באיצטבא");
+      // KIYOR_FIT_470: and where the twelve stand round the base (the scan: four of them stood on the rows)
+      try { if (typeof ctx2.shared.benchesCut === "function") ctx2.shared.benchesCut([L.cuts[0], { x: L.B[0], z: L.B[1], w: 2 * (L.rpr + 0.25), d: 2 * (L.rpr + 0.25) }, { x: L.C[0], z: L.C[1], w: 2.4, d: 2.4 }]); } catch (e) { console.warn("[kiyor] the benches:", e && e.message); }
       const mx = (L.B[0] + L.P[0]) / 2, mz = (L.B[1] + L.P[1]) / 2, top = L.AY + 1.2;
-      const put = [[mx, top, mz], [mx, top, mz], [mx, top, mz], [L.C[0], L.hC + 4.2, L.C[1] - 1.2], [L.B[0] + 2.6, L.hB + 1.0, L.B[1] - 2.4], [L.P[0] + 1.5, L.hP + 1.0, L.P[1] + 2.2], [L.B[0] - 1, L.hB + 6.2, L.B[1]]];
+      const put = [[mx, top, mz], [mx, top, mz], [mx, top, mz], [L.C[0], L.hC + 4.2, L.C[1] - 1.2], [L.B[0] + 2.6, L.hB + 1.0, L.B[1] - 2.4], [L.P[0] - 0.3, L.hP + 1.5, L.P[1]], [L.B[0] - 1, L.hB + 6.2, L.B[1]]];   // KIYOR_FIT_470: the well's over its middle (it stood over the shitin's slab)
       if (kLbls) kLbls.forEach((l, i) => { if (put[i]) moveLbl(l, put[i]); });
       const kl = ctx2.labels.find((l) => l.text === "הכיור");
       if (kl) moveLbl(kl, [L.B[0], L.hB + 6.4, L.B[1]]);

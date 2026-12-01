@@ -69,7 +69,7 @@
   // HQ_302: the light toggles (hq.js); made before any material is compiled, since it adds its lines to every lit material
 //@@end after-camera-note
 //@@begin cam_decide
-    cam.mode = (ent_wm.on || cam.roofed && (cam.lookLock || p.distanceTo(q) > CAM_NEAR)) ? "look" : "orbit";   // 1.6.0: walk mode is always "look"
+    cam.mode = (ent_wm.on || cam.lookForce || cam.roofed && (cam.lookLock || p.distanceTo(q) > CAM_NEAR)) ? "look" : "orbit";   // 1.6.0: walk mode is always "look"
 //@@end cam_decide
 //@@begin ent_walkStep.sd
     const sd = (W.right ? 1 : 0) - (W.left ? 1 : 0);   // 1.6.0 (walk mode): A / D strafe
@@ -133,6 +133,7 @@
 //@@end ent_view
 //@@begin set
       walkMode: { on: false, set: (on) => ent_walkModeSet(on) },                                    // 1.6.0
+      walkPipRect: () => ent_walkerPipRect(),   // WALK_PIP_470: the walker's small picture - the pills keep off it
       section: { on: false, axis: "z", v: 0, set: (on, axis, v) => ent_sectionSet(on, axis, v) },   // 1.6.0
 //@@end set
 //@@begin after-root

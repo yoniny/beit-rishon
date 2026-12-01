@@ -287,6 +287,10 @@
       const group = new Group();
       group.name = "tamid-world";
       group.visible = false;
+      // NOPICK_TREE_470 (shared/90-entry.js ent_solids; found by the checks of 1.12.2026: the parts the kiddush adds to a figure - its bowed
+      // body, its legs and hands - were not noPick, and after one kiddush the floor's ray of the next met the priests' own backs: the twelve
+      // stood up to 1.4 amot in the air): nothing of this world is a floor, a wall or a roof for the camera or for the figures' floor
+      group.userData.noPickTree = true;
       ctx2.scene.add(group);
       const altarG = new Group();   // what stands on the altar or by it: moved with it (D) and lifted with the Ra'avad's table
       group.add(altarG);
@@ -1568,6 +1572,17 @@
     // "החזיר את המפתחות לשלשלת ואת הטבלא למקומה, נתן כסותו עליה, ישן לו" (Middot 1:9); he rises beside it (the ring keeps its old spots)
     const RISE = [[-30.1, -66.4], [-30.1, -68.8], [-5.9, -66.4], [-5.9, -68.8], [-16.6, -71.3], [-20.4, -62.6], [-22.6, -66.2], [-13.4, -69.2], [-21.6, -72.0], [-13.6, -66.0]];
     // ---------------------------------------------------------------- the floor under a point, and the ways of the court
+    // KIYOR_FIT_470 (the scan: in the Rambam's reading of the ulam's steps the priests at the laver stood 3 to 5 amot in the air - the hint
+    // was a slope from x 39.5 to 20.5 whatever the reading, and a floor found far from it was not believed): the steps' height at x, as
+    // 50-heichal.js draws them (the Bartenura's 3 flat amot, Tiferet Yisrael's 1, the Rambam's 16; each step half an amah)
+    const STEPS_W = { bartenura: [3, [1, 1, 1, 3, 1, 1, 3, 1, 1, 1, 1, 4]], tiferet: [1, [1, 1, 3, 1, 1, 3, 1, 1, 3, 1, 1, 4]], rambam: [16, [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]] };
+    const stepsH = (x) => {
+      const R = STEPS_W[SH.ulamSteps && SH.ulamSteps.mode] || STEPS_W.bartenura;
+      let sx = 39.5 - R[0], h = 0;
+      if (x >= sx) return 0;
+      for (const w of R[1]) { h += 0.5; if (x >= sx - w) return h; sx -= w; }
+      return 6;
+    };
     const hintY = (x, z) => {
       const lz = z - D;
       if (x > -34 && x < -2 && z > -77.5 && z < -57.5) {
@@ -1583,7 +1598,7 @@
       if (x > 77.8 && x < 89.2 && z > -78.2 && z < -55.8) return F;                                          // GAZIT_PLACE_211: the hall of hewn stone's floor (over the court of Israel's strip too)
       if (x > 41 && x < 70 && lz > -18 && lz < 11) return TOP;                                               // the altar's top
       if (x > 47.5 && x < 63.5 && lz >= 10.5 && lz < 42.6) return F + 9 * (42.6 - lz) / 32;                 // the ramp
-      if (x > 17.5 && x <= 39.5 && Math.abs(z) <= 50) return F + 6 * clamp((39.5 - x) / 19, 0, 1);          // the ulam's steps
+      if (x > 17.5 && x <= 39.5 && Math.abs(z) <= 50) return F + stepsH(x);                                  // the ulam's steps (KIYOR_FIT_470: by the reading in force)
       if (x > 1.5 && x <= 17.5 && Math.abs(z) <= 50) return HEI;                                            // the ulam
       if (x <= 1.5 && x > -82.5 && Math.abs(z) <= 35) return HEI + houseRise(x);                            // the house
       if (x > 85) return MK + (SH.israelLift ? SH.israelLift() : 0);                                                                                 // the court of Israel (DUCHAN_GAP_A2: the duchan x 82.5..85)
@@ -1666,12 +1681,37 @@
     // KIYOR_PLACE_470: the laver's layout (40-altar.js ctx2.shared.kiyorLayout) - and a way kept clear of its base (and the stone block under
     // it) and of its machine: a leg that would pass through one goes round it (the shorter side, every 30 degrees)
     const KLAY = () => (SH.kiyorLayout && SH.kiyorLayout.B ? SH.kiyorLayout : null);
+    // KIYOR_FIT_470 (the scan: in "evarim" two of the nine walked through the machine - their walk is not by the court's ways): every walk
+    // goes round them (the actor's walk, below), and round on the side that is free of the altar, the two tables and the other of the two
+    // (until now the shorter side always - by the altar's corner it led through the silver table)
+    const kBlocked = (x, z, skip) => {
+      const L = KLAY(); if (!L) return false;
+      const yo = !!(SH.altarMeasures && SH.altarMeasures.mode === "yose"), d0 = altDz(), ax0 = yo ? 43.5 : 39.5, aS = (yo ? 8.5 : 12.5) + d0, aN = -19.5 + d0;
+      if (x > ax0 - 0.45 && x < 71.95 && z > aN - 0.45 && z < aS + 0.45) return true;   // the altar
+      const RT = SH.rampTables;
+      for (const p of [RT ? RT.marble : [40, 16], RT ? RT.silver : [40, 18.2]]) if (Math.abs(x - p[0] - (yo ? 2 : 0)) < 1.05 && Math.abs(z - p[1] - (yo ? -4 : 0) - d0) < 1.25) return true;   // the two tables
+      // the walk to the yesod (Rashi's; Tosafot's along their third ramp) - a raised way, not to be crossed (40-altar.js solve: the same lines)
+      for (const q of (SH.ramps && SH.ramps.tosafot ? [[44.41, 31.93, 44.41, 27.93], [44.41, 27.93, 40.07, 12.6]] : [[47.9, 36.5, 40.9, 12.6]])) {
+        const x1 = q[0] + (yo ? 2 : 0), z1 = q[1] + (yo ? -4 : 0) + d0, x2 = q[2] + (yo ? 2 : 0), z2 = q[3] + (yo ? -4 : 0) + d0, vx = x2 - x1, vz = z2 - z1;
+        const t = Math.max(0, Math.min(1, ((x - x1) * vx + (z - z1) * vz) / (vx * vx + vz * vz)));
+        if (Math.hypot(x - x1 - vx * t, z - z1 - vz * t) < 1.35) return true;
+      }
+      if (skip !== 0 && Math.hypot(x - L.B[0], z - L.B[1]) < (L.plH || 1.6) * 1.42 + 0.55) return true;
+      if (skip !== 1 && Math.hypot(x - L.C[0], z - L.C[1]) < 1.9) return true;
+      return false;
+    };
     const avoidKiyor = (pts) => {
       const L = KLAY();
       if (!L || !pts || pts.length < 2) return pts;
       const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9]];
-      let cur = pts.slice();
-      for (const [cx, cz, r] of obs) {
+      // a way's own turning point (not its start or its end) that falls by them is moved out to their edge (the morning order's ways were
+      // drawn before the laver stood there: "evarim" turns at 38.2, 33.6 - by the base's block)
+      let cur = pts.map((q, i) => {
+        if (i === 0 || i === pts.length - 1) return q;
+        for (const [cx, cz, r] of obs) { const d = Math.hypot(q[0] - cx, q[1] - cz); if (d < r) { const k = (r + 0.25) / Math.max(d, 1e-3); return [cx + (q[0] - cx) * k, cz + (q[1] - cz) * k]; } }
+        return q;
+      });
+      obs.forEach(([cx, cz, r], oi) => {
         const out = [cur[0]];
         for (let i = 1; i < cur.length; i++) {
           const p = out[out.length - 1], q = cur[i], dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz;
@@ -1680,15 +1720,19 @@
           if (!inP && !inQ && Math.hypot(p[0] + dx * t - cx, p[1] + dz * t - cz) < r) {
             const a0 = Math.atan2(p[1] - cz, p[0] - cx), a1 = Math.atan2(q[1] - cz, q[0] - cx);
             let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-            const n = Math.max(2, Math.ceil(Math.abs(d) / (Math.PI / 6))), rr = r + 0.25;
-            for (let k = 1; k < n; k++) { const a = a0 + (d * k) / n; out.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]); }
+            const rr = r + 0.25;
+            const arc = (dd) => { const n = Math.max(2, Math.ceil(Math.abs(dd) / (Math.PI / 6))), A = []; for (let k = 1; k < n; k++) { const a = a0 + (dd * k) / n; A.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]); } return A; };
+            const A1 = arc(d), A2 = arc(d - Math.sign(d || 1) * 2 * Math.PI);
+            const bad = (A) => A.filter((q2) => kBlocked(q2[0], q2[1], oi)).length;
+            for (const q2 of bad(A2) < bad(A1) ? A2 : A1) out.push(q2);
           }
           out.push(q);
         }
         cur = out;
-      }
+      });
       return cur;
     };
+    SH.kiyorAvoid = (pts) => avoidKiyor(pts);   // KIYOR_FIT_470: for the other demonstrations' walks (57-add208.js: the first fruits, the willows)
     const route = (p, q) => {
       const rp = regionOf(p[0], p[1]), rq = regionOf(q[0], q[1]);
       if (rp === rq && rp !== "courtN") return avoidKiyor([p, q]);
@@ -1779,7 +1823,7 @@
         // a walk along points between two times; at its end a pose and a facing
         walk(k, pts, t0, t1, o = {}) {
           if (tau < t0) return;
-          const f = fig(k), Pth = pathOf(pts), T = Math.max(0.01, t1 - t0), u = clamp((tau - t0) / T, 0, 1);
+          const f = fig(k), Pth = pathOf(avoidKiyor(pts)), T = Math.max(0.01, t1 - t0), u = clamp((tau - t0) / T, 0, 1);   // KIYOR_FIT_470: round the base and the machine
           const d = Pth.len * (u < 1 ? lerp(u, smooth(u), 0.35) : 1);
           const q = pathAt(Pth, d);
           Object.assign(f.st, { vis: true, x: q.x, y: q.y, z: q.z });
@@ -3836,6 +3880,7 @@
       i = clamp(i | 0, 0, list.length - 1);
       const d = altDz(), top = TOP0 + topLift();
       if (d !== D || top !== TOP) { D = d; TOP = top; floorCache.clear(); W.paths.clear(); W.routes.clear(); }
+      { const kk = ((KLAY() || {}).key || "") + "|" + (SH.ulamSteps && SH.ulamSteps.mode); if (kk !== W.kLayKey) { W.kLayKey = kk; floorCache.clear(); W.paths.clear(); W.routes.clear(); } }   // KIYOR_FIT_470: the laver's layout or the steps changed
       resetState();
       for (let k = 0; k <= i; k++) {
         const id = list[k], st = DATA.stages[id], fn = SC[id];

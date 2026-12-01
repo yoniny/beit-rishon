@@ -48,8 +48,9 @@
     if (/^עמ['׳]\s?[א-ת]/.test(body)) return true;           // the book's page
     if (/'|(?:^|\s)["״]|["״](?:$|[\s,;.:])/.test(body)) return false;   // a quote inside: its words stay as they are
     if (UI_SRC_NAME.test(body)) return true;
-    // chapter and verse ("ז, לח"), a daf ("צט.", "לג:"): letters that are a Hebrew number, so that "אבן, ברוש וזהב" is not taken for a source
-    return /(?:^|\s)(?=[א-ת])[קרשת]?[יכלמנסעפצ]?[א-ט]?,\s?(?=[א-ת])[קרשת]?[יכלמנסעפצ]?[א-ט]?(?:$|[\s,;–-])/.test(body) || /(?:^|\s)(?=[א-ת])[קרשת]?[יכלמנסעפצ]?[א-ט]?[.:](?:$|[\s,;–-])/.test(body);
+    // chapter and verse ("ז, לח"), a daf ("צט.", "לג:"): letters that are a Hebrew number, so that "אבן, ברוש וזהב" is not taken for a source;
+    // SRC_NAMES_470: fifteen and sixteen as written - טו, טז ("ו, טו" was not taken until now)
+    return /(?:^|\s)(?=[א-ת])[קרשת]?(?:ט[וז]|[יכלמנסעפצ]?[א-ט]?),\s?(?=[א-ת])[קרשת]?(?:ט[וז]|[יכלמנסעפצ]?[א-ט]?)(?:$|[\s,;–-])/.test(body) || /(?:^|\s)(?=[א-ת])[קרשת]?(?:ט[וז]|[יכלמנסעפצ]?[א-ט]?)[.:](?:$|[\s,;–-])/.test(body);
   }
   function ui_srcRuns(text) {
     const s = String(text == null ? "" : text), out = [];
@@ -256,6 +257,8 @@
     return true;
   }
   function ui_stripSrc(text) {
+    // SRC_NAMES_470: "(ר״ת; עד היכן — בחירת מודל)" - the source before the semicolon goes, the rest of the bracket stays
+    text = String(text == null ? "" : text).replace(/\(([^()]{1,40});\s*([^()]{1,70})\)/g, (m, a, b) => (ui_srcIs(a.trim()) ? "(" + b + ")" : m));
     const runs = ui_srcRuns(text);
     if (!runs.some((r) => r.s)) return String(text == null ? "" : text);
     let t = runs.filter((r) => !r.s).map((r) => r.t).join("");
@@ -2556,16 +2559,16 @@ body.tm-measuring canvas{cursor:crosshair}
       // ===== flying =====
       const realFly = typeof ctx.flyTo === "function" ? ctx.flyTo : function() {
       };
-      const fly = function(pos, tgt, dur) {
+      const fly = function(pos, tgt, dur, opts) {   // ULAM_PILL_470: opts (ctx.flyTo's - { look: true }: the flight ends turning in place)
         //@@slot fly
         if (cloudOn && (inKK(pos) || inKK(tgt))) {
           askRemoveCloud(() => {
             setCloud(false);
-            realFly(pos, tgt, dur);
+            realFly(pos, tgt, dur, opts);
           });
           return;
         }
-        realFly(pos, tgt, dur);
+        realFly(pos, tgt, dur, opts);
       };
       const fps = ctx.shared && ctx.shared.flyPoints ? ctx.shared.flyPoints : {};
       // The fly point of a key: the module's registration, or (for the Sea) the current placement, or the SPEC fallback.
@@ -4425,30 +4428,40 @@ body.tm-measuring canvas{cursor:crosshair}
         if (ctx.shared.ulamEnter && ctx.shared.ulamEnter.door) {
           const U = ctx.shared.ulamEnter;
           const inU = (p) => p.x > U.box[0] && p.x < U.box[1] && p.z > U.box[2] && p.z < U.box[3] && p.y > U.box[4] && p.y < U.box[5];
+          // ULAM_PILL_470 (the scan of 1.12.2026): (1) at the threshold, after going out, the pill was out of sight (Rishon: the eye stood
+          // just where the doorway's test began; Sheni: the doorway's point above the view) - now near the threshold it floats before the eye
+          // too, and a press goes in again; (2) inside, a drag swung the eye round a point a few amot away into the pillars and the walls -
+          // now the flight in ends in "look" (ctx.flyTo's opts.look), a drag turns the view in place; (3) a view that only stands in the
+          // hall (Yachin and Boaz, the heichal's door) showed "יציאה מן האולם" though no one went in - now only after going in by the pill
+          const nearDoor = (p) => Math.hypot(p.x - U.outside.pos[0], p.y - U.outside.pos[1], p.z - U.outside.pos[2]) < 4;
           const fwdU = new Vector3();
-          let enterT = 0;
+          let enterT = 0, entered = false, enteredAt = 0;
+          const isIn = () => { const c = camP(); if (entered && !inU(c) && performance.now() - enteredAt > 6500) entered = false; return entered && inU(c); };
           reg({
             id: "ui-ulam-enter", label: "כניסה לאולם", labelOn: "יציאה מן האולם", maxDist: U.maxDist || 220,
             title: "נכנס לתוך האולם בגובה אדם, דרך הפתח. בפנים — גרירה בעכבר מסובבת את המבט סביב. לחיצה נוספת — יציאה אל הפתח.",
-            get occlude() { return !inU(camP()); },   // inside, the pill floats before the eye: nothing can hide it
+            get occlude() { const c = camP(); return !(isIn() || nearDoor(c)); },   // inside and at the threshold the pill floats before the eye: nothing can hide it
             anchor: () => {
               const c = camP();
-              if (inU(c)) {
+              if (isIn() || nearDoor(c)) {
                 ctx.camera.getWorldDirection(fwdU);
                 return [c.x + fwdU.x * 5, c.y + fwdU.y * 5 - 1.5, c.z + fwdU.z * 5];
               }
+              if (inU(c)) return null;   // in the hall by a view of it, not by the pill
               return c.x > U.door[0] + 0.5 ? U.door : null;   // from the east only: the doorway's face
             },
-            get: () => inU(camP()),
+            get: () => isIn(),
             set: (on) => {
               clearTimeout(enterT);
               try { if (ctx.shared.walkMode && ctx.shared.walkMode.on) ctx.shared.walkMode.set(false); } catch (_) {}
-              if (!on) { fly(U.outside.pos, U.outside.target, 1500); return; }
+              if (!on) { entered = false; fly(U.outside.pos, U.outside.target, 1500); return; }
+              entered = true; enteredAt = performance.now();
               const c = camP(), o = U.outside.pos, far = Math.hypot(c.x - o[0], c.y - o[1], c.z - o[2]);
-              if (far < 4) { fly(U.inside.pos, U.inside.target, 1700); return; }
+              if (far < 4) { fly(U.inside.pos, U.inside.target, 1700, { look: true }); return; }
               const d1 = Math.max(1400, Math.min(3200, 900 + 8 * far));
+              enteredAt += d1 + 150;
               fly(U.outside.pos, U.outside.target, d1);
-              enterT = setTimeout(() => fly(U.inside.pos, U.inside.target, 1700), d1 + 150);
+              enterT = setTimeout(() => fly(U.inside.pos, U.inside.target, 1700, { look: true }), d1 + 150);
             }
           });
         }
@@ -4680,6 +4693,8 @@ body.tm-measuring canvas{cursor:crosshair}
           }
           scr[0] = (pv.x * 0.5 + 0.5) * window.innerWidth;
           scr[1] = (-pv.y * 0.5 + 0.5) * window.innerHeight;
+          // WALK_PIP_470 (the scan: "הצג את שכבות המזבח" over the walker's small picture): not over the picture in walk mode
+          try { const R = typeof ctx.shared.walkPipRect === "function" ? ctx.shared.walkPipRect() : null; if (R && scr[0] > R.x - 80 && scr[0] < R.x + R.w + 80 && scr[1] > R.y - 18 && scr[1] < R.y + R.h + 18) return null; } catch (_) {}
           return scr;
         };
         const resetAll = () => {

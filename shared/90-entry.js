@@ -341,6 +341,7 @@
       }
       const walk = (o, off) => {
         if (o.name === "tm-kk-cloud" || o.name === "tm-measure") return;
+        if (o.userData && o.userData.noPickTree) return;   // NOPICK_TREE_470: a demonstration's figures and props, all of them (Second Temple: the morning order's world)
         if (o.visible === false) {
           if (!cut.has(o)) return;
           off = true;   // removed by its button: a roof / a wall all the same, for the roofed test only
@@ -985,7 +986,11 @@
     const el = ent_wm.pipEl;
     if (!el) return null;
     const sz = renderer.getSize(ent_wv.v2 || (ent_wv.v2 = new Vector2())), W = sz.x || window.innerWidth, H = sz.y || window.innerHeight;   // (the canvas as drawn now)
-    const w = Math.round(Math.max(200, Math.min(420, W * 0.26))), h = Math.round(w * 0.62);
+    // WALK_PIP_470 (the scan: in a window under about 420 px the pad lay over the picture and its button): the picture keeps over the pad
+    // (its top 202 px over the window's foot), at least 72 px high
+    let h = Math.round(Math.max(200, Math.min(420, W * 0.26)) * 0.62);
+    h = Math.max(72, Math.min(h, H - 56 - 214));
+    const w = Math.round(h / 0.62);
     const first = ent_wm.view === "first";
     el.style.width = (first ? 150 : w) + "px"; el.style.height = (first ? 44 : h) + "px";
     el.style.borderColor = first ? "transparent" : "rgba(255,210,90,.9)"; el.style.boxShadow = first ? "none" : "0 2px 10px rgba(0,0,0,.45)";
@@ -994,6 +999,8 @@
     if (bt) bt.textContent = first ? "מבט מבחוץ — הדמות והתמונה הקטנה" : "מבט מן העיניים";
     return { x: 12, y: 56, w, h, W, H };   // (under the top bar)
   }
+  // WALK_PIP_470: the small picture's rectangle while it is drawn - the model's pills keep off it (70-ui.js place; ctx.shared.walkPipRect)
+  function ent_walkerPipRect() { return ent_wm.on && ent_wm.view === "third" && !ent_xr.on && ent_wm.pipEl ? ent_walkerPipSize() : null; }
   function ent_walkerView(v) {
     ent_wm.view = v === "first" ? "first" : "third";
     if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third";
@@ -1066,7 +1073,7 @@
     // his figure and its walk
     const g = W.fig;
     if (g) {
-      g.position.set(W.x, W.ey - W.eye, W.z);
+      g.position.set(W.x, Math.max(W.ey - W.eye, W.fy), W.z);   // WALK_PIP_470: on the floor at once when he steps up (the eased eye left him under the step's edge for a frame)
       g.rotation.y = W.yaw;
       W.walked += moved;
       const sw = moved > 1e-5 ? Math.sin(W.walked * 2.6) * 0.5 : 0;
@@ -1093,6 +1100,17 @@
       v.normalize();
       const yaw = Math.atan2(v.x, v.z);
       let x = q.x, z = q.z, fy = ent_walkerFloor(q.x, q.z, q.y + 1.2);
+      // WALK_START_470 (the scan: from the first view - the house's middle under it - he started inside the closed house): from far off
+      // (90 amot and more) he starts before what the view looks at - on the first floor with no roof over it, from the view's point toward
+      // the eye - facing it; from near, under the view's point as before
+      if (p.distanceTo(q) > 90) {
+        const hx = p.x - q.x, hz = p.z - q.z, hl = Math.hypot(hx, hz) || 1, at = new Vector3();
+        for (let d = 0; d <= 70; d += 2.5) {
+          const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
+          if (!Number.isFinite(y)) continue;
+          if (!ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
+        }
+      }
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
       if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
       Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null });
@@ -1405,15 +1423,17 @@
     ent_zoom.pending = 0;
     cam_lookEnd();
     cam.lookLock = false;
+    cam.lookForce = false;   // ULAM_PILL_470
     cam.decideAt = 0;
     cam_drag = null;
   };
-  function flyTo(pos, target, dur) {
+  function flyTo(pos, target, dur, opts) {
     // CAM_RESET_N8: a far flight (the Shiloach spring, 600 amot) takes longer than a near one, not 1.6 s for any distance
     if (dur == null) { const far = camera.position.distanceTo(new Vector3(...pos)); dur = Math.max(1600, Math.min(3600, 1000 + 9 * far)); }
     cam_killInertia();   // CAM_219 (2): the glide of a drag just before is spent where it stands
     cam_lookEnd();   // 1.2.0
     cam.lookLock = false;   // a flight decides afresh (cam_decide at its end)
+    cam.lookForce = false;   // ULAM_PILL_470: (opts.look - below)
     ent_zoom.pending = 0;   // 1.0.1-K: a fly cancels a smooth zoom that is still running
     ent_viewInclude(target);   // 1.0.1-L (L.87): a flight's target is always inside the limits of the view
     ent_flyLastT = null;   // DEMO_PAUSE_FLY_420
@@ -1423,7 +1443,8 @@
       p0: camera.position.clone(),
       p1: ent_tiltFromZenith(new Vector3(...pos), new Vector3(...target)),   // 1.9.2 / 1.3.4: never straight down
       c0: controls.target.clone(),
-      c1: new Vector3(...target)
+      c1: new Vector3(...target),
+      look: !!(opts && opts.look)   // ULAM_PILL_470: it ends in "look" - a drag turns the view in place (the pill "כניסה לאולם": the hall's far wall is nearer than CAM_NEAR)
     };
     // 1.0.4: a target close to the flight's eye is a thing to orbit round (ent_passOn), if the flight ends under a roof (the animation loop)
   }
@@ -1478,10 +1499,11 @@
       }
     };
     el.addEventListener("wheel", (e) => {
-      if (ent_load.loading || !controls || controls.enabled === false) return;
+      if (ent_load.loading || !controls) return;
       // WALK_FLOOR_A2 (4): in walk mode the wheel walks (forward when turned away from the user), and the eye climbs and descends with
-      // the floors as with the keys; Shift + wheel still lifts (below)
-      if (ent_wm.on && !e.shiftKey) {
+      // the floors as with the keys; Shift + wheel still lifts (below). WHEEL_WALK_470 (the scan: the wheel did nothing in walk mode - the
+      // walker turns the controls off, and the wheel left before it came here): asked before the controls are
+      if (ent_wm.on && !ent_xr.on && !e.shiftKey) {
         e.preventDefault();
         if (!ent_zoom.held) {
           ent_zoom.held = true;
@@ -1491,6 +1513,7 @@
         if (dw && isFinite(dw)) ent_walkNudge(dw < 0 ? 1 : -1, Math.min(1.5, Math.abs(dw) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1) / 100));
         return;
       }
+      if (controls.enabled === false) return;
       // 1.0.2 (M): Shift + wheel raises or lowers the eye (ent_liftWheel), never zooms; Chromium on Windows turns a Shift + wheel into a sideways one (deltaX), so the
       // larger delta counts (a line is 33 pixels, a page 800, as near enough)
       if (e.shiftKey && !e.ctrlKey) {
@@ -2709,9 +2732,11 @@
       camera.position.lerpVectors(flyAnim.p0, flyAnim.p1, e);
       controls.target.lerpVectors(flyAnim.c0, flyAnim.c1, e);
       if (k >= 1) {
+        const lk = flyAnim.look;
         flyAnim = null;
         ent_flyLastT = null;
         cam_killInertia();   // CAM_219 (2): nothing of an input in the flight goes on after it
+        if (lk) cam.lookForce = true;   // ULAM_PILL_470 (cam_decide's slot: "look" while it holds - until the next flight)
         cam_decide();   // 1.2.0
         // 1.0.4: a thing to orbit round only when the flight ends under a roof (the menorot, the ulam's tables); a view from outside (Yachin and Boaz from the
         // court, 15.9 amot, its target before the ulam) stays as it was
