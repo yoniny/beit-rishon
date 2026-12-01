@@ -380,7 +380,7 @@
         background: "rgba(201,168,76,.92)", color: "#14110a", font: "12px 'Segoe UI',Arial,sans-serif", whiteSpace: "nowrap", boxShadow: "0 2px 8px rgba(0,0,0,.4)" });
       stopEl.addEventListener("click", (e) => { e.stopPropagation(); stop(); });
       capTxt = document.createElement("div");
-      Object.assign(capTxt.style, { background: "rgba(14,17,28,0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+      Object.assign(capTxt.style, { background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
         borderRadius: "10px", textAlign: "center", boxShadow: "0 2px 10px rgba(0,0,0,0.35)" });
       capEl.appendChild(stopEl);
       capEl.appendChild(capTxt);

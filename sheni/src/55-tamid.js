@@ -1563,7 +1563,7 @@
         const w = Math.ceil(Math.max(...lines.map((l) => c.measureText(l).width))) + 36;
         cv.width = w; cv.height = fs + 26 + (lines.length - 1) * lh;
         c.font = font;
-        c.fillStyle = "rgba(18,22,32,0.84)";
+        c.fillStyle = "rgba(42,32,22,0.84)";   // PALETTE_B_472: the tag over a figure - the brown of the boxes over the model (70-ui.js --tm-ui-rgb; a canvas takes no CSS variable)
         const r = 14, h = cv.height;
         c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
         c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
@@ -4224,7 +4224,7 @@
         d.id = "tm-kidd-cap";
         d.setAttribute("dir", "rtl");
         Object.assign(d.style, { position: "fixed", left: "50%", bottom: "64px", transform: "translateX(-50%)", maxWidth: "min(820px, 78vw)",
-          background: "rgba(14,17,28,0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
+          background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.84)", color: "#f4ead0", font: "17px/1.55 var(--font-main, inherit)", padding: "8px 18px",
           borderRadius: "10px", zIndex: "40", textAlign: "center", userSelect: "none", boxShadow: "0 2px 10px rgba(0,0,0,0.35)", display: "none" });
         KD.txt = document.createElement("div");
         KD.chips = document.createElement("div");

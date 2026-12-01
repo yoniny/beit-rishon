@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): an evening sky in warm browns over the Mount (until 4.7.1: a blue night) -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#070b18"/>
-      <stop offset=".55" stop-color="#16203d"/>
-      <stop offset=".8" stop-color="#3b3352"/>
-      <stop offset="1" stop-color="#7a5a45"/>
+      <stop offset="0" stop-color="#140d08"/>
+      <stop offset=".55" stop-color="#4a3222"/>
+      <stop offset=".8" stop-color="#8a5a36"/>
+      <stop offset="1" stop-color="#c99258"/>
     </linearGradient>
     <radialGradient id="glow" cx="800" cy="430" r="520" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f3c66b" stop-opacity=".42"/>
@@ -34,21 +35,21 @@
       <stop offset="1" stop-color="#9e8a63"/>
     </linearGradient>
     <linearGradient id="mountWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8f7c5b"/>
-      <stop offset="1" stop-color="#3e3527"/>
+      <stop offset="0" stop-color="#9a8460"/>
+      <stop offset="1" stop-color="#3e3022"/>
     </linearGradient>
     <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#232a42"/>
-      <stop offset="1" stop-color="#151a2b"/>
+      <stop offset="0" stop-color="#3d2d20"/>
+      <stop offset="1" stop-color="#241a12"/>
     </linearGradient>
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#05070f" stop-opacity="0"/>
-      <stop offset=".55" stop-color="#05070f" stop-opacity=".15"/>
-      <stop offset="1" stop-color="#05070f" stop-opacity=".82"/>
+      <stop offset="0" stop-color="#0c0804" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#0c0804" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#0c0804" stop-opacity=".8"/>
     </linearGradient>
     <radialGradient id="vignette" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse">
       <stop offset=".55" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
     </radialGradient>
     <pattern id="ashlar" width="96" height="34" patternUnits="userSpaceOnUse">
       <rect width="96" height="34" fill="none"/>
@@ -62,7 +63,7 @@
 
   <!-- sky -->
   <rect width="1600" height="900" fill="url(#sky)"/>
-  <g fill="#fff3d6">
+  <g fill="#fff3d6" opacity=".7">
     <circle cx="140" cy="90" r="1.6" opacity=".8"/><circle cx="310" cy="160" r="1.1" opacity=".6"/>
     <circle cx="460" cy="70" r="1.3" opacity=".7"/><circle cx="620" cy="130" r="1" opacity=".5"/>
     <circle cx="1010" cy="60" r="1.4" opacity=".7"/><circle cx="1180" cy="140" r="1.1" opacity=".55"/>
@@ -83,7 +84,7 @@
   <rect x="0" y="632" width="1600" height="10" fill="#b29d74"/>
   <rect x="0" y="642" width="1600" height="4" fill="#2a2319" opacity=".5"/>
   <!-- gates in the wall -->
-  <g fill="#1a150f">
+  <g fill="#140e09">
     <path d="M300 900 V800 a34 34 0 0 1 68 0 V900Z"/>
     <path d="M392 900 V800 a34 34 0 0 1 68 0 V900Z"/>
     <path d="M1140 900 V805 a32 32 0 0 1 64 0 V900Z"/>
@@ -98,8 +99,8 @@
   <g>
     <rect x="0" y="588" width="470" height="12" fill="#b9a57d"/>
     <rect x="1130" y="588" width="470" height="12" fill="#b9a57d"/>
-    <rect x="0" y="600" width="470" height="32" fill="#2b2433"/>
-    <rect x="1130" y="600" width="470" height="32" fill="#2b2433"/>
+    <rect x="0" y="600" width="470" height="32" fill="#2a1e15"/>
+    <rect x="1130" y="600" width="470" height="32" fill="#2a1e15"/>
     <g fill="#cdb98f">
       <rect x="8" y="600" width="7" height="32"/><rect x="40" y="600" width="7" height="32"/><rect x="72" y="600" width="7" height="32"/>
       <rect x="104" y="600" width="7" height="32"/><rect x="136" y="600" width="7" height="32"/><rect x="168" y="600" width="7" height="32"/>

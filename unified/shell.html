@@ -7,38 +7,44 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --color-primary:#c9a84c;--color-on-primary:#1a1200;
-    --color-surface-container-high:#171f37;--color-surface-container-highest:#1a1e30;
-    --color-surface:#0a0e1a;--color-on-surface:#e8e8e8;--color-on-surface-variant:#b8b4a6;
-    --color-surface-container:#121826;--color-outline:#2a2a3a;
-    --color-primary-subtle:rgba(201,168,76,.12);
+    /* PALETTE_B_472 (the user, 1.12.2026 20:23: "הכל עובר לדוגמא ב" - warm dark stone-brown with gold, "like a museum hall in the
+       evening"): the plugin's own colours, the same in every theme of Otzaria - the two bars too (until 4.7.1 they took the theme's
+       colours, and the boxes were navy). The theme's typography still applies (applyTheme, below: its fonts and its reading size).
+       Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and a house's code that uses them
+       (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
+    --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
+    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-knob:#5a4733;--tm-body:#1c150f;
+    --color-primary:var(--tm-bar-gold);--color-on-primary:var(--tm-bar-on-gold);
+    --color-surface-container-high:var(--tm-bar);--color-surface-container-highest:#3a2c1f;
+    --color-surface:var(--tm-body);--color-on-surface:var(--tm-bar-ink);--color-on-surface-variant:var(--tm-bar-dim);
+    --color-surface-container:#251c14;--color-outline:var(--tm-bar-line);
+    --color-primary-subtle:var(--tm-bar-btn);
     --font-main:'Frank Ruhl Libre','David',serif;--font-ui:'Segoe UI',Arial,sans-serif;--font-size-base:18px;--line-height:1.5;
     --radius-md:12px;--radius-lg:16px;--radius-pill:999px;
     --topbar-h:56px;
-    /* the choice screen's own colours: it is a night picture, and what stands on it keeps its colours in every theme of Otzaria (the
-       bar above it follows the theme). They are variables, as the store's design check asks (DESIGN_GUIDE.md: no literal colours in
-       the rules; 11.11.2026 - the store refused the update because of them). */
-    --tm-night:#0a0e1a;--tm-title:#f6e7bf;--tm-gold:#f6d77f;
-    --tm-ink:#f3ead2;--tm-ink-soft:#e6dcc0;--tm-ink-dim:#cbbf9c;--tm-ink-note:#efe6cc;
-    --tm-card:rgba(12,16,32,.78);--tm-card-note:rgba(12,16,32,.94);--tm-card-msg:rgba(12,16,32,.95);--tm-card-hover:rgba(201,168,76,.24);
-    --tm-shade-title:rgba(0,0,0,.85);--tm-shade-card:rgba(0,0,0,.45);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(0,0,0,.6);
+    /* the choice screen's own colours: an evening picture (palette ב), and what stands on it. They are variables, as the store's design
+       check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
+    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;
+    --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
+    --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
+    --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
   }
   @media(max-width:600px){:root{--topbar-h:44px}}
   html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
-  html,body{background:var(--color-surface);color:var(--color-on-surface)}
+  html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
 
   /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
   #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
   #home.off{opacity:0;pointer-events:none}
   header.topbar{
     position:absolute;top:0;left:0;right:0;z-index:3;height:var(--topbar-h);
-    background:var(--color-surface-container-high);border-bottom:1px solid var(--color-outline);
-    box-shadow:0 1px 0 var(--color-primary-subtle);
+    background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
+    box-shadow:0 1px 0 var(--tm-bar-btn);
     padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
     font-family:var(--font-ui);user-select:none
   }
-  header.topbar .title{font-size:16px;font-weight:600;color:var(--color-on-surface);white-space:nowrap}
-  header.topbar #version{font-size:12px;color:var(--color-on-surface-variant);white-space:nowrap;opacity:.9}
+  header.topbar .title{min-width:0;font-size:16px;font-weight:600;color:var(--tm-bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.topbar #version{font-size:12px;color:var(--tm-bar-dim);white-space:nowrap;opacity:.9}
   #scene{position:absolute;top:var(--topbar-h);left:0;right:0;bottom:0;overflow:hidden;background:var(--tm-night)}
   #scene > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   #pick{
@@ -69,9 +75,63 @@
   #rights:hover,#rights:focus-visible{background:var(--tm-card-hover);outline:none}
   #lic{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-main);font-size:min(0.95rem,3.2vh,4vw);line-height:1.65}
   #lic[hidden]{display:none}
-  header.topbar .tb-l{display:flex;align-items:center;gap:10px}
-  #news-btn{font-family:var(--font-ui);font-size:0.82rem;font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
-  #news-btn:hover,#news-btn:focus-visible{filter:brightness(1.12);outline:none}
+  /* BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the switch of the VR and, in the one-file
+     HTML, the update check stand in this bar, at its left beside "מה חדש" and the version - always in sight (until 4.7.1: in the bar at
+     the foot of the screen). The bar keeps one line of a fixed size, as the houses' bar (DESIGN_GUIDE.md: px only in a top bar's
+     selector): Otzaria's reading size does not grow it (the button "מה חדש" grows with it up to 15 px). A narrower window gets shorter
+     labels, then signs only (their full names stay in their titles). */
+  header.topbar .tb-l{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  header.topbar .tb-l .grp{display:flex;align-items:center}
+  header.topbar .tb-l .grp[hidden]{display:none}
+  header.topbar #news-btn{font-family:var(--font-ui);font-size:min(0.82rem,15px);font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
+  header.topbar #news-btn:hover,header.topbar #news-btn:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar .ls,header.topbar .lm{display:none}
+  /* the two are pills, as the houses' bar buttons (index.html header.topbar .tm-topbtn) */
+  header.topbar label.sw,header.topbar #tm-upd{
+    display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
+    background:var(--tm-bar-btn);border:1px solid var(--color-primary);color:var(--tm-bar-ink);
+    font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
+  }
+  header.topbar label.sw{position:relative;padding:0 12px 0 10px}
+  header.topbar label.sw:hover{background:var(--tm-card-hover)}
+  header.topbar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  header.topbar label.sw .knob{position:relative;flex:0 0 auto;width:30px;height:17px;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
+  header.topbar label.sw .knob::after{content:"";position:absolute;top:2.5px;inset-inline-start:2.5px;width:12px;height:12px;border-radius:50%;
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
+  header.topbar label.sw input:checked + .knob{background:var(--color-primary)}
+  header.topbar label.sw input:checked + .knob::after{inset-inline-start:15.5px;background:var(--color-on-primary)}
+  header.topbar label.sw input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
+  header.topbar label.sw small{font-size:11px;font-weight:400;color:var(--tm-bar-dim)}
+  header.topbar label.sw.na{cursor:default;opacity:0.55}
+  header.topbar label.sw.na:hover{background:var(--tm-bar-btn)}
+  header.topbar #tm-upd:hover,header.topbar #tm-upd:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd[disabled]{opacity:0.6;cursor:default}
+  header.topbar #tm-upd svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  /* the update check's answer (unified/update-check.js): a small window under the bar, at its left end - the bar keeps its one line */
+  header.topbar #tm-upd-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:max-content;max-width:min(30em,calc(100vw - 16px));
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px 10px 40px;box-sizing:border-box;
+    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default;user-select:text}
+  header.topbar #tm-upd-pop[hidden]{display:none}
+  header.topbar #tm-upd-pop .out a{color:var(--tm-gold)}
+  header.topbar #tm-upd-pop .x{position:absolute;top:7px;left:9px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
+    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
+  header.topbar #tm-upd-pop .x:hover,header.topbar #tm-upd-pop .x:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd-get{height:28px;padding:0 14px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
+    font:600 12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
+  header.topbar #tm-upd-get:hover,header.topbar #tm-upd-get:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar #tm-upd-get[disabled]{opacity:0.6;cursor:default}
+  @media(max-width:900px){header.topbar label.sw .lf{display:none}header.topbar label.sw .lm{display:inline}}
+  @media(max-width:720px){header.topbar label.sw small{display:none}header.topbar #tm-upd .lbl{display:none}header.topbar #tm-upd{padding:0 9px}}
+  @media(max-width:600px){
+    header.topbar{padding:0 10px;gap:8px}
+    header.topbar .title{font-size:14px}
+    header.topbar .tb-l{gap:7px}
+    header.topbar #news-btn{padding:4px 11px}
+    header.topbar #news-btn .lf{display:none}
+    header.topbar #news-btn .ls{display:inline}
+    header.topbar label.sw,header.topbar #tm-upd{height:30px}
+  }
   #news{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.9rem,3.1vh,3.9vw);line-height:1.6}
   #news[hidden]{display:none}
   #news > h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin:0 0 8px}
@@ -143,29 +203,25 @@
      the plugin open or not - no permission is touched). In the one-file HTML - "בדיקת עדכונים" (unified/update-check.js; until 2.0.17 at
      the end of each house's menu). Elsewhere (the plugin's page in a browser) - no bar. */
   :root{--uni-bar-h:2.05rem}   /* BAR_NARROW_460 (the user 26.11.2026: "תצר קצת את הסרגל - לא נשאר מקום לסרגל הבחירה"): was 2.9rem */
+  /* BAR_TOP_472: the VR's switch and the update check went up to the top bar; this bar holds "כפתורים באוצריא" (in Otzaria only), and
+     hides where it is empty (the script below) */
   #uni-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;min-height:var(--uni-bar-h);
-    background:var(--color-surface-container-high);border-top:1px solid var(--color-outline);box-shadow:0 -1px 0 var(--color-primary-subtle);
-    color:var(--color-on-surface);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
+    background:var(--tm-bar);border-top:1px solid var(--tm-bar-line);box-shadow:0 -1px 0 var(--tm-bar-btn);
+    color:var(--tm-bar-ink);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
     display:flex;align-items:center;justify-content:center;gap:0.5em 1.4em;flex-wrap:wrap;padding:0.18em 0.8em;user-select:none}
   #uni-bar[hidden],#uni-bar .grp[hidden]{display:none}
   #uni-bar .grp{display:flex;align-items:center;gap:0.4em 1.2em;flex-wrap:wrap;justify-content:center}
-  #uni-bar .lbl{font-weight:600;color:var(--color-on-surface-variant)}
+  #uni-bar .lbl{font-weight:600;color:var(--tm-bar-dim)}
   #uni-bar label.sw{position:relative;display:inline-flex;align-items:center;gap:0.5em;cursor:pointer}
   #uni-bar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--color-outline);transition:background .15s}
+  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
   #uni-bar .knob::after{content:"";position:absolute;top:0.17em;inset-inline-start:0.17em;width:0.91em;height:0.91em;border-radius:50%;
-    background:var(--color-on-surface);transition:inset-inline-start .15s,background .15s}
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
   #uni-bar input:checked + .knob{background:var(--color-primary)}
   #uni-bar input:checked + .knob::after{inset-inline-start:1.22em;background:var(--color-on-primary)}
   #uni-bar input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
   #uni-bar label.sw.na{cursor:default;opacity:0.55}
-  #uni-bar small{font-size:0.9em;color:var(--color-on-surface-variant)}
-  #uni-bar button{font-family:var(--font-ui);font-size:1em;padding:0.3em 1.1em;border-radius:var(--radius-pill);cursor:pointer;
-    background:var(--color-primary-subtle);color:var(--color-on-surface);border:1px solid var(--color-primary);white-space:nowrap}
-  #uni-bar button:hover,#uni-bar button:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
-  #uni-bar button[disabled]{opacity:0.6;cursor:default}
-  #uni-bar .out{color:var(--color-on-surface-variant)}
-  #uni-bar .out a{color:var(--color-primary)}
+  #uni-bar small{font-size:0.9em;color:var(--tm-bar-dim)}
   html.uni-bar-on #pick{bottom:calc(6% + var(--uni-bar-h))}
   html.uni-bar-on #uni-msg{bottom:calc(14px + var(--uni-bar-h))}
   html.uni-bar-on #uni-note{max-height:calc(100% - 36px - var(--uni-bar-h))}
@@ -174,24 +230,18 @@
 
   /* the houses: each in its own frame, both kept alive while the plugin is open */
   iframe.house-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:1;
-    background:var(--color-surface);visibility:hidden;opacity:0;transition:opacity .25s}
+    background:var(--tm-body);visibility:hidden;opacity:0;transition:opacity .25s}
   iframe.house-frame.on{visibility:visible;opacity:1;z-index:4}
 </style>
 <script>
 // the theme before the first paint (the same cache the houses use), then the real one from plugin.boot / theme.changed
+// PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): of the theme only its typography is applied - the fonts and the reading size;
+// the colours are the plugin's own (palette ב, :root above), the same in every theme of Otzaria
 (function(){
   var KEY='tm-theme-v1';
   function applyTheme(theme){
-    if(!theme||!theme.colorScheme)return false;
-    var cs=theme.colorScheme,r=document.documentElement;
-    var set=function(n,v){if(v)r.style.setProperty(n,v)};
-    set('--color-primary',cs.primary);set('--color-on-primary',cs.onPrimary);
-    set('--color-surface',cs.surface);set('--color-on-surface',cs.onSurface);
-    set('--color-on-surface-variant',cs.onSurfaceVariant||cs.secondary);
-    set('--color-surface-container',cs.surfaceContainer||cs.surface);
-    set('--color-surface-container-high',cs.surfaceContainerHigh||cs.surface);
-    set('--color-surface-container-highest',cs.surfaceContainerHighest||cs.surface);
-    set('--color-outline',cs.outline);
+    if(!theme||typeof theme!=='object')return false;
+    var r=document.documentElement;
     if(theme.typography){
       var t=theme.typography;
       if(t.fontFamily)r.style.setProperty('--font-main','\''+t.fontFamily+'\',\'David\',serif');
@@ -207,7 +257,13 @@
 </head>
 <body>
 <div id="home">
-  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l"><button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news">מה חדש בגרסה __PLUGIN_VERSION__</button><span id="version">v__PLUGIN_VERSION__</span></div></header>
+  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l">
+    <div class="grp" id="uni-bar-vr" hidden>
+      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בשורת הכפתורים של כל בית הכפתור 🥽. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr" aria-label="מציאות מדומה — VR (ניסיוני)"><span class="knob" aria-hidden="true"></span><span><span class="lf">מציאות מדומה — VR</span><span class="lm">VR</span> <small>(ניסיוני)</small></span></label>
+    </div>
+    <div class="grp" id="uni-bar-web" hidden></div>
+    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה __PLUGIN_VERSION__</span><span class="ls">מה חדש</span></button><span id="version">v__PLUGIN_VERSION__</span>
+  </div></header>
   <div id="scene">
 __BACKGROUND_SVG__
     <div id="uni-note" role="dialog" aria-labelledby="uni-note-t" hidden>
@@ -253,10 +309,6 @@ __BACKGROUND_SVG__
       <span class="lbl">כפתורים באוצריא:</span>
       <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
       <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
-    </div>
-    <div class="grp" id="uni-bar-web" hidden></div>
-    <div class="grp" id="uni-bar-vr" hidden>
-      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בשורת הכפתורים של כל בית הכפתור 🥽. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr"><span class="knob" aria-hidden="true"></span><span>מציאות מדומה — VR <small>(ניסיוני)</small></span></label>
     </div>
   </footer>
 </div>
@@ -753,6 +805,9 @@ __BACKGROUND_SVG__
   // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה"): its switch is shown, off limits,
   // until then (the user, 17.11.2026: "להוסיף כשתצא 0.9.99"). In the one-file HTML - the update check (unified/update-check.js fills
   // #uni-bar-web; the user: "רק בקובץ ה-HTML").
+  // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
+  // VR's switch (#uni-bar-vr) stand in the TOP bar now, beside "מה חדש" and the version; this bar keeps "כפתורים באוצריא" alone, and
+  // it hides where none of its groups shows (the one-file HTML, the page in a browser)
   var BAR_KEYS = { reader: "tm.ui.readerButton" };
   (function () {
     var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
@@ -774,7 +829,7 @@ __BACKGROUND_SVG__
       }
       vrCb.addEventListener("change", function () { try { localStorage.setItem("tm.vr.allow", vrCb.checked ? "1" : "0"); } catch (_) {} });
     }
-    bar.hidden = otz.hidden && web.hidden && (!vrG || vrG.hidden);
+    bar.hidden = !Array.prototype.some.call(bar.querySelectorAll(".grp"), function (g) { return !g.hidden; });
     var root = document.documentElement;
     root.classList.toggle("uni-bar-on", !bar.hidden);
     var fit = function () { if (!bar.hidden && bar.offsetHeight) root.style.setProperty("--uni-bar-h", bar.offsetHeight + "px"); };

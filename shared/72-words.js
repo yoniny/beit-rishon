@@ -194,7 +194,7 @@
     st.textContent =
       "#tm-words{margin:2px 0 8px}" +
       "#tm-words .row{display:flex;gap:6px;align-items:center}" +
-      "#tm-words input{flex:1;min-width:0;box-sizing:border-box;height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(201,168,76,.55);background:rgba(12,16,24,.9);color:#f3dc9a;font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}" +
+      "#tm-words input{flex:1;min-width:0;box-sizing:border-box;height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(201,168,76,.55);background:rgba(var(--tm-ui-field-rgb,26,19,12),.9);color:#f3dc9a;font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}" +
       "#tm-words input:focus{border-color:#f3dc9a}" +
       "#tm-words .otz{flex:none;height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(201,168,76,.45);background:rgba(201,168,76,.12);color:#e8dcae;cursor:pointer;font:12px 'Segoe UI',Arial,sans-serif;white-space:nowrap}" +
       "#tm-words .otz:disabled{opacity:.45;cursor:default}" +

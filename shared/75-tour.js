@@ -4,7 +4,7 @@
 /* 1.1.0: #tm-tour-btn is a bar button (index.html header.topbar .tm-topbtn, via ctx.ui.topbarAdd); the menu hangs under the bar's
    button row (#tm-topbtns is position:relative), at its start edge (right, RTL), where the presentation button is */
 #tm-tour-menu{position:absolute;top:calc(100% + 6px);right:0;left:auto;z-index:33;width:min(282px,calc(100vw - 20px));display:none;flex-direction:column;gap:5px;
-  padding:7px;box-sizing:border-box;direction:rtl;text-align:right;background:rgba(12,16,24,.95);border:1px solid rgba(201,168,76,.55);
+  padding:7px;box-sizing:border-box;direction:rtl;text-align:right;background:rgba(var(--tm-ui-rgb,42,32,22),.95);border:1px solid rgba(201,168,76,.55);
   border-radius:11px;backdrop-filter:blur(8px);box-shadow:0 8px 26px rgba(0,0,0,.5);font:13px 'Segoe UI',Arial,sans-serif;color:#e8dcae}
 #tm-tour-menu .mh{font-size:11px;color:#b9ac82;padding:0 3px 1px}
 #tm-tour-menu button{display:block;width:100%;text-align:right;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.3);
@@ -13,7 +13,7 @@
 #tm-tour-menu button b{display:block;color:#f3dc9a;font-size:13.5px;font-weight:700}
 #tm-tour-menu button span{display:block;font-size:11.5px;color:#b9ac82;margin-top:2px;line-height:1.45}
 #tm-tour-box{position:fixed;left:12px;top:calc(var(--topbar-h, 56px) + 5px);bottom:76px;width:min(300px,34vw);z-index:29;display:none;flex-direction:column;
-  box-sizing:border-box;direction:rtl;text-align:right;background:rgba(12,16,24,.9);border:1px solid rgba(201,168,76,.55);border-radius:12px;
+  box-sizing:border-box;direction:rtl;text-align:right;background:rgba(var(--tm-ui-rgb,42,32,22),.9);border:1px solid rgba(201,168,76,.55);border-radius:12px;
   overflow:hidden;backdrop-filter:blur(8px);color:#e8dcae;font:13px 'Segoe UI',Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #tm-tour-box .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px 2px;font-size:11px;color:#b9ac82;flex:none}
 #tm-tour-box .hd .part{color:#c9a84c;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -75,7 +75,7 @@
 #tm-tour-box .ctl button:disabled{opacity:.4;cursor:default}
 #tm-tour-box .ctl2{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 12px 8px;font-size:11px;color:#b9ac82;flex:none}
 #tm-tour-box .spd{display:flex;align-items:center;white-space:nowrap}
-#tm-tour-box .spd select{background:#141a26;color:#e8dcae;border:1px solid rgba(201,168,76,.4);border-radius:6px;
+#tm-tour-box .spd select{background:rgb(var(--tm-ui-field-rgb,26,19,12));color:#e8dcae;border:1px solid rgba(201,168,76,.4);border-radius:6px;
   font:11.5px 'Segoe UI',Arial,sans-serif;padding:1px 3px;margin-right:4px}
 #tm-tour-box .ctl .spd{flex:none;font-size:11px;color:#b9ac82}
 #tm-tour-box .ctl .spd .k{display:none}

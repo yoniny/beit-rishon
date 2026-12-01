@@ -3,7 +3,8 @@
 // 2.0.18 (the user, 17.11.2026: "במקום זה [סרגל משלו במסך הבחירה] יהיה גם כפתור בדיקת העדכונים ולא כמו שהוא עכשיו בתוך התפריט"; of
 // Otzaria: "רק בקובץ ה-HTML"): tools/build-unified.mjs writes it into the CHOICE SCREEN of that file, and it builds the button, its
 // line and the download button in the screen's own bar (#uni-bar-web, unified/shell.html); until 2.0.17 it was written into each
-// house's page and put the button at the end of the house's menu.
+// house's page and put the button at the end of the house's menu. BAR_TOP_472 (4.7.2): that group stands in the screen's TOP bar, and
+// the line and the download button open in a small window under it.
 // UPDATE_DOWNLOAD_210 (the user, 14.11.2026: "האם הכפתור בדיקת עדכונים יוצר דיאלוג הורדה ושמירה?" — "בודאי מה חשבת לעצמך? זה נועד
 // לעזור לאנשים שאין להם אוצריא ומשתמשים רק בקובץ הזה"): when a newer version exists, a second button downloads the new file and saves it.
 // Where the new file is: the branch "html" of yoniny/beit-rishon holds two files only - beit-hamikdash.html (this file, of the newest
@@ -85,21 +86,57 @@
       });
     });
   }
-  // the button, its line and (when there is a newer version) the download button, side by side in the bar - styled by the bar's own rules
+  // the button in the choice screen's top bar; its line and (when there is a newer version) the download button in a small window under
+  // the bar - styled by the bar's own rules (unified/shell.html, header.topbar #tm-upd, #tm-upd-pop)
+  // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the bar holds one line, so the answer
+  // opens under it (until 4.7.1 the bar at the foot of the screen held the button, the line and the download button side by side). The
+  // check itself is as it was.
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function icon() {   // two arrows round a circle
+    var s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    ["M20 12a8 8 0 1 1-2.34-5.66", "M20 4v4.5h-4.5"].forEach(function (d) {
+      var p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", d);
+      s.appendChild(p);
+    });
+    return s;
+  }
   function build(box) {
     var b = document.createElement("button");
     b.type = "button";
     b.id = "tm-upd";
-    b.textContent = "בדיקת עדכונים";
     b.title = "בודק ב־GitHub אם פורסמה גרסה חדשה של הקובץ";
+    b.setAttribute("aria-label", "בדיקת עדכונים");
+    b.appendChild(icon());
+    var lbl = document.createElement("span");
+    lbl.className = "lbl";   // a narrow window shows the sign alone
+    lbl.textContent = "בדיקת עדכונים";
+    b.appendChild(lbl);
+    var pop = document.createElement("div");
+    pop.id = "tm-upd-pop";
+    pop.setAttribute("role", "status");
+    pop.hidden = true;
     var out = document.createElement("span");
     out.className = "out";
     out.textContent = "הגרסה שלפניך: " + VER;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "x";
+    x.textContent = "✕";
+    x.title = "סגירה";
+    x.setAttribute("aria-label", "סגירה");
+    x.addEventListener("click", function () { pop.hidden = true; });
+    pop.appendChild(out);
+    pop.appendChild(x);
     var busy = false;
-    function say(t) { out.textContent = t; }
+    function shown() { pop.hidden = false; }
+    function say(t) { out.textContent = t; shown(); }
     function offer(info) {
       out.textContent = "";
       out.appendChild(document.createTextNode("יש גרסה חדשה: " + info.v + " (לפניך " + VER + ")."));
+      shown();
       if (!info.file) {
         out.appendChild(document.createTextNode(" "));
         out.appendChild(link("להורדה מדף התוסף ב־GitHub"));
@@ -111,13 +148,15 @@
       d.textContent = "הורדת הגרסה החדשה ושמירה";
       d.title = "מוריד את הקובץ החדש (" + mb(info.size) + " מגה־בייט) ושואל היכן לשמור אותו";
       d.addEventListener("click", function () { save(info, d); });
-      box.appendChild(d);
+      pop.insertBefore(d, x);
     }
     function failed(e) {
       out.textContent = "ההורדה לא הצליחה" + (e && /size|sha/.test(String(e.message)) ? " (הקובץ הגיע חסר או פגום, ולא נשמר)" : " (אין חיבור לרשת, או שהאתר אינו זמין)") + ". אפשר לנסות שוב, או ";
       out.appendChild(link("להוריד מדף התוסף ב־GitHub"));
       out.appendChild(document.createTextNode("."));
+      shown();
     }
+    document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && !pop.hidden && !busy) pop.hidden = true; });
     function save(info, d) {
       if (busy) return;
       busy = true;
@@ -170,9 +209,9 @@
       }).then(function () { b.disabled = false; });
     });
     box.appendChild(b);
-    box.appendChild(out);
+    box.appendChild(pop);
   }
-  // the choice screen's bar (unified/shell.html): its group for this file
+  // the choice screen's top bar (unified/shell.html): its group for this file
   function start() {
     var box = document.getElementById("uni-bar-web");
     if (box && !document.getElementById("tm-upd")) build(box);
