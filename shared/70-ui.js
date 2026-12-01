@@ -4183,6 +4183,19 @@ body.tm-measuring canvas{cursor:crosshair}
           tip(wb, "מצב הליכה: דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם — תמיד על הרצפה, עולה במדרגות ויורדת מהן. החצים (או W S) — הליכה; חץ ימינה או שמאלה (או A D) — צעד הצידה; Ctrl עם חץ ימינה או שמאלה (או Q E) — סיבוב; גרירה בעכבר — סיבוב והרמת המבט; Shift — ריצה; הגלגלת — הליכה. V או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. Esc או לחיצה נוספת — יציאה.");   // WALKER_470
           wb.addEventListener("click", () => { const w = ctx.shared.walkMode; if (!w) return; w.set(!w.on); wb.classList.toggle("on", !!w.on); pillsFrame(); });
           nav.appendChild(wb);
+          // VR_470: the headset's button - only when the choice screen's switch allows VR and the browser offers it (90-entry.js ctx.shared.vr)
+          const vb = document.createElement("button");
+          vb.type = "button";
+          vb.id = "tm-nav-vr";
+          vb.textContent = "🥽";
+          vb.style.display = "none";
+          tip(vb, "מציאות מדומה (ניסיוני): עומדים בתוך המודל במקום שבו עומדת דמות ההליכה, בגובה העיניים של המשקפת. המקל השמאלי — הליכה על הרצפה, המקל הימני — סיבוב. היציאה — מן המשקפת. ההרשאה — במתג שבמסך הבחירה.");
+          vb.addEventListener("click", () => { const V = ctx.shared.vr; if (V && typeof V.start === "function") V.start().catch(() => {}); });
+          nav.appendChild(vb);
+          const vrShow = () => { const V = ctx.shared.vr; if (!V || !V.allowed()) { vb.style.display = "none"; return; } V.check().then((ok) => { vb.style.display = ok ? "" : "none"; }, () => { vb.style.display = "none"; }); };
+          setTimeout(vrShow, 1200);
+          window.addEventListener("storage", (e) => { if (!e || !e.key || e.key === "tm.vr.allow") vrShow(); });
+          window.addEventListener("focus", vrShow);
           const sg = document.createElement("span");
           sg.className = "tm-grp tm-sec";
           tip(sg, "חתך חי: מישור חיתוך שעובר במודל — כל מה שמדרום לו (בציר צפון–דרום) או ממזרח לו (בציר מזרח–מערב) נחתך, ורואים את הפנים כמו בחתך אדריכלי. המישור מתחיל במקום שאליו מביטים; הגרירה מזיזה אותו (80 אמה לכל צד), הכפתור מחליף ציר, ״חתך״ מפעיל ומכבה. פני החתך אינם ממולאים — בחירת מודל.");

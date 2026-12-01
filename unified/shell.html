@@ -255,6 +255,9 @@ __BACKGROUND_SVG__
       <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
     </div>
     <div class="grp" id="uni-bar-web" hidden></div>
+    <div class="grp" id="uni-bar-vr" hidden>
+      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, ובדפדפן שתומך במשקפת מציאות מדומה (WebXR), מופיע בתיבת הניווט של כל בית הכפתור 🥽 — ועומדים בתוך המודל במקום שבו עומדת דמות ההליכה. ברירת המחדל — סגור."><input type="checkbox" id="set-vr"><span class="knob" aria-hidden="true"></span><span>מציאות מדומה — VR <small>(ניסיוני)</small></span></label>
+    </div>
   </footer>
 </div>
 <!--__HOUSE_SOURCES__-->
@@ -756,7 +759,22 @@ __BACKGROUND_SVG__
     if (!bar || !otz || !web) return;
     if (OTZ) otz.hidden = false;
     else if (CFG.standalone) web.hidden = false;
-    bar.hidden = otz.hidden && web.hidden;
+    // VR_470 (the user, 1.12.2026: "ברירת מחדל כבוי - ורק עם הרשאה בתפריט מסך הבחירה נדלק"; "6. כן"): the switch that allows the
+    // experimental VR in the houses (localStorage "tm.vr.allow" - the houses read it, 90-entry.js ent_vrAllowed). Where the browser has no
+    // WebXR (as Otzaria's window may not) it stands off and closed, and says where VR can be had: the HTML for viewing without Otzaria
+    var vrG = document.getElementById("uni-bar-vr"), vrCb = document.getElementById("set-vr"), vrL = document.getElementById("set-vr-l");
+    if (vrG && vrCb) {
+      vrG.hidden = !(OTZ || CFG.standalone);
+      var hasXR = !!(navigator.xr && typeof navigator.xr.isSessionSupported === "function");
+      try { vrCb.checked = localStorage.getItem("tm.vr.allow") === "1"; } catch (_) {}
+      if (!hasXR) {
+        vrCb.checked = false; vrCb.disabled = true; if (vrL) { vrL.classList.add("na"); vrL.title = OTZ ? "מציאות מדומה (ניסיוני): החלון של אוצריא אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ה־HTML ״לצפייה בלי אוצריא״, בדפדפן שתומך ב־WebXR." : "מציאות מדומה (ניסיוני): הדפדפן הזה אינו תומך במשקפת מציאות מדומה (WebXR)."; }
+      } else {
+        navigator.xr.isSessionSupported("immersive-vr").then(function (ok) { if (!ok && vrL) vrL.title += " — לא נמצאה כאן משקפת מציאות מדומה."; }, function () {});
+      }
+      vrCb.addEventListener("change", function () { try { localStorage.setItem("tm.vr.allow", vrCb.checked ? "1" : "0"); } catch (_) {} });
+    }
+    bar.hidden = otz.hidden && web.hidden && (!vrG || vrG.hidden);
     var root = document.documentElement;
     root.classList.toggle("uni-bar-on", !bar.hidden);
     var fit = function () { if (!bar.hidden && bar.offsetHeight) root.style.setProperty("--uni-bar-h", bar.offsetHeight + "px"); };

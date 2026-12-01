@@ -1025,6 +1025,23 @@
     camera.lookAt(q);
   }
   function ent_walkerDir(out, pitch) { const cp = Math.cos(pitch || 0); return out.set(Math.sin(ent_wm.yaw) * cp, Math.sin(pitch || 0), Math.cos(ent_wm.yaw) * cp); }
+  // the walker's step d (a level displacement, changed here): the walls (a face higher than WALK_UP over the floor before it) turn it
+  // along them or stop it (WALK_WALL_441); then the floor, a third of an amah at a time - a step up to WALK_UP is climbed, any drop is
+  // gone down, no floor (the void) stops him. Returns the way walked (walk mode and VR)
+  function ent_walkerMove(d) {
+    const W = ent_wm;
+    cam_wf.fy = W.fy;
+    ent_walkWall(ent_wv.d.set(W.x, W.fy + W.eye, W.z), d);
+    const n = Math.max(1, Math.ceil(d.length() / 0.33));
+    let x = W.x, z = W.z, fy = W.fy, moved = 0;
+    for (let i = 1; i <= n; i++) {
+      const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n, y = ent_walkerFloor(sx, sz, fy + WALK_UP);
+      if (!Number.isFinite(y) || y > fy + WALK_UP + 0.05) break;
+      moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
+    }
+    W.x = x; W.z = z; W.fy = fy;
+    return moved;
+  }
   function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
     const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt) / 1000;
     if (flyAnim || ent_load.loading) return;
@@ -1036,22 +1053,7 @@
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
       const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
       const L = d.length();
-      if (L > 1e-6) {
-        d.multiplyScalar((pace * dt) / L);
-        // the walls (a face higher than WALK_UP over the floor before it): along them, or stopped (WALK_WALL_441)
-        cam_wf.fy = W.fy;
-        const eye = ent_wv.d.set(W.x, W.fy + W.eye, W.z);
-        ent_walkWall(eye, d);
-        // the floor, a third of an amah at a time: a step up to WALK_UP is climbed, any drop is gone down; no floor (the void) - he stops
-        const n = Math.max(1, Math.ceil(d.length() / 0.33));
-        let x = W.x, z = W.z, fy = W.fy;
-        for (let i = 1; i <= n; i++) {
-          const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n, y = ent_walkerFloor(sx, sz, fy + WALK_UP);
-          if (!Number.isFinite(y) || y > fy + WALK_UP + 0.05) break;
-          moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
-        }
-        W.x = x; W.z = z; W.fy = fy;
-      }
+      if (L > 1e-6) moved = ent_walkerMove(d.multiplyScalar((pace * dt) / L));
     } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
       W.floorAt = now;
       const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
@@ -1115,6 +1117,95 @@
     try { document.documentElement.classList.toggle("tm-walk", on); } catch (_) {}
     if (ctx && ctx.shared && ctx.shared.walkMode) ctx.shared.walkMode.on = on;
     //@@slot ent_walkModeSet
+  }
+  // VR_470 (the user, 1.12.2026: "צריך להתאים לVR"; "אולי ברירת מחדל כבוי - ורק עם הרשאה בתפריט מסך הבחירה נדלק"; "6. כן" - and where
+  // Otzaria has no VR, only in the HTML for viewing without Otzaria): EXPERIMENTAL VR. Nothing of it runs unless the choice screen's switch
+  // allows it (localStorage "tm.vr.allow", unified/shell.html) and the browser offers an immersive VR session (WebXR) - then the button 🥽
+  // stands in the nav box. In VR the viewer stands where the walker stands (walk mode's floor and heading, ent_wm): the headset's own
+  // height and turning on top of it, in amot (the rig scaled by 1 / 0.48 - the amah of 48 cm); the left stick walks (on the floor, up steps,
+  // along walls - as the walker), the right stick turns by 30 degrees. Leaving VR - back to the screen as it was. Untested on a headset here.
+  var ent_xr = { on: false, rig: null, session: null, supported: null, snapT: 0, camParent: null, camPos: new Vector3(), camQuat: new Quaternion(), tgt: new Vector3(), near: 0.1 };
+  function ent_vrAllowed() { try { return localStorage.getItem("tm.vr.allow") === "1"; } catch (_) { return false; } }
+  function ent_vrCheck() {   // the browser's answer, asked once
+    if (ent_xr.supported !== null) return Promise.resolve(ent_xr.supported);
+    const xr = navigator.xr;
+    if (!xr || typeof xr.isSessionSupported !== "function") { ent_xr.supported = false; return Promise.resolve(false); }
+    return xr.isSessionSupported("immersive-vr").then((ok) => (ent_xr.supported = !!ok), () => (ent_xr.supported = false));
+  }
+  function ent_xrPlace() {   // the rig on the walker's floor, turned to his heading (the headset looks along -z: half a turn)
+    const r = ent_xr.rig;
+    if (!r) return;
+    r.position.set(ent_wm.x, ent_wm.fy, ent_wm.z);
+    r.rotation.set(0, ent_wm.yaw + Math.PI, 0);
+    r.updateMatrixWorld(true);
+  }
+  async function ent_vrStart() {
+    if (ent_xr.on || !ent_vrAllowed() || !(await ent_vrCheck())) return false;
+    let session = null;
+    try { session = await navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor", "bounded-floor"] }); } catch (e) { console.warn("[vr] no session:", e && e.message); return false; }
+    if (flyAnim) cam_flyStop();
+    if (!ent_wm.on) ent_walkModeSet(true);
+    if (ent_wm.fig) ent_wm.fig.visible = false;
+    ent_walkerPip(false);
+    ent_xr.camParent = camera.parent; ent_xr.camPos.copy(camera.position); ent_xr.camQuat.copy(camera.quaternion); ent_xr.tgt.copy(controls.target); ent_xr.near = camera.near;
+    const rig = ent_xr.rig || (ent_xr.rig = new Group());
+    rig.name = "tm-vr-rig";
+    scene.add(rig);
+    rig.add(camera);
+    camera.position.set(0, 0, 0); camera.quaternion.identity();
+    camera.near = 0.05; camera.updateProjectionMatrix();
+    rig.scale.setScalar(1 / 0.48);
+    ent_xrPlace();
+    try { if (ent_hq.on) ent_hq.set(false, false); } catch (_) {}
+    renderer.xr.enabled = true;
+    try { renderer.xr.setReferenceSpaceType("local-floor"); } catch (_) {}
+    try { await renderer.xr.setSession(session); } catch (e) { console.warn("[vr] the session did not start:", e && e.message); ent_vrEnded(); return false; }
+    ent_xr.session = session;
+    ent_xr.on = true;
+    session.addEventListener("end", ent_vrEnded);
+    try { document.documentElement.classList.add("tm-vr"); } catch (_) {}
+    return true;
+  }
+  function ent_vrEnded() {
+    ent_xr.on = false;
+    ent_xr.session = null;
+    renderer.xr.enabled = false;
+    if (ent_xr.rig) { (ent_xr.camParent || scene).add(camera); scene.remove(ent_xr.rig); }
+    camera.position.copy(ent_xr.camPos); camera.quaternion.copy(ent_xr.camQuat); controls.target.copy(ent_xr.tgt);
+    camera.near = ent_xr.near || 0.1; camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    try { document.documentElement.classList.remove("tm-vr"); } catch (_) {}
+    if (ent_wm.on) { ent_walkerPip(true); ent_walkerView(ent_wm.view); }
+  }
+  function ent_xrStep() {   // the sticks: the left walks along the head's heading, the right turns by 30 degrees
+    const s = ent_xr.session;
+    if (!s) return;
+    let mx = 0, mz = 0, turn = 0;
+    for (const src of s.inputSources || []) {
+      const gp = src.gamepad;
+      if (!gp || !gp.axes || !gp.axes.length) continue;
+      const ax = gp.axes.length >= 4 ? [gp.axes[2], gp.axes[3]] : [gp.axes[0], gp.axes[1] || 0];
+      if (src.handedness === "right") turn = ax[0]; else { mx = ax[0]; mz = ax[1]; }
+    }
+    const now = performance.now(), dt = Math.min(50, ent_view.dt) / 1000;
+    if (Math.abs(turn) > 0.7 && now - ent_xr.snapT > 350) { ent_xr.snapT = now; ent_wm.yaw -= Math.sign(turn) * (Math.PI / 6); }
+    if (Math.hypot(mx, mz) > 0.15) {
+      const head = renderer.xr.getCamera(), f = ent_wv.a;
+      head.getWorldDirection(f); f.y = 0;
+      if (f.lengthSq() > 1e-6) {
+        f.normalize();
+        const r = ent_wv.b.set(-f.z, 0, f.x), pace = WALK_PACE * Math.min(1, Math.hypot(mx, mz));
+        const d = ent_wv.c.set(f.x * -mz + r.x * mx, 0, f.z * -mz + r.z * mx);
+        const L = d.length();
+        if (L > 1e-6) ent_walkerMove(d.multiplyScalar((pace * dt) / L));
+      }
+    } else if (now - (ent_wm.floorAt || 0) > 400) {
+      ent_wm.floorAt = now;
+      const y = ent_walkerFloor(ent_wm.x, ent_wm.z, ent_wm.fy + WALK_UP);
+      if (Number.isFinite(y)) ent_wm.fy = y;
+    }
+    ent_wm.ey = ent_wm.fy + ent_wm.eye;
+    ent_xrPlace();
   }
   {   // walk mode's drag: the mouse or one finger turns him (left / right) and lifts or lowers his look (up / down)
     const el = renderer.domElement;
@@ -1645,6 +1736,7 @@
   //@@slot after-root
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
+  ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
   ctx.shared.solidsChanged = () => { ent_sol.t = -1e9; };   // ONE_FLIGHT_420: a reading that puts parts in or out of the scene - the floors' list made again at once   // SCALE_FIG_A2: the floor under a point, in both houses (the Second's had it)
   ctx.shared.camUnder = (list) => {
@@ -2478,10 +2570,10 @@
         scene.updateMatrixWorld();
         scene.matrixWorldAutoUpdate = false;
       }
-      ent_hq.frame();
+      if (!ent_xr.on) ent_hq.frame();   // VR_470: the plain drawing in the headset
       if (ent_load.printed) {
         renderer.render(scene, camera);
-        if (ent_wm.on && ent_wm.view === "third") ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
+        if (ent_wm.on && ent_wm.view === "third" && !ent_xr.on) ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
         renderer.render(scene, camera);
@@ -2625,6 +2717,8 @@
         // court, 15.9 amot, its target before the ulam) stays as it was
       }
     }
+    if (ent_xr.on) ent_xrStep();   // VR_470: the headset holds the eye; the sticks walk the walker
+    else {
     if (cam.decideAt && t >= cam.decideAt) cam_decide();   // 1.2.0: after a wheel burst or a lift
     ent_damp(t);   // 1.0.1-L (L.87)
     ent_zoomStep();
@@ -2635,6 +2729,7 @@
       cam_update();   // 1.2.0: controls.update(), "סיבוב איטי" in place in mode "look"
     }
     guardCamera();
+    }
     try { tm_waterTick(t, scene); } catch (_) {}   // WATER_420
     for (const fn of ctx.animated) {
       try {
@@ -2643,7 +2738,7 @@
       }
     }
     //@@slot after-guardCamera
-    cam_nearStep();   // CAM_219 (3): after every writer of the camera (ctx.animated too)
+    if (!ent_xr.on) cam_nearStep();   // CAM_219 (3): after every writer of the camera (ctx.animated too)
     ent_renderFrame();
   });
   setInterval(() => {
