@@ -2405,6 +2405,9 @@
       f.pos = [gx + vx * dist, gy + 10, gz + vz * dist];
       f.target = [gx, gy + 2.6, gz];
       setDrop(was);
+      // KIYOR_FIT_470: the steps, the floor's patch, the block and the well were made again - the floors' list (shared/90-entry.js ent_solids,
+      // read again only once a second) is made again at once, so that a demonstration begun right after a switch stands on the new floor
+      try { if (typeof ctx2.shared.solidsChanged === "function") ctx2.shared.solidsChanged(); } catch (_) {}
     }
     ctx2.shared.kiyorRelayout = relayout;
     ctx2.shared.kiyorView = () => { const f = ctx2.shared.flyPoints.mukhniDemo; return { cam: f.pos.slice(), tg: f.target.slice() }; };
