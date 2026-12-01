@@ -4361,7 +4361,10 @@
     Object.assign(ctx2.shared.flyPoints, {
       ezratNashim: { pos: [240, 85, 125], target: [160, 6, 0] },
       nikanor: { pos: [190, 35, 40], target: [93, 22, 0] },
-      azarah: { pos: [150, 105, 150], target: [20, 15, 0] }
+      // WALK_VIEW_472 (the user, 1.12.2026 21:15, "4. כן"): a walk begun from this view starts in the open court of the priests before
+      // the altar - eight and a half amot east of its east face, across from its middle, facing it (west); until now he started in the
+      // pocket between the big ramp, the altar and the walk to the yesod (90-entry.js ent_walkViewStart)
+      azarah: { pos: [150, 105, 150], target: [20, 15, 0], walk: [80, 9.5, -Math.PI / 2] }
     });
   }
 
