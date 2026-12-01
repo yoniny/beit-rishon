@@ -612,15 +612,70 @@ __BACKGROUND_SVG__
     try { window.Otzaria.on("search.fieldAction.invoked", onFieldAction); } catch (_) {}
   }
 
+  // PRINT_TOP_480 (the user, 1.12.2026 23:25, with two PDFs: the print cut the picture in the middle; the PDF put the explanation under
+  // the picture and cut it at the page's foot; both showed a scroll bar): Otzaria prints and saves THIS page - the shell - so a house's
+  // print page (its own document, its @media print) came out as the iframe's box: the screen's size, the frame's scroll bar, one page.
+  // Now the house hands its print page with the call (house-bridge.js), and it is printed here, in the shell's own document: everything
+  // else hidden, the name and the picture on the first page, the explanation from the second (70-ui.js .pg2), no scroll bar. The rules
+  // are put in by this script (a print page with ink on white), as the house's own print rules are (70-ui.js ui_CSS).
+  var PRINT_CSS = "#tm-pshell{display:none}\n@media print{\n" +
+    "html.tm-printing,html.tm-printing body{background:#fff !important;color:#000 !important;width:auto !important;height:auto !important;min-height:0 !important;overflow:visible !important;position:static !important}\n" +
+    "html.tm-printing body>*:not(#tm-pshell){display:none !important}\n" +
+    "html.tm-printing *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}\n" +
+    "html.tm-printing #tm-pshell{display:block !important;position:static !important}\n" +
+    "#tm-pshell #tm-print{display:block !important;direction:rtl;text-align:right;color:#000;font:11pt/1.5 'Segoe UI',Arial,sans-serif}\n" +
+    "#tm-pshell #tm-print h1{font-size:15pt;font-weight:700;margin:0 0 3mm}\n" +
+    "#tm-pshell #tm-print img{display:block;max-width:100%;max-height:170mm;margin:0 auto;object-fit:contain;break-inside:avoid}\n" +
+    "#tm-pshell #tm-print .h2{font-size:13pt;font-weight:700;margin:0 0 2mm}\n" +
+    "#tm-pshell #tm-print .tt{font-size:12pt;font-weight:700;margin:0 0 1mm}\n" +
+    "#tm-pshell #tm-print .tx{white-space:pre-line}\n" +
+    "#tm-pshell #tm-print .tx .p{display:block;margin-top:1.4mm}\n" +
+    "#tm-pshell #tm-print .tx .p:first-child{margin-top:0}\n" +
+    "#tm-pshell #tm-print .tm-src{font-size:.8em;opacity:1}\n" +
+    "#tm-pshell #tm-print .cr{font-size:9pt;color:#555;margin:3mm 0 0}\n" +
+    "#tm-pshell #tm-print .cr a,#tm-pshell #tm-print .rs a{color:#000}\n" +
+    "#tm-pshell #tm-print .pg2{break-before:page;page-break-before:always}\n" +
+    "#tm-pshell #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}\n}\n";
+  function printPage(html) {
+    var old = document.getElementById("tm-pshell");
+    if (old) old.remove();
+    var st = document.getElementById("tm-pshell-css");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "tm-pshell-css";
+      st.textContent = PRINT_CSS;
+      document.head.appendChild(st);
+    }
+    var box = document.createElement("div");
+    box.id = "tm-pshell";
+    box.innerHTML = html;   // the house's own page: built by 70-ui.js from its texts (textContent) and the view's picture
+    document.body.appendChild(box);
+    document.documentElement.classList.add("tm-printing");
+    var img = box.querySelector("img");
+    var dec = img && typeof img.decode === "function" ? img.decode().catch(function () {}) : Promise.resolve();
+    return {
+      ready: Promise.race([dec, new Promise(function (r) { setTimeout(r, 1500); })]),
+      drop: function () {
+        if (box.parentNode) box.remove();
+        document.documentElement.classList.remove("tm-printing");
+      }
+    };
+  }
   function callFor(h, d) {
     var method = d.method, params = d.params;
     // a report says which house it came from
     if (method === "feedback.report" && params && typeof params.details === "string") {
       params.details = "[" + CFG.houses[h].name + " " + CFG.houses[h].version + "] " + params.details;
     }
+    var pr = (method === "ui.print" || method === "ui.exportPdf") && typeof d.printHtml === "string" && d.printHtml ? printPage(d.printHtml) : null;
+    if (pr) { pr.ready.then(function () { callNow(h, d, method, params, pr); }); return; }
+    callNow(h, d, method, params, null);
+  }
+  function callNow(h, d, method, params, pr) {
     var p;
     try { p = Promise.resolve(window.Otzaria.call(method, params)); }
     catch (e) { p = Promise.reject(e); }
+    if (pr) p.then(pr.drop, pr.drop);
     p.then(function (value) {
       send(h, { tm: "result", id: d.id, ok: true, value: value === undefined ? null : value });
     }, function (err) {

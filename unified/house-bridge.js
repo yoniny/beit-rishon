@@ -49,7 +49,16 @@
         return new Promise(function (resolve, reject) {
           var id = HOUSE + ":" + (nextId++);
           pending[id] = { resolve: resolve, reject: reject };
-          post({ tm: "call", id: id, method: String(method), params: params === undefined ? null : params });
+          var msg = { tm: "call", id: id, method: String(method), params: params === undefined ? null : params };
+          // PRINT_TOP_480 (the user, 1.12.2026 23:25, with two PDFs: the print cut the picture in the middle; the PDF put the text under
+          // the picture, cut it at the page's foot, and both showed a scroll bar): Otzaria prints the TOP page - the shell - so the house's
+          // own print page (70-ui.js #tm-print) came out as this iframe's box: the screen's size, its scroll bar, no second page. The page
+          // goes with the call, and the shell prints it in its own document (shell.html printPage).
+          if (msg.method === "ui.print" || msg.method === "ui.exportPdf") {
+            var pg = document.getElementById("tm-print");
+            if (pg) msg.printHtml = pg.outerHTML;
+          }
+          post(msg);
         });
       }
     };

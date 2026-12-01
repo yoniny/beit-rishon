@@ -2960,7 +2960,7 @@
       units.textContent = "המידות באמות. יחידה אחת במודל = אמה אחת. לחיצה על מבט, מקום או שיטה פותחת את ההסבר ומקורותיו בכרטיס ליד התפריט (✕ או Esc סוגר). מה שאינו בפסוקים מסומן בהסברים ובלוח ״השלמות״; המחלוקות — בתפריט, תחת ״שיטות ומחלוקות״.";
 //@@end buildUI.secLay
 //@@begin credit
-            cr.appendChild(document.createTextNode("הודפס מתוך תוסף ״בית ראשון״ לאוצריא — "));
+            cr.appendChild(document.createTextNode("הודפס מתוך התוסף ״בית המקדש״ לאוצריא (בית ראשון) — "));   // PRINT_TOP_480: the unified plugin
             const a = document.createElement("a");
             a.href = "otzaria://open/plugin/com.beit-hamikdash.rishon-3d-model";
 //@@end credit

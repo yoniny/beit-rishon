@@ -725,13 +725,16 @@ body.tm-measuring canvas{cursor:crosshair}
   body>*:not(#tm-print){display:none !important}
   #tm-print{display:block !important;direction:rtl;text-align:right;color:#000;font:11pt/1.5 'Segoe UI',Arial,sans-serif}
   #tm-print h1{font-size:15pt;font-weight:700;margin:0 0 3mm}
-  #tm-print img{display:block;max-width:100%;max-height:150mm;margin:0 auto 4mm;object-fit:contain}
+  #tm-print img{display:block;max-width:100%;max-height:170mm;margin:0 auto;object-fit:contain;break-inside:avoid}
+  #tm-print .h2{font-size:13pt;font-weight:700;margin:0 0 2mm}
+  *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}
   #tm-print .tt{font-size:12pt;font-weight:700;margin:0 0 1mm}
   #tm-print .tx{white-space:pre-line}
   #tm-print .tx .p{display:block;margin-top:1.4mm}
   #tm-print .tx .p:first-child{margin-top:0}
   #tm-print .tm-src{font-size:.8em;opacity:1}
-  #tm-print .cr{font-size:9pt;color:#555;margin:1mm 0 0}
+  #tm-print .cr{font-size:9pt;color:#555;margin:3mm 0 0}
+  #tm-print .cr a{color:#000}
   #tm-print .pg2{break-before:page;page-break-before:always}
   #tm-print .rs a{color:#000}
   #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}
@@ -3664,16 +3667,29 @@ body.tm-measuring canvas{cursor:crosshair}
             //@@slot credit
             a.textContent = "לפתיחת התוסף באוצריא";
             cr.appendChild(a);
+            // PRINT_TOP_480 (the user, 1.12.2026 23:25: "קישור בעמוד ההסבר, קישור לגיטהאב, להורדת התוסף ממש"): the plugin's page on GitHub,
+            // where it is downloaded - the address written out, so it serves a page on paper too
+            cr.appendChild(document.createTextNode(" · להורדת התוסף: "));
+            const gh = document.createElement("a");
+            gh.href = "https://github.com/yoniny/beit-rishon";
+            gh.textContent = "github.com/yoniny/beit-rishon";
+            cr.appendChild(gh);
             return cr;
           };
-          pg.appendChild(credit());
           const tb = xOpen ? xBody : cardSpr ? cardBody : null, tr = xOpen ? xRefs : cardSpr ? cardRefs : null;
           //@@slot build.raw
           const body = raw != null ? raw : tb ? String(tb.textContent || "").trim() : "";
+          // PRINT_TOP_480 (the user: "אני רוצה את כל ההסבר בעמוד השני, שהתמונה תישאר לבד"): with an explanation, the first page holds the
+          // place's name and the picture only; the explanation, its sources and the credit - from the second page on, under the name again
+          if (!body) pg.appendChild(credit());
           if (body) {
             // 1.0.6 (the user): the card on a page of its own, attached: its title, its text and each source with its link to Otzaria
             const p2 = document.createElement("div");
             p2.className = "pg2";
+            const h2 = document.createElement("div");
+            h2.className = "h2";
+            h2.textContent = h.textContent;
+            p2.appendChild(h2);
             const tx = document.createElement("div");
             tx.className = "tx";
             if (raw != null) ui_fillRich(tx, body); else ui_fillSrc(tx, body);   // the brackets small, as in the card

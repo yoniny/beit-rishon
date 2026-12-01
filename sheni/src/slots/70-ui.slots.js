@@ -2456,9 +2456,9 @@
       units.textContent = "המידות באמות. יחידה אחת במודל = אמה אחת. לחיצה על מבט, מקום או שיטה פותחת את ההסבר ומקורותיו בכרטיס ליד התפריט (✕ או Esc סוגר). מה שאין לו מקור מסומן בכרטיסים ״בחירת מודל״; המחלוקות — בתפריט, תחת ״שיטות ומחלוקות״.";
 //@@end buildUI.secLay
 //@@begin credit
-            cr.appendChild(document.createTextNode("הודפס מתוך תוסף ״בית שני״ לאוצריא — "));
+            cr.appendChild(document.createTextNode("הודפס מתוך התוסף ״בית המקדש״ לאוצריא (בית שני) — "));   // PRINT_TOP_480: the unified plugin
             const a = document.createElement("a");
-            a.href = "otzaria://open/plugin/com.beit-hamikdash.3d-model";
+            a.href = "otzaria://open/plugin/com.beit-hamikdash.rishon-3d-model";   // PRINT_TOP_480: the unified plugin's id (was the old Beit Sheni plugin)
 //@@end credit
 //@@begin build.raw
           const raw = tb && typeof tb.__raw === "string" ? tb.__raw.trim() : null;   // 1.9.1: the card's own text - its paragraphs and bold
