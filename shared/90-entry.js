@@ -878,7 +878,7 @@
       if (cf && cf.style.display === "flex") return;
       e.preventDefault();
       if (flyAnim) cam_flyStop();   // CAM_219 (2)
-      const walk = e.key.indexOf("Arrow") === 0 && !e.shiftKey;   // 1.2.2: the arrows walk, PageUp / PageDown lift (ARROWS_441: and Shift + the arrows)
+      const walk = e.key.indexOf("Arrow") === 0 && (!e.shiftKey || ent_wm.on);   // 1.2.2: the arrows walk, PageUp / PageDown lift (ARROWS_441: and Shift + the arrows; WALKER_470: in walk mode Shift runs)
       const S = walk ? ent_walk : ent_lift, a = walk ? "fwd" : "up", b = walk ? "back" : "down";
       if (k > 0) {
         S[a] = true;
@@ -898,49 +898,265 @@
     window.addEventListener("blur", () => { ent_lift.up = ent_lift.down = false; ent_walk.fwd = ent_walk.back = ent_walk.left = ent_walk.right = false; });
   })();
   //@@slot after-cam_walkFloor-note
-  var ent_wm = { on: false, locked: false, eye: 3 };
+  // WALKER_470 (the user, 30.11 - 1.12.2026: "מצב הליכה כולו בכלל לא ברור. מתי הוא מחליט שהוא כן גבוה, למה הוא לא תמיד יורד לרצפה";
+  // "כאילו יש אדם שמסתובב ונכנס ויוצא... כמו שיש במשחקים"; "מה שיותר נכון לעבודה ולתוצאה מתוקנת"; "צריך להתאים לVR"): WALK MODE REBUILT.
+  // A walker - a man - stands ON THE FLOOR always, his eye 3.3 amot over it (a man of 170 cm in the amah of 48 cm, as the scale figure of
+  // the Second House); he climbs a step of up to 1.2 amot, a higher face is a wall (he walks along it - ent_walkWall), and he goes down to
+  // any floor below. He starts on the floor under the point the view looks at, facing away from the eye. Two views (the button by the small
+  // picture, or V): FROM BEHIND AND ABOVE - the walker seen, and in the corner a small picture of what he sees; and THROUGH HIS EYES. The
+  // arrows / W S walk, ← → / A D step aside, Ctrl + ← → / Q E turn; the mouse (or a finger) dragged turns him and lifts or lowers his look;
+  // the wheel walks; Shift runs. No pointer lock (it took the cursor from the menus - the user's recording). Until now (CAM_219 (4),
+  // WALK_FLOOR_A2) the eye kept whatever height over the floor it had when a walk began, and began on the floor under the EYE - from the
+  // first view, on the desert by the mount's wall. The walker's place, floor, eye and heading (ent_wm) are what a VR session stands on.
+  // The walker's form, the eye's height and the pace - model choices.
+  var ent_wm = { on: false, locked: false, eye: 3.3, view: "third", x: 0, z: 0, fy: 0, ey: 0, yaw: 0, pitch: -0.08, walked: 0,
+    fig: null, cone: null, pipCam: null, pipEl: null, drag: null, turnL: false, turnR: false, run: false, legs: null, arms: null };
+  var WALK_PACE = 6, WALK_RUN = 15, WALK_UP = 1.2;
+  var ent_wv = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3() };
+  function ent_walkerFloor(x, z, from) { const y = cam_floorY({ x, y: from, z }, ent_solids("floor")); return Number.isFinite(y) ? y : NaN; }
+  function ent_walkerFig() {   // a man in a plain robe and a head covering, facing +z; his eye at ent_wm.eye; noPick - no ray, no click
+    if (ent_wm.fig) return ent_wm.fig;
+    const g = new Group(); g.name = "tm-walker";
+    const robe = new MeshStandardMaterial({ color: 0xe9e2d0, roughness: 0.85 }), band = new MeshStandardMaterial({ color: 0x3a5f9a, roughness: 0.7 });
+    const skin = new MeshStandardMaterial({ color: 0xc89b7b, roughness: 0.8 }), cap = new MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.8 });
+    const add = (geo, mat, x, y, z, parent) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.userData.noPick = true; (parent || g).add(m); return m; };
+    add(new LatheGeometry([[0.01, 0], [0.62, 0], [0.56, 0.5], [0.46, 1.4], [0.4, 2.2], [0.44, 2.5], [0.3, 2.72], [0.01, 2.74]].map(([r, y]) => new Vector2(r, y)), 20), robe, 0, 0, 0);
+    add(new CylinderGeometry(0.43, 0.45, 0.16, 20), band, 0, 1.55, 0);
+    add(new CylinderGeometry(0.11, 0.13, 0.22, 12), skin, 0, 2.82, 0);
+    add(new SphereGeometry(0.27, 18, 14), skin, 0, 3.13, 0.02);
+    add(new SphereGeometry(0.3, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), cap, 0, 3.2, 0);
+    add(new BoxGeometry(0.16, 0.05, 0.05), new MeshStandardMaterial({ color: 0x3b2a20 }), 0, 3.16, 0.25);   // (his eyes: which way he looks)
+    const arms = [];
+    for (const sx of [-1, 1]) { const piv = new Group(); piv.position.set(sx * 0.5, 2.55, 0); g.add(piv); add(new CylinderGeometry(0.1, 0.12, 1.2, 10), robe, 0, -0.6, 0, piv); add(new SphereGeometry(0.1, 10, 8), skin, 0, -1.25, 0, piv); arms.push(piv); }
+    const legs = [];
+    for (const sx of [-1, 1]) { const piv = new Group(); piv.position.set(sx * 0.2, 0.55, 0); g.add(piv); add(new BoxGeometry(0.2, 0.12, 0.42), new MeshStandardMaterial({ color: 0x5a3e2a, roughness: 0.9 }), 0, -0.5, 0.08, piv); legs.push(piv); }
+    // the way he looks: a faint cone from his eyes (seen from behind and above only)
+    const cone = new Mesh(new ConeGeometry(1.15, 4.2, 24, 1, true), new MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }));
+    cone.geometry.translate(0, -2.1, 0); cone.geometry.rotateX(-Math.PI / 2); cone.userData.noPick = true; cone.renderOrder = 6;
+    const conePiv = new Group(); conePiv.position.set(0, 3.15, 0.2); conePiv.add(cone); g.add(conePiv);
+    ent_wm.fig = g; ent_wm.cone = conePiv; ent_wm.legs = legs; ent_wm.arms = arms;
+    g.traverse((o) => { o.userData.noPick = true; });
+    g.visible = false;
+    scene.add(g);
+    return g;
+  }
+  function ent_walkerPip(on) {   // the small picture's frame and its button (the picture itself is drawn by ent_renderFrame)
+    let el = ent_wm.pipEl;
+    if (!el && on) {
+      el = ent_wm.pipEl = document.createElement("div");
+      el.id = "tm-walk-pip";
+      el.style.cssText = "position:fixed;left:12px;top:56px;z-index:30;border:2px solid rgba(255,210,90,.9);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;box-sizing:border-box";
+      const cap = document.createElement("div");
+      cap.textContent = "מה שהוא רואה";
+      cap.style.cssText = "position:absolute;right:6px;top:4px;font:600 12px/1.2 sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:5px;direction:rtl";
+      el.appendChild(cap);
+      const bt = document.createElement("button");
+      bt.type = "button"; bt.id = "tm-walk-view";
+      bt.style.cssText = "position:absolute;left:6px;bottom:6px;pointer-events:auto;font:600 12px/1.2 sans-serif;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,210,90,.9);background:rgba(30,24,12,.82);color:#ffe9a8;cursor:pointer;direction:rtl";
+      bt.addEventListener("click", (e) => { e.stopPropagation(); ent_walkerView(ent_wm.view === "third" ? "first" : "third"); });
+      el.appendChild(bt);
+      document.body.appendChild(el);
+    }
+    if (el) { el.style.display = on ? "block" : "none"; ent_walkerPipSize(); }
+    // the pad: walk, back and turn by pressing (for a finger, and for whoever prefers it to the keys)
+    let pad = ent_wm.padEl;
+    if (!pad && on) {
+      pad = ent_wm.padEl = document.createElement("div");
+      pad.id = "tm-walk-pad";
+      pad.style.cssText = "position:fixed;left:12px;bottom:118px;z-index:30;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px;direction:ltr";
+      const mk = (txt, col, row, tip, down, up) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = txt; b.title = tip;
+        b.style.cssText = "grid-column:" + col + ";grid-row:" + row + ";font:600 18px/1 sans-serif;border-radius:8px;border:1px solid rgba(255,210,90,.9);background:rgba(30,24,12,.8);color:#ffe9a8;cursor:pointer;touch-action:none;user-select:none";
+        b.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); down(); try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+        const off = (e) => { if (e) e.stopPropagation(); up(); };
+        b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", () => up());
+        pad.appendChild(b);
+      };
+      mk("▲", 2, 1, "קדימה", () => { ent_walk.fwd = true; }, () => { ent_walk.fwd = false; });
+      mk("▼", 2, 2, "אחורה", () => { ent_walk.back = true; }, () => { ent_walk.back = false; });
+      mk("⟲", 1, 2, "סיבוב שמאלה", () => { ent_wm.turnL = true; }, () => { ent_wm.turnL = false; });
+      mk("⟳", 3, 2, "סיבוב ימינה", () => { ent_wm.turnR = true; }, () => { ent_wm.turnR = false; });
+      document.body.appendChild(pad);
+    }
+    if (pad) pad.style.display = on ? "grid" : "none";
+  }
+  function ent_walkerPipSize() {   // the small picture: a quarter of the width (at least 200 px), 16:10; in the view through his eyes only the button stays
+    const el = ent_wm.pipEl;
+    if (!el) return null;
+    const sz = renderer.getSize(ent_wv.v2 || (ent_wv.v2 = new Vector2())), W = sz.x || window.innerWidth, H = sz.y || window.innerHeight;   // (the canvas as drawn now)
+    const w = Math.round(Math.max(200, Math.min(420, W * 0.26))), h = Math.round(w * 0.62);
+    const first = ent_wm.view === "first";
+    el.style.width = (first ? 150 : w) + "px"; el.style.height = (first ? 44 : h) + "px";
+    el.style.borderColor = first ? "transparent" : "rgba(255,210,90,.9)"; el.style.boxShadow = first ? "none" : "0 2px 10px rgba(0,0,0,.45)";
+    if (el.firstChild) el.firstChild.style.display = first ? "none" : "block";
+    const bt = el.querySelector("#tm-walk-view");
+    if (bt) bt.textContent = first ? "מבט מבחוץ — הדמות והתמונה הקטנה" : "מבט מן העיניים";
+    return { x: 12, y: 56, w, h, W, H };   // (under the top bar)
+  }
+  function ent_walkerView(v) {
+    ent_wm.view = v === "first" ? "first" : "third";
+    if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third";
+    ent_walkerPipSize();
+    ent_walkerCam(true);
+  }
+  function ent_walkerCam(snap) {   // the eye: his own, or behind and above him (pulled in before a wall)
+    const W = ent_wm, p = camera.position, q = controls.target, f = ent_wv.a, e = ent_wv.b;
+    const eyeY = W.ey;
+    e.set(W.x, eyeY, W.z);
+    if (W.view === "first") {
+      ent_walkerDir(f, W.pitch);
+      p.copy(e);
+      q.copy(e).addScaledVector(f, 12);
+    } else {
+      ent_walkerDir(f, 0);
+      const back = 10.5, up = 3.8 - W.pitch * 4;   // behind and above him: he low in the picture, the way before him seen
+      const want = ent_wv.c.set(W.x - f.x * back, eyeY + up, W.z - f.z * back), head = ent_wv.d.set(W.x, eyeY - 0.2, W.z);
+      // a wall or a roof between his head and the eye: the eye before it
+      try {
+        const dir = want.clone().sub(head), L = dir.length(); dir.divideScalar(L);
+        const ray = cam.ray || (cam.ray = new Raycaster()); ray.camera = camera; ray.set(head, dir); ray.near = 0.3; ray.far = L;
+        const h = ent_intersect.first(ray, ent_solids(false));
+        if (h) want.copy(head).addScaledVector(dir, Math.max(1.2, h.distance - 0.4));
+      } catch (_) {}
+      if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 0.25);
+      q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
+    }
+    camera.lookAt(q);
+  }
+  function ent_walkerDir(out, pitch) { const cp = Math.cos(pitch || 0); return out.set(Math.sin(ent_wm.yaw) * cp, Math.sin(pitch || 0), Math.cos(ent_wm.yaw) * cp); }
+  function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
+    const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt) / 1000;
+    if (flyAnim || ent_load.loading) return;
+    const fwd = (K.fwd || now < K.fwdTo ? 1 : 0) - (K.back || now < K.backTo ? 1 : 0), side = (K.right ? 1 : 0) - (K.left ? 1 : 0), turn = (W.turnR ? 1 : 0) - (W.turnL ? 1 : 0);
+    if (turn) W.yaw -= turn * 1.9 * dt;
+    const pace = W.run ? WALK_RUN : WALK_PACE;
+    let moved = 0;
+    if (fwd || side) {
+      const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
+      const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
+      const L = d.length();
+      if (L > 1e-6) {
+        d.multiplyScalar((pace * dt) / L);
+        // the walls (a face higher than WALK_UP over the floor before it): along them, or stopped (WALK_WALL_441)
+        cam_wf.fy = W.fy;
+        const eye = ent_wv.d.set(W.x, W.fy + W.eye, W.z);
+        ent_walkWall(eye, d);
+        // the floor, a third of an amah at a time: a step up to WALK_UP is climbed, any drop is gone down; no floor (the void) - he stops
+        const n = Math.max(1, Math.ceil(d.length() / 0.33));
+        let x = W.x, z = W.z, fy = W.fy;
+        for (let i = 1; i <= n; i++) {
+          const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n, y = ent_walkerFloor(sx, sz, fy + WALK_UP);
+          if (!Number.isFinite(y) || y > fy + WALK_UP + 0.05) break;
+          moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
+        }
+        W.x = x; W.z = z; W.fy = fy;
+      }
+    } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
+      W.floorAt = now;
+      const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
+      if (Number.isFinite(y) && Math.abs(y - W.fy) > 0.01) W.fy = y;
+    }
+    // the eye follows the floor: up in about 60 ms, down in about 110 (never more than 0.4 under its height)
+    const want = W.fy + W.eye, dy = want - W.ey;
+    W.ey += dy * (1 - Math.exp(-(dt * 1000) / (dy > 0 ? 60 : 110)));
+    if (W.ey < want - 0.4) W.ey = want - 0.4;
+    // his figure and its walk
+    const g = W.fig;
+    if (g) {
+      g.position.set(W.x, W.ey - W.eye, W.z);
+      g.rotation.y = W.yaw;
+      W.walked += moved;
+      const sw = moved > 1e-5 ? Math.sin(W.walked * 2.6) * 0.5 : 0;
+      W.legs[0].rotation.x = sw; W.legs[1].rotation.x = -sw; W.arms[0].rotation.x = -sw * 0.7; W.arms[1].rotation.x = sw * 0.7;
+      W.cone.rotation.x = -W.pitch;
+    }
+    ent_walkerCam(false);
+    if (moved > 0 || turn) cam_decideSoon(400);
+  }
   function ent_walkModeSet(on) {
     on = !!on;
     if (on === ent_wm.on) return;
     ent_wm.on = on;
-    const el = renderer.domElement;
+    const p = camera.position, q = controls.target;
+    // nothing of a move begun before (or kept while he walked) goes on after: the wheel's zoom, a lift, the arrows' glide, the controls' own
+    try { ent_zoom.pending = 0; ent_zoom.held = false; } catch (_) {}
+    Object.assign(ent_lift, { up: false, down: false, upTo: 0, downTo: 0, v: 0, pending: 0 });
+    Object.assign(ent_walk, { fwd: false, back: false, left: false, right: false, fwdTo: 0, backTo: 0, v: 0, vs: 0 });
     if (on) {
-      const p = camera.position, q = controls.target;
-      const fy = cam_floorY(p, ent_solids("floor"));   // WALK_FLOOR_A2 (1)
-      cam_wf.h = NaN;
-      const v = cam.tmp.copy(q).sub(p);
-      v.y = 0;
+      if (flyAnim) cam_flyStop();
+      // where he stands: the floor under the point the view looks at (else under the eye); facing away from the eye
+      const v = cam.tmp.copy(q).sub(p); v.y = 0;
       if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
       v.normalize();
-      p.y = (Number.isFinite(fy) ? fy : Math.max(0, p.y - 6)) + ent_wm.eye;
-      q.copy(p).addScaledVector(v, 12);
-      controls.update();
-      cam_decide();
-      try { if (el.requestPointerLock) { const r = el.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } } catch (_) {}
+      const yaw = Math.atan2(v.x, v.z);
+      let x = q.x, z = q.z, fy = ent_walkerFloor(q.x, q.z, q.y + 1.2);
+      if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
+      if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
+      Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null });
+      ent_walkerFig();
+      controls.enabled = false;
+      ent_walkerPip(true);
+      ent_walkerView(ent_wm.view);
     } else {
-      try { if (document.pointerLockElement === el && document.exitPointerLock) document.exitPointerLock(); } catch (_) {}
       ent_walk.fwd = ent_walk.back = ent_walk.left = ent_walk.right = false;
+      ent_wm.turnL = ent_wm.turnR = false;
+      ent_wm.drag = null;
+      if (ent_wm.fig) ent_wm.fig.visible = false;
+      ent_walkerPip(false);
+      // the view stays where it was, turning about the place where he stood
+      { const f = ent_walkerDir(ent_wv.a, 0), k = Math.max(8, (controls.minDistance || 0) + 1); q.set(p.x + f.x * k, p.y - 0.8, p.z + f.z * k); }   // (the eye stays where it was - his, or the one behind him; the target past the controls' least distance)
+      controls.enabled = true;
       cam.lookLock = false;
+      cam_killInertia();
+      controls.update();
       cam_decide();
     }
     try { document.documentElement.classList.toggle("tm-walk", on); } catch (_) {}
     if (ctx && ctx.shared && ctx.shared.walkMode) ctx.shared.walkMode.on = on;
     //@@slot ent_walkModeSet
   }
-  document.addEventListener("pointerlockchange", () => {
-    ent_wm.locked = document.pointerLockElement === renderer.domElement;
-  });
-  document.addEventListener("mousemove", (e) => {
-    if (!ent_wm.on || !ent_wm.locked || cam_drag || flyAnim || ent_load.loading) return;
-    const k = 0.0022;
-    cam.s.setFromVector3(cam.tmp.copy(controls.target).sub(camera.position));
-    if (!(cam.s.radius > 0)) cam.s.radius = 10;
-    cam.s.theta -= e.movementX * k;
-    cam.s.phi = Math.max(0.03, Math.min(ENT_POLAR, cam.s.phi + e.movementY * k));
-    controls.target.copy(camera.position).add(cam.tmp.setFromSpherical(cam.s));
-    camera.lookAt(controls.target);
-    cam_decideSoon(400);
-  });
+  {   // walk mode's drag: the mouse or one finger turns him (left / right) and lifts or lowers his look (up / down)
+    const el = renderer.domElement;
+    el.addEventListener("pointerdown", (e) => {
+      if (!ent_wm.on || e.button !== 0 || ent_load.loading) return;
+      ent_wm.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    }, true);
+    el.addEventListener("pointermove", (e) => {
+      const D = ent_wm.drag;
+      if (!ent_wm.on || !D || e.pointerId !== D.id) return;
+      const k = (2 * Math.PI) / Math.max(400, viewWH[0] || el.clientWidth || 1000);
+      ent_wm.yaw -= (e.clientX - D.x) * k * 1.2;
+      ent_wm.pitch = Math.max(-1.25, Math.min(1.1, ent_wm.pitch - (e.clientY - D.y) * k));
+      D.x = e.clientX; D.y = e.clientY;
+    }, true);
+    const end = (e) => { if (ent_wm.drag && (!e || e.pointerId === ent_wm.drag.id)) ent_wm.drag = null; };
+    el.addEventListener("pointerup", end, true);
+    el.addEventListener("pointercancel", end, true);
+    window.addEventListener("pointerup", end, true);
+    // turning (Ctrl + ← →, Q E), running (Shift), the view (V)
+    const TURN = { q: "turnL", e: "turnR", Q: "turnL", E: "turnR", "/": "turnL", "ק": "turnR" };
+    window.addEventListener("keydown", (e) => {
+      if (!ent_wm.on || e.altKey || e.metaKey) return;
+      const t = e.target;
+      if (t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName || "") || t.isContentEditable)) return;
+      ent_wm.run = !!e.shiftKey;
+      if (e.ctrlKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { ent_wm[e.key === "ArrowLeft" ? "turnL" : "turnR"] = true; e.preventDefault(); e.stopImmediatePropagation(); return; }
+      if (e.ctrlKey) return;
+      if (TURN[e.key]) { ent_wm[TURN[e.key]] = true; e.preventDefault(); return; }
+      if (e.key === "v" || e.key === "V" || e.key === "ה") { ent_walkerView(ent_wm.view === "third" ? "first" : "third"); e.preventDefault(); return; }
+      if (e.key === "Escape") { ent_walkModeSet(false); e.preventDefault(); e.stopImmediatePropagation(); }   // (Esc ends walk mode, and nothing else)
+    }, true);
+    window.addEventListener("keyup", (e) => {
+      ent_wm.run = !!e.shiftKey;
+      if (e.key === "ArrowLeft") ent_wm.turnL = false;
+      if (e.key === "ArrowRight") ent_wm.turnR = false;
+      if (TURN[e.key]) ent_wm[TURN[e.key]] = false;
+      if (e.key === "Control") ent_wm.turnL = ent_wm.turnR = false;
+    }, true);
+    window.addEventListener("resize", () => { if (ent_wm.on) ent_walkerPipSize(); });
+  }
   //@@slot after-ent_walkModeSet-note
   var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map() };
   function ent_sectionMaterial(m) {
@@ -2193,7 +2409,7 @@
       ent_clampView();   // 1.0.1-L (L.87)
       // (1.0.1-L closed the polar limit here after looking up indoors, back to PI * 0.495; 1.0.2 (M): the limit is the floor's, ent_floorStep)
       // 1.2.0: the floor under the target and the ground - the only height limits (a lift, not a stop: the move goes on sideways)
-      if (!flyAnim && !cam_drag) {
+      if (!flyAnim && !cam_drag && !ent_wm.on) {   // WALKER_470: in walk mode the walker keeps the eye himself
         //@@slot guardCamera.lo
         if (p.y < lo) p.y = lo;
         // 1.2.0 (the user: "לראות אותו מאחור... מתוך הבית"): "סיבוב בתוך הבית בלבד" - indoors the eye never leaves the room: when a
@@ -2224,6 +2440,34 @@
   // document exactly as before (the 250ms interval below), because WebView2 inside Otzaria was not tested with it. Only the house bridge's own
   // pause (__tmHouseVisible === false) stops it; set window.__tmBgRenderStop = true to also stop on document.hidden.
   function ent_isVisible() { return window.__tmHouseVisible !== false && !(window.__tmBgRenderStop === true && document.hidden); }
+  // WALKER_470: the small picture - the walker's own eye, drawn into the corner under its frame (ent_walkerPip), after the frame itself
+  function ent_walkerPipDraw() {
+    const R = ent_walkerPipSize();
+    if (!R) return;
+    let pc = ent_wm.pipCam;
+    if (!pc) pc = ent_wm.pipCam = new PerspectiveCamera(60, R.w / R.h, 0.2, camera.far || 4000);
+    pc.aspect = R.w / R.h; pc.fov = 62; pc.far = camera.far || 4000; pc.updateProjectionMatrix();
+    const f = ent_walkerDir(ent_wv.a, ent_wm.pitch);
+    pc.position.set(ent_wm.x, ent_wm.ey, ent_wm.z);
+    pc.lookAt(ent_wm.x + f.x * 10, ent_wm.ey + f.y * 10, ent_wm.z + f.z * 10);
+    pc.updateMatrixWorld();
+    const fig = ent_wm.fig, vis = fig ? fig.visible : false;
+    if (fig) fig.visible = false;
+    const pr = renderer.getPixelRatio(), old = renderer.autoClear;
+    const x = R.x, y = R.H - R.y - R.h;
+    renderer.setScissorTest(true);
+    renderer.setScissor(x, y, R.w, R.h);
+    renderer.setViewport(x, y, R.w, R.h);
+    renderer.autoClear = false;
+    renderer.clear(true, true, false);
+    try { renderer.render(scene, pc); } finally {
+      renderer.autoClear = old;
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, R.W, R.H);
+      if (fig) fig.visible = vis;
+    }
+    void pr;
+  }
   function ent_renderFrame() {
     const autoWorld = scene.matrixWorldAutoUpdate;
     try {
@@ -2237,6 +2481,7 @@
       ent_hq.frame();
       if (ent_load.printed) {
         renderer.render(scene, camera);
+        if (ent_wm.on && ent_wm.view === "third") ent_walkerPipDraw();   // WALKER_470: what the walker sees, in the corner
       } else {
         const t0 = performance.now();
         renderer.render(scene, camera);
@@ -2384,8 +2629,11 @@
     ent_damp(t);   // 1.0.1-L (L.87)
     ent_zoomStep();
     ent_liftStep();   // 1.0.2 (M): the eye's height (the keys, Shift + wheel)
-    ent_walkStep();   // 1.2.2: the arrows walk
-    cam_update();   // 1.2.0: controls.update(), "סיבוב איטי" in place in mode "look"
+    if (ent_wm.on) ent_walkerStep();   // WALKER_470: walk mode - the walker sets the eye himself (no controls)
+    else {
+      ent_walkStep();   // 1.2.2: the arrows walk
+      cam_update();   // 1.2.0: controls.update(), "סיבוב איטי" in place in mode "look"
+    }
     guardCamera();
     try { tm_waterTick(t, scene); } catch (_) {}   // WATER_420
     for (const fn of ctx.animated) {
