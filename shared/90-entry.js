@@ -1847,6 +1847,29 @@
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
   ctx.shared.solidsChanged = () => { ent_sol.t = -1e9; };   // ONE_FLIGHT_420: a reading that puts parts in or out of the scene - the floors' list made again at once   // SCALE_FIG_A2: the floor under a point, in both houses (the Second's had it)
+  // CAP_FREE_470 (the scan of 1.12.2026: in a small window a demonstration's caption, centred on the window, lay over the open panel): the
+  // demonstrations' captions - the walks', the mesibah's, the kiddush's, the lots', the rejoicing's - centred on the part of the picture left
+  // of the open panel, their width kept within it (not at phone width, where the panel is a sheet); with the panel closed as they were.
+  // Looked at every 300 ms while one shows
+  {
+    const CAPS = ["tm-walk-cap", "tm-mes-cap", "tm-kidd-cap", "tm-payis-cap", "tm-simcha-cap"];
+    setInterval(() => {
+      try {
+        const W = window.innerWidth || 0, pn = document.getElementById("tm-panel");
+        const pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
+        const free = pr && pr.width > 0 && pr.left > W * 0.4 && W > (typeof ui_PHONE_MAX === "number" ? ui_PHONE_MAX : 639) ? pr.left : 0;
+        for (const id of CAPS) {
+          const el = document.getElementById(id);
+          if (!el || el.style.display === "none") continue;
+          if (el.dataset.mw0 == null) el.dataset.mw0 = el.style.maxWidth || "";
+          const left = free ? Math.round(free / 2) + "px" : "50%";
+          const mw = free ? "min(" + (el.dataset.mw0 || "760px") + ", " + Math.max(160, Math.round(free - 24)) + "px)" : el.dataset.mw0;
+          if (el.style.left !== left) el.style.left = left;
+          if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
+        }
+      } catch (_) {}
+    }, 300);
+  }
   ctx.shared.camUnder = (list) => {
     if (!list || !list.length) return false;
     const p = camera.position;
