@@ -1164,6 +1164,7 @@
           H2.wall(g, { axis: "z", length: HS * 2 - T * 2, height: HH, thickness: T, mat: M2.stoneLight, cx: px + (HS - T / 2), cz: pz, y: Y0, openings: [{ center: 0, width: 1.8, height: 5 }] });
           const lf = H2.box(g, 0.14, 4.9, 1.7, M2.cedar, 0, Y0, 0), hx = px + HS - T - 0.08, hz = pz - 0.9, a = 1.0;   // the leaf, hinged at the north jamb
           lf.position.x = hx - Math.sin(a) * 0.85; lf.position.z = hz + Math.cos(a) * 0.85; lf.rotation.y = -a;   ctx2.lishkotCut.push(lf);   // LEAF_CUT_420: with the roofs open the leaf is lifted too (seen from above it hid the floor)
+          lf.userData.walkDoor = true;   // WALK_DOOR_480
           const rf = H2.box(g, HS * 2 + 0.6, 0.45, HS * 2 + 0.6, M2.stoneSmooth, px, Y0 + HH, pz);   // the roof
           ctx2.lishkotCut.push(rf);
           H2.box(g, 0.9, 0.8, 2.6, M2.stoneSmooth, px - HS + T + 0.45, Y0, pz);                        // the bench
@@ -1752,6 +1753,7 @@
     Lm.forEach((m, i) => goldLeaves.setMatrixAt(i, m));
     goldLeaves.instanceMatrix.needsUpdate = true;
     goldLeaves.castShadow = goldLeaves.receiveShadow = true;
+    goldLeaves.userData.walkDoor = true;   // WALK_DOOR_480
     g.add(goldLeaves);
     {
       const Jm = [];
@@ -1760,6 +1762,7 @@
       Jm.forEach((m, i) => jLeaves.setMatrixAt(i, m));
       jLeaves.instanceMatrix.needsUpdate = true;
       jLeaves.castShadow = jLeaves.receiveShadow = true;
+      jLeaves.userData.walkDoor = true;   // WALK_DOOR_480
       eznJ.add(jLeaves);
     }
     const bz = (geo, x, z, a) => {
@@ -1803,6 +1806,7 @@
           leaf.position.set(wx - nx * (T / 2 + 0.15) - (nx ? 0 : DW / 2) + (nx ? 0 : dof), y0 + 0.3, wz - nz * (T / 2 + 0.15) - (nx ? DW / 2 : 0) + (nx ? dof : 0));
           leaf.rotation.y = (nx ? -nx : nz) * 0.6;   // ajar, into the room
           leaf.castShadow = leaf.receiveShadow = true;
+          leaf.userData.walkDoor = true;   // WALK_DOOR_480
           g.add(leaf); ctx2.lishkotCut.push(leaf); if (opts && opts.frontCut) opts.frontCut.push(leaf);   // LEAF_CUT_420: the user (24.11.2026, the views from above): the leaf ajar covered the room
         } else {
           const sw = H2.box(g, nx ? T : along, h, nx ? along : T, M2.stoneLight, wx, y0, wz);
@@ -2598,7 +2602,7 @@
           H2.wall(par, { axis: "x", length: wl, height: CHH, thickness: 0.4, mat: M2.stoneSmooth, cx: wc, cz: wz, y: FL, openings: [{ center: xd - wc, width: 1.8, height: 4 }] });
           H2.box(par, 0.4, CHH, 2 * RMZ, M2.stoneSmooth, cx + dx - sx * (RMX + 0.2), FL, cz);
           if (dx) H2.box(par, 0.4, CHH, 2 * RMZ, M2.stoneSmooth, cx + dx + sx * (RMX + 0.2), FL, cz);   // moved off the east wall: a wall of its own there
-          H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05);   // its door, standing open into the hall
+          H2.box(par, 0.12, 3.9, 1.7, M2.cedar, xd - sx * 0.96, FL, wz - sz * 1.05).userData.walkDoor = true;   // its door, standing open into the hall (WALK_DOOR_480)
           const cl = H2.occ(H2.box(par, 2 * RMX + 0.8, 0.3, 2 * RMZ + 0.6, M2.cedar, cx + dx, FL + CHH, cz - sz * 0.1));
           ctx2.lishkotCut.push(cl);
           chCeil.push(cl);
@@ -3184,6 +3188,7 @@
             root.add(hole);
           }
           const door = new Group();
+          door.userData.walkDoor = true;   // WALK_DOOR_480
           door.position.set(-95.9, YF, -59.3);
           door.rotation.y = -1.75;
           root.add(door);
@@ -3641,6 +3646,7 @@
         geo.translate(w / 2, (DH - 0.2) / 2, 0);
         const m = new Mesh(geo, cedarDark);
         m.position.set(x, y, z); m.rotation.y = rot; m.castShadow = m.receiveShadow = true; g.add(m); ctx2.lishkotCut.push(m);   // LEAF_CUT_420
+        m.userData.walkDoor = true;   // WALK_DOOR_480
       };
       // the two rooms are four amot wide and 13.5 high: with the roofs open (ctx2.lishkotCut - the chambers' pill and the places' views)
       // their walls are open too, above the doors' height, so that the floor is seen from above (the eye cannot stand at the zenith)
@@ -3997,7 +4003,7 @@
         H2.cyl(g, 0.14, 0.24, 2.4, M2.cedar, cx + 4.6, y, cz + 2.6);   // a lamp stand
         H2.cyl(g, 0.34, 0.2, 0.3, clay, cx + 4.6, y + 2.4, cz + 2.6);
       });
-      H2.box(g, 3, 6, 0.35, M2.cedar, -70, 13.5, -74.9);   // the gate's own door to the chel, beside it (model choice)
+      H2.box(g, 3, 6, 0.35, M2.cedar, -70, 13.5, -74.9).userData.walkDoor = true;   // the gate's own door to the chel, beside it (model choice; WALK_DOOR_480)
       lbl("עליית שער הניצוץ — הכהנים שומרים מלמעלה", -78, 51, -67.5, 1.5);
     }
     // 1.5.0 (the user: "לא ברור איפה העזרה, גם לא עזרת ישראל וגם לא עזרת כהנים"): ZONES - a translucent patch and a bright frame on the floor,

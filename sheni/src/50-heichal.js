@@ -2170,6 +2170,7 @@
       const GT = 0.26, GH = 19.8, gold = M2.gold;
       const gateG = new Group();
       gateG.name = "great-gate";
+      gateG.userData.walkDoor = true;   // WALK_DOOR_480: the four doors, their pivots, the bar, its brackets and the key - no wall for the walker
       g.add(gateG);
       const tkG = new Group(), ryG = new Group();
       gateG.add(tkG, ryG);
@@ -2683,9 +2684,10 @@
       const zz = sz * 19;
       H2.box(g, 0.3, 0.4, 3.8, M2.stoneLight, 1.8, F + 6, zz);
       for (const e of [-1, 1]) H2.box(g, 0.3, 6, 0.4, M2.stoneLight, 1.8, F, zz + e * 1.7);
-      if (sz > 0) H2.box(g, 0.2, 6, 3, M2.cedar, 1.3, F, zz);                 // the southern - shut
+      if (sz > 0) H2.box(g, 0.2, 6, 3, M2.cedar, 1.3, F, zz).userData.walkDoor = true;   // the southern - shut (WALK_DOOR_480)
       else {
         const hinge = new Group();
+        hinge.userData.walkDoor = true;   // WALK_DOOR_480 (the plates of the locks ride on it too)
         hinge.position.set(1.3, F, zz - 1.38);
         hinge.rotation.y = -Math.PI / 2;                                        // swung in, flat against the north reveal
         g.add(hinge);
@@ -3940,6 +3942,7 @@
         const mkGC = (name, axis, c, m, w, h, top, out) => {
           const grp = new Group();
           grp.name = "parochet-" + name;
+          grp.userData.walkDoor = true;   // WALK_DOOR_480: a doorway's parochet, spread or raised, is no wall for the walker
           if (axis === "x") grp.position.set(m, top, c);
           else { grp.position.set(c, top, m); grp.rotation.y = Math.PI / 2; }
           const pgeo = new PlaneGeometry(w, h);

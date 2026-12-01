@@ -324,10 +324,11 @@
     const dIn = grp("lepersDoorIn", true), dOut = grp("lepersDoorRosh", false);
     {
       const Y = LV.EZN;
-      for (const s of [-1, 1]) H2.box(dIn, 0.3, 9, 2.95, M2.cedar, 133.5, Y, -47.5 + s * 1.5);
+      // WALK_DOOR_480: the leaves (shut in the doorway) are no wall for the walker (90-entry.js ent_solids) - here and in the Rosh's walls below
+      for (const s of [-1, 1]) H2.box(dIn, 0.3, 9, 2.95, M2.cedar, 133.5, Y, -47.5 + s * 1.5).userData.walkDoor = true;
       H2.wall(dOut, { axis: "x", length: 37.5, height: 12, thickness: 2.5, mat: M2.stoneLight, cx: 112.25, cz: -67.5, y: Y, openings: [{ center: 0, width: 6, height: 9 }] });
       H2.box(dOut, 8.4, 0.9, 3.2, M2.stoneSmooth, 112.25, Y + 9, -67.5);   // the lintel
-      for (const s of [-1, 1]) H2.box(dOut, 2.95, 9, 0.3, M2.cedar, 112.25 + s * 1.5, Y, -67.5);
+      for (const s of [-1, 1]) H2.box(dOut, 2.95, 9, 0.3, M2.cedar, 112.25 + s * 1.5, Y, -67.5).userData.walkDoor = true;
       lbl("דלת לשכת המצורעים — בחירת מודל", 112.25, Y + 14, -67.5, 1.2, "lepersDoorRosh");
       // ROSH_DOORS_211 (stage ב, point 26; the user: V - "Enclose the four like the lepers'"): in the Rosh's reading the other three
       // chambers get the same wall, doorway and leaves on the court's line - the oils' (south-west, mirrored), the wood's (north-east)
@@ -336,7 +337,7 @@
       for (const [wx, wz] of [[112.25, 67.5], [209.75, -67.5], [209.75, 67.5]]) {
         H2.wall(dOut, { axis: "x", length: 37.5, height: 12, thickness: 2.5, mat: M2.stoneLight, cx: wx, cz: wz, y: Y, openings: [{ center: 0, width: 6, height: 9 }] });
         H2.box(dOut, 8.4, 0.9, 3.2, M2.stoneSmooth, wx, Y + 9, wz);
-        for (const s of [-1, 1]) H2.box(dOut, 2.95, 9, 0.3, M2.cedar, wx + s * 1.5, Y, wz);
+        for (const s of [-1, 1]) H2.box(dOut, 2.95, 9, 0.3, M2.cedar, wx + s * 1.5, Y, wz).userData.walkDoor = true;
       }
     }
     if (SH.eznChambers && typeof SH.eznChambers.set === "function") {

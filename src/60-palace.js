@@ -1443,6 +1443,7 @@
     const leaves = (axis, gx, gz, y, w, h, mat, ajar = 0.35, swing = 1, parent = g) => {
       for (const s of [-1, 1]) {
         const leaf2 = new Group();
+        leaf2.userData.walkDoor = true;   // WALK_DOOR_480: no wall for the walker (90-entry.js ent_solids)
         const pw = w / 2 - 0.08;
         if (axis === "x") {
           leaf2.position.set(gx + s * w / 2, y, gz);

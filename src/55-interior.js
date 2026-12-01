@@ -1304,6 +1304,7 @@
         hinge.rotation.y = 0;              // first board folded fully back (180 deg from closed): flat along the reveal, x -0.2..2.3 (1.0.1, model choice)
         heiHinges.push([hinge, s]);
         hinge.userData.noFade = true;   // 1.3.4 (the user: "הדגמת פתיחת הדלתות לא מראה את פתיחת הדלתות בפועל"): the fade loop made the leaves see-through
+        hinge.userData.walkDoor = true;   // WALK_DOOR_480: both boards and the key - no wall for the walker (90-entry.js ent_solids)
         g.add(hinge);                   // whenever the eye looked at them (the key's close-up, the doorway) - the doors are never faded
         secE.push(hinge);   // 1.2.3: the leaf (both boards) goes with the east wall into the section
         const fold = new Group();          // the second board continues westward along the same reveal, x -2.7..-0.2 (1.0.1, model choice)
@@ -1331,8 +1332,7 @@
         // doors' pivots ("והם צירי הדלתות"); for Ralbag and Metzudat Zion the socket the pivot turns in (Ralbag "מה שיכנס ציר הדלת בו";
         // Metzudat Zion "העשויות להציב בהן צירי הדלתות", Kelim 11:2 "הפותה שתחת הציר"); for Rashi keys ("מפתחות, שמעתי") - the gold
         // cylinders fit the first two readings (review Q2-2)
-        secE.push(H.cyl(g, 0.14, 0.14, 0.3, M.gold, HX, F, s * DZ, 10));
-        secE.push(H.cyl(g, 0.14, 0.14, 0.3, M.gold, HX, F + INT_HEI_DOOR_H - 0.3, s * DZ, 10));
+        for (const py of [F, F + INT_HEI_DOOR_H - 0.3]) { const pv = H.cyl(g, 0.14, 0.14, 0.3, M.gold, HX, py, s * DZ, 10); pv.userData.walkDoor = true; secE.push(pv); }   // WALK_DOOR_480
       }
       // 1.3.3 (the user's list: "הדגמת פתיחת דלתות ההיכל", with Rashi's key - "להוסיף שיטת ברירת מחדל לפותות כרש״י"): THE DEMONSTRATION OF THE
       // HEICHAL'S DOORS - the two doors shut across the doorway (each leaf turned a quarter round its pivots), the key of gold turns in the lock
@@ -2757,6 +2757,7 @@
       parts.pivZ = PIV_Z;
       for (const s of [-1, 1]) {
         const hinge = new Group();
+        hinge.userData.walkDoor = true;   // WALK_DOOR_480
         hinge.position.set(PIV_X, F, s * PIV_Z);
         hinge.rotation.y = s * 0.26;      // ~105 deg open: past the perpendicular, leaning toward the devir side of the wall (model choice)
         vg.add(hinge);
@@ -2768,8 +2769,7 @@
         int_boxUV(leaf.geometry, leaf.position.x, leaf.position.y, 0, (nx, ny, nz, x, y) => [nz > 0.5 ? x + 2.7 : nz < -0.5 ? -x - 0.3 : x, y - 0.1]);
         // round gold pivots top and bottom (Rashi on 6:34: the pivot "נכנס בחור המפתן"); "והפתות" (7:50): pivots for the Targum and Radak,
         // their sockets for Ralbag and Metzudat Zion, keys for Rashi (see the heichal doors; review Q2-2)
-        H.cyl(vg, 0.12, 0.12, 0.25, M.gold, PIV_X, F, s * PIV_Z, 10);
-        H.cyl(vg, 0.12, 0.12, 0.25, M.gold, PIV_X, F + INT_DEVIR_DOOR_H - 0.25, s * PIV_Z, 10);
+        for (const py of [F, F + INT_DEVIR_DOOR_H - 0.25]) H.cyl(vg, 0.12, 0.12, 0.25, M.gold, PIV_X, py, s * PIV_Z, 10).userData.walkDoor = true;   // WALK_DOOR_480
       }
       // הפרוכת (II Chr 3:14 "תכלת וארגמן וכרמיל ובוץ ויעל עליו כרובים"), hung on the kodesh (east) face of the doorway, per reading (review
       // H2-INT-GEO-2): "five" - 6 wide, flush with the square posts' inner faces (|z| 3); "pent" - 6.9 wide, its edges tucked behind the

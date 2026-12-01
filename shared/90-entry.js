@@ -328,24 +328,31 @@
   var CAM_LOOK_MIN = 0.03;
   var cam = { mode: "orbit", inside: true, lookLock: false, roofed: false, floorY: -Infinity, decideAt: 0, ray: null, n: new Vector3(), tmp: new Vector3(), s: new Spherical(), dirs: [new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1)], up: new Vector3(0, 1, 0) };
   var ent_look = cam;   // (the name the roofed test below uses for its ray and directions)
-  var ent_sol = { t: -1e9, all: [], roof: [], floor: [] };
+  var ent_sol = { t: -1e9, all: [], roof: [], floor: [], door: [], doorBox: null };
   //@@include raycast-bounds
   function ent_solids(withCut) {
     const now = performance.now();
     if (now - ent_sol.t > 1000) {
       ent_sol.t = now;
-      const all = [], roof = [], floor = [], cut = new Set();
+      const all = [], roof = [], floor = [], door = [], cut = new Set();
       for (const k of ["cutaway", "yatziaCut", "ulamCut", "forestBoardsCut"]) {
         const list = ctx && ctx[k];
         if (Array.isArray(list)) for (const m of list) if (m) cut.add(m);
       }
-      const walk = (o, off) => {
+      const walk = (o, off, dr) => {
         if (o.name === "tm-kk-cloud" || o.name === "tm-measure") return;
         if (o.userData && o.userData.noPickTree) return;   // NOPICK_TREE_470: a demonstration's figures and props, all of them (Second Temple: the morning order's world)
         if (o.visible === false) {
           if (!cut.has(o)) return;
           off = true;   // removed by its button: a roof / a wall all the same, for the roofed test only
         }
+        // WALK_DOOR_480 (the user, 1.12.2026 23:28, with a picture of the walker face to a shut door of a chamber: "נתקע מול הפתח, מצב הליכה
+        // ... תפעיל משהו שהוא יוכל לצאת מכל לשכה, מכל דלת. לא מקיר, מכל דלת"): a door's leaf and its hardware - userData.walkDoor on the
+        // leaf, on its hinge or on the doors' group, set where each house builds them (the gates, the chambers, the heichal, the ulam, the
+        // wickets, the doorways' parochot) - is no wall and no floor for the walker, open or shut: it stays out of the walker's list
+        // (ent_solids("floor"): ent_walkWall, ent_walkerFloor, ent_walkerClimb) and goes to ent_sol.door. The camera's lists, the pick and
+        // the demonstrations keep it as before. The walls round the doorway, its lintel and its threshold are not doors - they stay
+        if (o.userData && o.userData.walkDoor) dr = true;
         // WALK_CITY_N7 (fix-n7, 24.11.2026; the user: walk mode in the City of David does not work, and the eye does not rise on the stairs
         // from the Shiloah): the ground, the steps and the stairs of the City of David are noPick (no click, no hover, no camera wall), and so
         // were left out of the walk's floor too - the eye found no floor there and walked level over the slope. A mesh that says
@@ -368,17 +375,44 @@
             // the fade loop shows see-through is still there to stand on - walk mode's floor (ent_solids("floor")) keeps it. Until now
             // a faded mesh left the list, and the eye fell through what it stood on: the altar's top from its ramp (the eye sank into the
             // altar), the threshold of a gate in the wall of the Mount (the eye dropped into the Mount's fill), a court's floor.
-            if (!off && (!thin || o.userData.tmPass || o.userData.fade)) floor.push(o);
+            if (!off && (!thin || o.userData.tmPass || o.userData.fade)) (dr ? door : floor).push(o);   // WALK_DOOR_480
           }
         }
-        for (const c of o.children) walk(c, off);
+        for (const c of o.children) walk(c, off, dr);
       };
-      walk(scene, false);
+      walk(scene, false, false);
       ent_sol.all = all;
       ent_sol.roof = roof;
       ent_sol.floor = floor;
+      ent_sol.door = door;
+      ent_sol.doorBox = null;   // (their boxes, made when first asked for - ent_walkDuck)
     }
     return withCut === "floor" ? ent_sol.floor : withCut ? ent_sol.roof : ent_sol.all;
+  }
+  // WALK_DOOR_480: a doorway lower than the walker (a wicket): the ray at his eyes meets its lintel while the one at 1.3 passes under it -
+  // where a door stands (the hit within an amah of a door's box, up to two amot over its top), he stoops and goes through. The doors'
+  // boxes - one for each of their meshes (each copy of an instanced one) - are made once for each list of the solids (ent_solids)
+  function ent_walkDuck(pt) {
+    const S = ent_sol;
+    if (!S.door.length) return false;
+    if (!S.doorBox) {
+      const B = [], tmp = new Box3(), m4 = new Matrix4();
+      for (const o of S.door) {
+        try {
+          const g = o.geometry;
+          if (!g) continue;
+          if (!g.boundingBox) g.computeBoundingBox();
+          if (o.isInstancedMesh) {
+            for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); B.push(tmp.copy(g.boundingBox).applyMatrix4(m4.premultiply(o.matrixWorld)).clone()); }
+          } else B.push(tmp.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone());
+        } catch (_) {}
+      }
+      S.doorBox = B;
+    }
+    for (const b of S.doorBox) {
+      if (pt.x > b.min.x - 1 && pt.x < b.max.x + 1 && pt.z > b.min.z - 1 && pt.z < b.max.z + 1 && pt.y > b.min.y && pt.y < b.max.y + 2) return true;
+    }
+    return false;
   }
   function ent_roofed(p) {   // is p under a roof (the test above; 1.0.4: for the camera and for the target)
     let res = false;
@@ -694,6 +728,7 @@
         let f = null;
         try { f = ent_intersect.first(ray, list); } catch (_) { f = null; }
         if (f && y - f.point.y <= 1.2) continue;
+        if (h > 1.3 && ent_walkDuck(hit.point)) continue;   // WALK_DOOR_480: under the lintel of a low doorway (the ray at 1.3 passed)
         return hit;
       }
       return null;
@@ -999,11 +1034,21 @@
         const off = (e) => { if (e) e.stopPropagation(); up(); };
         b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", () => up());
         pad.appendChild(b);
+        return b;
       };
       mk("▲", 2, 1, "קדימה", () => { ent_walk.fwd = true; }, () => { ent_walk.fwd = false; });
       mk("▼", 2, 2, "אחורה", () => { ent_walk.back = true; }, () => { ent_walk.back = false; });
       mk("⟲", 1, 2, "סיבוב שמאלה", () => { ent_wm.turnL = true; }, () => { ent_wm.turnL = false; });
       mk("⟳", 3, 2, "סיבוב ימינה", () => { ent_wm.turnR = true; }, () => { ent_wm.turnR = false; });
+      // WALK_LEVEL_480: the straightening button, in the pad's free corner (top, beside ▲): an eye over a level double arrow (no glyph
+      // of a font - the same in every system); pressed (or Home) it is solid gold for a moment, as an "on" button of palette ב
+      const lv = ent_wm.levelEl = mk("", 3, 1, "ישור המבט (Home)", () => { ent_walkerStraighten(); }, () => {});
+      lv.id = "tm-walk-level";
+      lv.setAttribute("aria-label", "ישור המבט");
+      lv.style.padding = "0"; lv.style.display = "flex"; lv.style.alignItems = "center"; lv.style.justifyContent = "center";
+      lv.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none">' +
+        '<path d="M4.5 9.5c2-2.8 4.6-4.2 7.5-4.2s5.5 1.4 7.5 4.2c-2 2.8-4.6 4.2-7.5 4.2s-5.5-1.4-7.5-4.2z"/><circle cx="12" cy="9.5" r="1.6" fill="currentColor" stroke="none"/>' +
+        '<path d="M4 19h16M7 16l-3 3 3 3M17 16l3 3-3 3"/></svg>';
       document.body.appendChild(pad);
     }
     if (pad) pad.style.display = on ? "grid" : "none";
@@ -1052,6 +1097,22 @@
     ent_walkerPipSize();
     ent_walkerCam(true);
     if (ent_wm.on && ctx && ctx.shared && typeof ctx.shared.xcardPlace === "function") { try { ctx.shared.xcardPlace(); } catch (_) {} }   // WALK_CARD_470: the small picture's size changed
+  }
+  // WALK_LEVEL_480 (the user, 1.12.2026 23:28: "אני גם רוצה שתוסיף איזשהו חץ לישור. אני כל הזמן מתגלגל"): STRAIGHTENING THE VIEW - the
+  // pad's button "ישור המבט" (an eye over a level arrow) or Home: his look level again (pitch 0 - the drag lifted or lowered it), and the
+  // eye at once where it stands when nothing moved it - behind him at the usual distance and height, looking where he faces; through his
+  // eyes - level, straight ahead. He does not move, and the view (from behind / through his eyes) stays as chosen
+  function ent_walkerStraighten() {
+    if (!ent_wm.on || ent_xr.on) return;
+    ent_wm.pitch = 0;
+    ent_walkerCam(true);
+    const b = ent_wm.levelEl;
+    if (b) {   // solid gold for a moment (palette ב's "on": --tm-ui-on #c9a84c, its letters --tm-ui-on-ink #1a1200)
+      b.style.background = "#c9a84c"; b.style.color = "#1a1200"; b.style.borderColor = "#c9a84c";
+      clearTimeout(ent_wm.levelT);
+      ent_wm.levelT = setTimeout(() => { b.style.background = "rgba(30,24,12,.8)"; b.style.color = "#ffe9a8"; b.style.borderColor = "rgba(255,210,90,.9)"; }, 260);
+    }
+    cam_decideSoon(400);
   }
   function ent_walkerCam(snap) {   // the eye: his own, or behind and above him (pulled in before a wall)
     const W = ent_wm, p = camera.position, q = controls.target, f = ent_wv.a, e = ent_wv.b;
@@ -1419,6 +1480,7 @@
       if (e.ctrlKey) return;
       if (TURN[e.key]) { ent_wm[TURN[e.key]] = true; e.preventDefault(); return; }
       if (e.key === "v" || e.key === "V" || e.key === "ה") { ent_walkerView(ent_wm.view === "third" ? "first" : "third"); e.preventDefault(); return; }
+      if (e.key === "Home") { ent_walkerStraighten(); e.preventDefault(); return; }   // WALK_LEVEL_480
       if (e.key === "Escape") { ent_walkModeSet(false); e.preventDefault(); e.stopImmediatePropagation(); }   // (Esc ends walk mode, and nothing else)
     }, true);
     window.addEventListener("keyup", (e) => {
@@ -3066,7 +3128,8 @@
   ctx.shared.sectionDirty = () => { ent_sec.dirty = true; };
   ctx.camReset = camResetImpl;   // CAM_RESET_N8: assigned once ctx exists (the arrow itself is defined earlier)
   window.__ctx = ctx;
-  window.__ent360 = { idle: ent_idle, cam, decide: cam_decide, roofed: ent_roofed, solids: ent_solids, floorY: cam_floorY, lift: ent_lift, lookEnd: cam_lookEnd };   // 1.2.0: for the headless tests
+  window.__ent360 = { idle: ent_idle, cam, decide: cam_decide, roofed: ent_roofed, solids: ent_solids, floorY: cam_floorY, lift: ent_lift, lookEnd: cam_lookEnd,
+    wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
   window.__renderer = renderer;
   window.__shc = shc;   // SHADOW_CACHE_302: QA (frames walked, maps drawn)
   window.__hq = ent_hq;   // HQ_302: QA

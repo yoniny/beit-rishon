@@ -535,6 +535,7 @@
       // door leaves (cedar, ajar into the chamber; model choice)
       for (const [dx, dz, w, inward] of [[GZ.doorIn, gz1 - gt / 2, 5, -1], [GZ.doorOut, gz0 + gt / 2, 4, 1]]) for (const s of [-1, 1]) {
         const leaf = new Group();
+        leaf.userData.walkDoor = true;   // WALK_DOOR_480
         const pw = w / 2 - 0.06;
         leaf.position.set(dx + s * w / 2, AZ, dz);
         H2.box(leaf, pw, 8.8, 0.25, M2.cedar, -s * (pw / 2 + 0.03), 0, 0);
