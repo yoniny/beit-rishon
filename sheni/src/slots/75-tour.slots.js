@@ -446,7 +446,10 @@
 //@@begin start-2
         // TOUR_DEFAULT_207: the row's own default (row.current) - a row may begin with another reading than its first (2.0.7: the first lottery,
         // "אביי"); until 2.0.7 every row was set to its first reading here
-        for (const [r] of saved.rows) if (!isTamidRow(r)) setRow(r, r.current || r.options[0][0]);   // the model in its default readings (Rashi first)
+        // ORDER_KEEP_470 (the scan of 1.12.2026: the chip "הרמב״ם" of the row "סדר עבודת הבוקר" started the morning order and was undone at once -
+        // this reset put the row "הפייס הראשון", tied to the order, back to its default, and its link set the order back to Abaye's): when the
+        // morning order itself starts, that row stays as the order left it; the other presentations reset and restore it as before
+        for (const [r] of saved.rows) if (!isTamidRow(r) && !(mode.key === "tamid" && /^הפייס הראשון/.test(String(r.cap || "")))) setRow(r, r.current || r.options[0][0]);   // the model in its default readings (Rashi first)
 //@@end start-2
 //@@begin start-3
         if (mode.key === "tamid" && ctx.shared.tamid) call(ctx.shared.tamid.begin);   // 2.0 (55-tamid.js): the night, the figures
