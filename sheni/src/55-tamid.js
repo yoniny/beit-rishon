@@ -94,6 +94,7 @@
       figAt: (k) => (W && W.figs[k] ? Object.assign({}, W.figs[k].st) : null),   // (tests: where a figure stands)
       figKeys: () => (W ? Object.keys(W.figs) : []),   // (tests: the figures' names - the path check against the table and the walls)
       figObj: (k) => (W && W.figs[k]) || null,   // HANDS_K (tests: the figure itself - its hands and feet at kiddush)
+      kidEyes: () => Array.from(kidEyeMemo.entries()).map(([k, v]) => [k, v.how, v.E]),   // KID_CLEAR_470 (tests: the kiddush's side eye chosen, by layout)
       qaClear: (e, t) => {   // TAMID_QA_207 (tests: is the line from the target to the eye free of the model's solids?)
         const o = new Vector3(t[0], t[1], t[2]), d = new Vector3(e[0] - t[0], e[1] - t[1], e[2] - t[2]), len = d.length();
         if (len < 1e-3) return null;
@@ -228,11 +229,39 @@
     // out from the laver along the spout's way (he stands sideways to the spout, the laver at his left), a little before him, at his
     // bowed back's height; and back after it. In "kiyor" (S2's moving eye, KIYOR_VIEW_S2, kept before and after) from 15.2 to 20.2; in
     // "kiyor12" the priest at the west spout (s7), from 8.2 to 15.8. The distance and the height - model choices
+    // KID_CLEAR_470 (the scan of 1.12.2026: with the laver in its 4.7.0 place by the ulam's steps the eye of the west spout's priest stood
+    // low against the steps' edge - the stone two thirds of the picture, his hands and feet hidden): the eye stays as it was where it stands
+    // over its ground (the first surface down from above it at least 1.75 under it) and its lines to his hands, his feet and his head are
+    // clear of the model's solids (ctx.shared.sightHit); else the first of these that is: the same eye 2.3 over the ground under it; turned
+    // round him by 25 and then 50 degrees, toward his front or his back (over the ground there too); on his other side; nearer (4 amot) -
+    // his right side and its height first, as the user's framing asks. Tested once for each layout (kidEyeMemo); else as it was
+    const kidEyeMemo = new Map();
+    const kidEye = (q, y0, E0, T, fw, rt) => {
+      const sh = SH.sightHit;
+      if (!fnc(sh) || !fnc(SH.floorY)) return E0;
+      const L = KLAY(), key = [q.p[0].toFixed(2), q.p[1].toFixed(2), q.yaw.toFixed(3), y0.toFixed(2), L ? L.key : "", altDz(), SH.ulamSteps && SH.ulamSteps.mode].join("|");
+      if (kidEyeMemo.has(key)) return kidEyeMemo.get(key).E;
+      const pts = [T, [q.p[0], y0 + 0.2, q.p[1]], [q.p[0] - fw[0] * 0.1, y0 + 1.9, q.p[1] - fw[1] * 0.1]];   // his hands, his feet, his head
+      const top = (E) => { const g = SH.floorY(E[0], E[1] + 8, E[2]); return isFinite(g) ? g : -Infinity; };
+      const clear = (E) => pts.every((P) => { const h = sh(E, P); return h == null || h >= Math.hypot(P[0] - E[0], P[1] - E[1], P[2] - E[2]) - 0.3; });
+      const ok = (E) => top(E) <= E[1] - 1.75 && clear(E);
+      const lift = (E) => { const g = top([E[0], y0 + 2.3, E[2]]); return g > y0 + 0.5 && g < y0 + 5 ? [E[0], g + 2.3, E[2]] : null; };
+      const v = [E0[0] - T[0], E0[2] - T[2]];
+      const rot = (a, s) => [T[0] + (v[0] * Math.cos(a) - v[1] * Math.sin(a)) * s, y0 + 2.3, T[2] + (v[0] * Math.sin(a) + v[1] * Math.cos(a)) * s];
+      const C = [["as is", E0], ["raised", lift(E0)]];
+      for (const d of [25, -25, 50, -50]) { const E = rot((d * Math.PI) / 180, 1); C.push(["turned " + d, E], ["turned " + d + ", raised", lift(E)]); }
+      C.push(["his other side", [q.p[0] - rt[0] * 5.6 + fw[0] * 0.7, y0 + 2.3, q.p[1] - rt[1] * 5.6 + fw[1] * 0.7]], ["nearer", rot(0, 4 / 5.6)]);
+      let out = { how: "none clear - as it was", E: E0 };
+      for (const [how, E] of C) if (E && ok(E)) { out = { how, E }; break; }
+      kidEyeMemo.set(key, out);
+      return out.E;
+    };
     const kidSide = (i, sec0, sec1, base) => {
       const q = KID.flatSpot(i), fw = [Math.sin(q.yaw), Math.cos(q.yaw)], rt = [-Math.cos(q.yaw), Math.sin(q.yaw)], L = KLAY();
       let y0 = F;   // KIYOR_PLACE_470: the floor where he stands (on the steps, amid them or by the altar)
       if (L && typeof SH.floorY === "function") { const fy = SH.floorY(q.p[0], Math.max(F, L.hB) + 2.4, q.p[1]); if (isFinite(fy) && fy > F - 1 && fy < F + 8) y0 = fy; }
-      const E = [q.p[0] + rt[0] * 5.6 + fw[0] * 0.7, y0 + 2.3, q.p[1] + rt[1] * 5.6 + fw[1] * 0.7], T = [q.p[0] + fw[0] * 0.3, y0 + 1.05, q.p[1] + fw[1] * 0.3];
+      const T = [q.p[0] + fw[0] * 0.3, y0 + 1.05, q.p[1] + fw[1] * 0.3];
+      const E = kidEye(q, y0, [q.p[0] + rt[0] * 5.6 + fw[0] * 0.7, y0 + 2.3, q.p[1] + rt[1] * 5.6 + fw[1] * 0.7], T, fw, rt);   // KID_CLEAR_470
       const K0 = base || [[0, E, T]], at = (t) => { const v = camKey(K0, t); return [t, v[0], v[1]]; };
       return K0.filter((k) => k[0] < sec0).concat([at(sec0), [sec0 + 0.8, E, T], [sec1 - 0.8, E, T], at(sec1)], K0.filter((k) => k[0] > sec1));
     };
@@ -1508,23 +1537,41 @@
         prop("nevel" + i, g, { p: [0, 0.05, -0.05], r: [0, Math.PI, 0] });   // MUSICIANS_305: upright, its strings toward his middle, its foot at the hand
       }
       // the role tags over the figures (sprites, drawn over everything on a dark plate)
+      // TAG_FIT_470 (the scan of 1.12.2026): tagMat(text, true) - the same tag in two lines, for fitTag, when even at its smallest readable
+      // size the one line is wider than the free part of the picture (a tag of up to 134 letters, in a near view); broken at the space
+      // nearest its middle - after "—", ";", "," or ":" if one is near, never inside a bracket. tagMat(text) - one line, drawn as it was;
+      // `hk` is the plate's height in one-line plates
+      const tagLines = (text) => {
+        if (text.length <= 40) return [text];
+        let best = -1, bestC = Infinity, par = 0;
+        for (let i = 1; i < text.length - 1; i++) {
+          const ch = text[i];
+          if (ch === "(") par++; else if (ch === ")") par--;
+          if (ch !== " ") continue;
+          const c = Math.max(i, text.length - i - 1) - (/[—;,:]/.test(text[i - 1]) ? 6 : 0) + (par > 0 ? 12 : 0);
+          if (c < bestC) { bestC = c; best = i; }
+        }
+        return best < 0 ? [text] : [text.slice(0, best), text.slice(best + 1)];
+      };
       const tagCache = new Map();
-      const tagMat = (text) => {
-        if (tagCache.has(text)) return tagCache.get(text);
+      const tagMat = (text, two) => {
+        const key = two ? text + "\n" : text;
+        if (tagCache.has(key)) return tagCache.get(key);
         const cv = document.createElement("canvas"), c = cv.getContext("2d"), fs = 46, font = "600 " + fs + "px 'Segoe UI', Arial, sans-serif";
         c.font = font;
-        const w = Math.ceil(c.measureText(text).width) + 36;
-        cv.width = w; cv.height = fs + 26;
+        const lines = two ? tagLines(text) : [text], lh = fs + 12;
+        const w = Math.ceil(Math.max(...lines.map((l) => c.measureText(l).width))) + 36;
+        cv.width = w; cv.height = fs + 26 + (lines.length - 1) * lh;
         c.font = font;
         c.fillStyle = "rgba(18,22,32,0.84)";
         const r = 14, h = cv.height;
         c.beginPath(); c.moveTo(r, 0); c.lineTo(w - r, 0); c.quadraticCurveTo(w, 0, w, r); c.lineTo(w, h - r); c.quadraticCurveTo(w, h, w - r, h); c.lineTo(r, h); c.quadraticCurveTo(0, h, 0, h - r); c.lineTo(0, r); c.quadraticCurveTo(0, 0, r, 0); c.fill();
         c.fillStyle = "#ffe7a8"; c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl";
-        c.fillText(text, w / 2, h / 2 + 2);
+        lines.forEach((l, i) => c.fillText(l, w / 2, (fs + 26) / 2 + 2 + i * lh));
         const t = new CanvasTexture(cv);
         t.colorSpace = SRGBColorSpace;
-        const v = { m: new SpriteMaterial({ map: t, depthTest: false, transparent: true }), aspect: w / h };
-        tagCache.set(text, v);
+        const v = { m: new SpriteMaterial({ map: t, depthTest: false, transparent: true }), aspect: w / h, hk: h / (fs + 26), lines: lines.length };
+        tagCache.set(key, v);
         return v;
       };
       return { group, altarG, MAT, G, figs, hp: hpGarb, piles, lamb, props, sleepers, L1, L2, modelGez, blood, tagMat, paths: new Map(), routes: new Map(), night: NW,   // NIGHT_WATCH_305
@@ -3386,11 +3433,137 @@
         const tm = W.tagMat(s.tag);
         if (!f.tag) { f.tag = new Sprite(tm.m); f.tag.renderOrder = 45; f.tag.center.set(0.5, 0); W.group.add(f.tag); }
         if (f.tag.material !== tm.m) f.tag.material = tm.m;
+        // TAG_FIT_470: the plate's own place and size as they were (its foot over the head, 0.62 amah high), kept in f.tagB with the
+        // figure's middle; fitTags (play's end, and every frame while the demonstration is on) keeps it in the picture
+        const ty = s.y + (lean > 1 ? 1.2 : 3.75);
+        f.tagB = [s.x, ty, s.z, 0.62 * tm.aspect, 0.62, s.y + (lean > 1 ? 0.5 : 1.6)];
+        f.tagS = s.tag;
         f.tag.scale.set(0.62 * tm.aspect, 0.62, 1);
-        f.tag.position.set(s.x, s.y + (lean > 1 ? 1.2 : 3.75), s.z);
+        f.tag.position.set(s.x, ty, s.z);
         f.tag.visible = true;
-      } else if (f.tag) f.tag.visible = false;
+        f.tagHid = false;   // KID_CLEAR_470 (fitTag may hide it again in this frame)
+      } else if (f.tag) { f.tag.visible = false; f.tagHid = false; }
     };
+    // TAG_FIT_470 (the scan of 1.12.2026 - in the kiddush's close side view, KIDDUSH_VIEW_K, the tags stood out of the picture: the upper
+    // spout's wider than it and under the places' panel, the others above it, under the top bar): a tag whose figure is in the picture is
+    // kept inside the part of the picture that nothing covers (tagFree: under the top bar and the demonstration's buttons, beside the
+    // places' panel, the card and the presentation's box, above the row of buttons and the caption at the bottom) - first made smaller
+    // (a line never under 20 pixels), then moved in along the eye's right and up, at its own depth. A tag that is inside stays exactly as
+    // it was. The eye, the figures and the stages do not change. Every demonstration of this engine: the morning order and the kiddush's own
+    const _fgP = new Vector3(), _fgR = new Vector3(), _fgU = new Vector3();
+    let tagFR = null, tagFRk = "", tagFRn = 0;
+    const tagFree = () => {   // the free part of the picture, in the camera's own -1..1 (read again on a new size, and every 12th time)
+      const el = ctx2.renderer && ctx2.renderer.domElement;
+      if (!el || !fnc(el.getBoundingClientRect)) return null;
+      const r = el.getBoundingClientRect(), key = Math.round(r.width) + "x" + Math.round(r.height);
+      if (tagFR && key === tagFRk && ++tagFRn < 12) return tagFR;
+      tagFRk = key; tagFRn = 0;
+      let x0 = -1, x1 = 1, y0 = -1, y1 = 1;
+      try {
+        const nx = (px) => ((px - r.left) / Math.max(1, r.width)) * 2 - 1, ny = (py) => 1 - ((py - r.top) / Math.max(1, r.height)) * 2;
+        const seen = (e) => {
+          if (!e) return null;
+          const cs = getComputedStyle(e);
+          if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return null;
+          const q = e.getBoundingClientRect();
+          if (q.width < 20 || q.height < 12 || q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom) return null;
+          return q;
+        };
+        for (const id of ["tm-panel", "tm-xcard", "tm-tour-box"]) {
+          const q = seen(document.getElementById(id));
+          if (!q) continue;
+          if (q.width > r.width * 0.7) { if (q.top > r.top + r.height * 0.5) y0 = Math.max(y0, ny(q.top)); continue; }   // a phone's sheet: the foot
+          if (q.height < r.height * 0.35 && q.top < r.top + r.height * 0.3) { y1 = Math.min(y1, ny(q.bottom)); continue; }   // a box folded to its head: the top
+          if ((q.left + q.right) / 2 < r.left + r.width / 2) x0 = Math.max(x0, nx(q.right)); else x1 = Math.min(x1, nx(q.left));
+        }
+        for (const sel of ["header.topbar", "#tm-dpause"]) {
+          const q = seen(document.querySelector(sel));
+          if (q && q.bottom < r.top + r.height * 0.3) y1 = Math.min(y1, ny(q.bottom));
+        }
+        for (const id of ["tm-nav", "tm-compass", "tm-kidd-cap"]) {
+          const q = seen(document.getElementById(id));
+          if (q && q.top > r.top + r.height * 0.5) y0 = Math.max(y0, ny(q.top));
+        }
+      } catch (_) {}
+      x0 += 0.02; x1 -= 0.02; y0 += 0.03; y1 -= 0.03;
+      if (x1 - x0 < 0.3) { x0 = -0.97; x1 = 0.97; }
+      if (y1 - y0 < 0.3) { y0 = -0.97; y1 = 0.97; }
+      tagFR = { x0, x1, y0, y1, hPx: Math.max(200, r.height) };
+      return tagFR;
+    };
+    const fitTag = (f, R, cam) => {
+      const b = f.tagB, sp = f.tag, m1 = W.tagMat(f.tagS);
+      sp.position.set(b[0], b[1], b[2]);
+      sp.scale.set(b[3], b[4], 1);
+      if (sp.material !== m1.m) sp.material = m1.m;
+      if (!R) return;
+      _fgP.set(b[0], b[5], b[2]).project(cam);   // the figure's middle: out of the picture - its tag stays where it is
+      const figIn = _fgP.z > -1 && _fgP.z < 1 && Math.abs(_fgP.x) <= 1 && Math.abs(_fgP.y) <= 1;
+      _fgP.set(b[0], b[1], b[2]).applyMatrix4(cam.matrixWorldInverse);
+      const d = -_fgP.z;
+      if (!(d > 0.3)) return;
+      const P = cam.projectionMatrix.elements, sx = P[0] / d, sy = P[5] / d;   // the picture's -1..1 per amah at the tag's depth (with the lens shift)
+      _fgP.set(b[0], b[1], b[2]).project(cam);
+      // KID_CLEAR_470: ...but the tag of a figure out of the picture that would stand cut at its edge (half a plate over nothing) is not
+      // drawn in this frame (the kiddush's side eye, turned round its priest, leaves the upper spout's man out)
+      if (!figIn) { const hw = (b[3] * sx) / 2, x = _fgP.x, y = _fgP.y; if (x + hw > -1 && x - hw < 1 && y + b[4] * sy > -1 && y < 1) { sp.visible = false; f.tagHid = true; } return; }
+      if (f.tagHid) { sp.visible = true; f.tagHid = false; }
+      const ax = _fgP.x, ay = _fgP.y, fw = R.x1 - R.x0, fh = R.y1 - R.y0, minL = 40 / R.hPx;   // (a line of 20 pixels, in the picture's -1..1)
+      // the one line, made smaller to fit; when even at its smallest readable size it is wider than the free part - the two lines
+      let bw = b[3], bh = b[4], m = m1;
+      let w0 = bw * sx, h0 = bh * sy, k = Math.min(1, fw / w0, fh / h0), kMin = Math.min(1, minL / h0);
+      if (k < kMin && f.tagS.length > 40) {
+        const m2 = W.tagMat(f.tagS, true);
+        if (m2.lines > 1) {
+          m = m2; bh = 0.62 * m2.hk; bw = bh * m2.aspect; w0 = bw * sx; h0 = bh * sy;
+          k = Math.min(1, fw / w0, fh / h0); kMin = Math.min(1, (minL * m2.hk) / h0);
+        }
+      }
+      if (k < kMin) k = kMin;
+      const w = w0 * k, h = h0 * k;
+      let dx = 0, dy = 0;
+      if (w >= fw) dx = (R.x0 + R.x1) / 2 - ax;
+      else if (ax - w / 2 < R.x0) dx = R.x0 - (ax - w / 2);
+      else if (ax + w / 2 > R.x1) dx = R.x1 - (ax + w / 2);
+      if (h >= fh || ay + h > R.y1) dy = R.y1 - (ay + h);
+      else if (ay < R.y0) dy = R.y0 - ay;
+      if (k === 1 && dx === 0 && dy === 0 && m === m1) return [ax - w / 2, ay, ax + w / 2, ay + h, false, sy];
+      if (m !== m1) sp.material = m.m;
+      _fgR.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+      _fgU.setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+      sp.position.addScaledVector(_fgR, dx / sx).addScaledVector(_fgU, dy / sy);   // (W.group stands at the origin, unturned)
+      sp.scale.set(bw * k, bh * k, 1);
+      return [ax + dx - w / 2, ay + dy, ax + dx + w / 2, ay + dy + h, true, sy];   // (its rectangle in the picture's -1..1, moved)
+    };
+    const fitTags = () => {
+      const cam = ctx2.camera;
+      if (!W || !cam || !cam.isPerspectiveCamera) return;
+      let R = null, cu = false;
+      const rs = [];
+      for (const id in W.figs) {
+        const f = W.figs[id];
+        if (!f.tag || !(f.tag.visible || f.tagHid) || !f.tagB) continue;   // (KID_CLEAR_470: a tag the fit hid, while the stage holds and the eye turns)
+        if (!cu) { cam.updateMatrixWorld(); R = tagFree(); cu = true; }
+        const q = fitTag(f, R, cam);
+        if (q) rs.push([f, q]);
+      }
+      if (!R || !rs.some((e) => e[1][4])) return;
+      // two tags moved in to the same edge are not left one on the other: a moved tag that meets another goes down, below it, while it
+      // stays in the free part (the top one first; the tags that did not move stay where they are)
+      const placed = rs.filter((e) => !e[1][4]).map((e) => e[1]), gap = 8 / R.hPx;
+      for (const [f, q] of rs.filter((e) => e[1][4]).sort((a, b) => b[1][3] - a[1][3])) {
+        let dy = 0;
+        for (let it = 0; it < 6; it++) {
+          const hit = placed.find((o) => q[0] < o[2] && o[0] < q[2] && q[1] + dy < o[3] && o[1] < q[3] + dy);
+          if (!hit) break;
+          dy = hit[1] - gap - q[3];
+          if (q[1] + dy < R.y0) { dy = 0; break; }   // (no room below it: as it was)
+        }
+        if (dy) { _fgU.setFromMatrixColumn(cam.matrixWorld, 1).normalize(); f.tag.position.addScaledVector(_fgU, dy / q[5]); }
+        placed.push([q[0], q[1] + dy, q[2], q[3] + dy]);
+      }
+    };
+    if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => { if (TM.active && W) fitTags(); });   // (the eye moved by the viewer while the stage holds)
     // HAND_A2: put a figure's hands to their poses (f.handK: { R, L }), each its own geometry (KG.hands) - the Levite's left hand, with the
     // strap of his tefillin on it, stays at rest
     // HAND_SDF_A2 (the coordinator: no drop in the frame rate where the near figures are many): a figure more than HAND_FAR amot from the
@@ -3934,6 +4107,7 @@
         // patrol's, 0.11 rad from straight above) was drawn aimed from the clamped pose, about 5 degrees off its target
         ctx2.camera.lookAt(t[0], t[1], t[2]);
       } else if (!ck && FOLLOW_ON.has(list[i]) && sec > 0.6 && !tourHeld() && ctx2.camera && ctx2.controls) followCam(list[i], o, sec);
+      fitTags();   // TAG_FIT_470: the tags in the picture, from the eye just set
       // the sounds of the current stage whose second the clock has just passed (forward, in the same stage, not by a jump)
       if (i === lastI && o === lastO && sec > lastSec && sec - lastSec < 0.75) {
         const cur = list[i];

@@ -1846,6 +1846,23 @@
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
+  // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
+  // solids: the demonstrations' figures and props are not among them); Beit Sheni's kiddush keeps its side view clear with it (55-tamid.js)
+  ctx.shared.sightHit = (a, b) => {
+    try {
+      const A = new Vector3(a[0], a[1], a[2]), dir = new Vector3(b[0], b[1], b[2]).sub(A), L = dir.length();
+      if (!(L > 0.01)) return null;
+      const ray = cam.raySight || (cam.raySight = new Raycaster());
+      ray.camera = camera;
+      ray.set(A, dir.divideScalar(L));
+      ray.near = 0;
+      ray.far = L;
+      const h = ent_intersect.first(ray, ent_solids(false));
+      return h ? h.distance : null;
+    } catch (_) {
+      return null;
+    }
+  };
   ctx.shared.solidsChanged = () => { ent_sol.t = -1e9; };   // ONE_FLIGHT_420: a reading that puts parts in or out of the scene - the floors' list made again at once   // SCALE_FIG_A2: the floor under a point, in both houses (the Second's had it)
   // CAP_FREE_470 (the scan of 1.12.2026: in a small window a demonstration's caption, centred on the window, lay over the open panel): the
   // demonstrations' captions - the walks', the mesibah's, the kiddush's, the lots', the rejoicing's - centred on the part of the picture left
