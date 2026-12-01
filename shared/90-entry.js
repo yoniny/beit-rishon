@@ -2116,7 +2116,7 @@
       // middle of the picture - at the left, over the compass and the nav row (place(), below)
       // DEMO_BAR_N1: two rows - the pause, the start again and the stop; below them the stages and the speed
       Object.assign(el.style, { position: "fixed", left: "0.5rem", bottom: "6rem", display: "none", flexDirection: "column", gap: "0.2rem", maxWidth: "calc(100vw - 1rem)", boxSizing: "border-box",
-        background: "rgba(14,17,28,0.78)", padding: "0.2rem 0.3rem", borderRadius: "0.45rem", zIndex: "41", boxShadow: "0 0.1rem 0.5rem rgba(0,0,0,0.35)" });
+        background: "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)", padding: "0.2rem 0.3rem", borderRadius: "0.45rem", zIndex: "41", boxShadow: "0 0.1rem 0.5rem rgba(0,0,0,0.35)" });
       const row1 = document.createElement("div"), row2 = document.createElement("div");
       for (const r of [row1, row2]) Object.assign(r.style, { display: "flex", gap: "0.2rem", alignItems: "center", justifyContent: "center", flexWrap: "wrap" });
       bP = mk("⏸ השהה", "השהיית ההדגמה. אפשר להסתובב ולהסתכל, ואחר כך להמשיך מאותו רגע.", () => (live().some((d) => !isPaused(d)) ? ctx.shared.demoPause() : ctx.shared.demoResume()));
@@ -2152,7 +2152,7 @@
       for (const r of el.children) r.style.gap = on ? "0.12rem" : "0.2rem";
       el.style.gap = on ? "0.12rem" : "0.2rem"; el.style.padding = on ? "0" : "0.2rem 0.3rem";
       for (const b of el.querySelectorAll("button")) b.style.padding = on ? "0.1em 0.42em" : "0.1em 0.55em";
-      el.style.background = on ? "transparent" : "rgba(14,17,28,0.78)"; el.style.boxShadow = on ? "none" : "0 0.1rem 0.5rem rgba(0,0,0,0.35)";
+      el.style.background = on ? "transparent" : "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)"; el.style.boxShadow = on ? "none" : "0 0.1rem 0.5rem rgba(0,0,0,0.35)";
       // BAR_COLORS_451 (the user 26.11.2026: "פס ההדגמה נמצא אך הוא בהיר ולא נראה כלל עשה אותו בצבעי הסרגל (כולל צבע הגופן)"): in the top bar
       // its buttons take the bar's own buttons' colours (index.html .tm-topbtn: the theme's primary, its pale tint, the text of the surface) -
       // the light letters on the pale gold were meant for the dark box over the picture
@@ -2201,7 +2201,7 @@
       }
       // under the top bar, at its left (one row, on a dark ground - it lies over the picture)
       const h = el.offsetHeight || 28;
-      el.style.background = "rgba(14,17,28,0.78)"; el.style.boxShadow = "0 0.1rem 0.5rem rgba(0,0,0,0.35)"; el.style.padding = "0.15rem 0.25rem";
+      el.style.background = "rgba(var(--tm-ui-rgb, 42,32,22), 0.78)"; el.style.boxShadow = "0 0.1rem 0.5rem rgba(0,0,0,0.35)"; el.style.padding = "0.15rem 0.25rem";
       // DEMO_BAR_CARD_470 (the scan of 1.12.2026: in a window of 800 - 1100 px this row lay on the open card's ✕ and ▾ - the card could be
       // neither closed nor folded while the demonstration ran, and a press there changed its speed): an explanation card at the left
       // (#tm-xcard) - the row starts at the card's right when it fits before the panel (or the window's edge); where it does not, the card
@@ -3057,7 +3057,7 @@
     });
     window.Otzaria.on("theme.changed", applyTheme);
   } else {
-    document.documentElement.style.setProperty("--bg", "#0a0e1a");
+    document.documentElement.style.setProperty("--bg", "#1c150f");
     document.documentElement.style.setProperty("--fg", "#e8e8e8");
     document.documentElement.style.setProperty("--primary", "#c9a84c");
     initModules().catch((e) => console.error(e));
