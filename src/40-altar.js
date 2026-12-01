@@ -1337,51 +1337,22 @@
           if (!L || !L.length) return;
           const S = L.map(sprOf);
           if (S.some((s) => !s)) return;
-          v0.set(ACX, F, ACZ); measG.localToWorld(v0); cx = v0.x; cz = v0.z;
-          const W0 = READ[key].w[0], yF = F, yT = TOP;
-          // the altar's outline in the picture, and its depth
-          let sx0 = 1e9, sx1 = -1e9, sy0 = 1e9, sy1 = -1e9;
-          for (const dx of [-1, 1]) for (const dz of [-1, 1]) for (const yy of [yF, yT + 1]) {
-            v0.set(cx + dx * W0 / 2, yy, cz + dz * W0 / 2).project(cam);
-            if (!(v0.z > -1 && v0.z < 1)) continue;
-            if (v0.x < sx0) sx0 = v0.x;
-            if (v0.x > sx1) sx1 = v0.x;
-            if (v0.y < sy0) sy0 = v0.y;
-            if (v0.y > sy1) sy1 = v0.y;
+          // MEAS_NORTH_470 (as the Second Temple plugin - the user, 1.12.2026: "צריך להיות צמוד למזבח מצפונו שיראה איזה חלק הוא כל מידה
+          // (תשאיר את זה כרטיס אחד כמו עכשיו רק תצמיד למזבח)"): the ladder one close column against the altar's NORTH face, from the base's
+          // line up; until now beside the outline in the picture
+          const W0 = READ[key].w[0];
+          let h = 0; for (const s2 of S) if (s2.scale.y > h) h = s2.scale.y;
+          const gap = 1.12 * h, Y = READ[key].y;
+          // along the north face: its middle, or the nearest eighth of it that the places' panel and the card leave free (the west first)
+          const R = freeRect();
+          let xC = ACX;
+          for (const k of [0, -1, -2, -3, 1, 2, 3]) {
+            const x = ACX + (k * W0) / 8;
+            v1.set(x, Y[Math.min(2, Y.length - 1)], ACZ - W0 / 2 - 0.35); measG.localToWorld(v1); v1.project(cam);
+            if (v1.z > -1 && v1.z < 1 && v1.x > R.x0 + 0.12 && v1.x < R.x1 - 0.12) { xC = x; break; }
           }
-          if (sx0 > sx1) return;
-          v0.set(cx, yF + 5, cz).project(cam);
-          const zc = v0.z, c0x = v0.x, c0y = v0.y;
-          if (!(zc > -1 && zc < 1)) return;
-          // a plate's size in the picture, at the altar's depth
-          let h = 0, wid = 0;
-          for (const s of S) { if (s.scale.y > h) h = s.scale.y; if (s.scale.x > wid) wid = s.scale.x; }
-          mR.setFromMatrixColumn(cam.matrixWorld, 0);
-          mU.setFromMatrixColumn(cam.matrixWorld, 1);
-          v1.set(cx, yF + 5, cz).addScaledVector(mR, wid).project(cam);
-          const wN = Math.abs(v1.x - c0x);
-          v1.set(cx, yF + 5, cz).addScaledVector(mU, h).project(cam);
-          const hN = Math.abs(v1.y - c0y);
-          v1.set(cx, yF + 5, cz).addScaledVector(mR, 0.3).project(cam);
-          const gN = Math.abs(v1.x - c0x);
-          if (!(wN > 0 && hN > 0) || !isFinite(wN + hN)) return;
-          const R = freeRect(), n = L.length;
-          let stepN = 1.1 * hN;
-          const room = R.y1 - R.y0 - hN;
-          if (n > 1 && stepN * (n - 1) > room) stepN = Math.max(0.55 * hN, room / (n - 1));
-          // the side: close on the right of the outline; on the left when the right has no room; else at the edge of the free part that
-          // it passes least
-          const xr = sx1 + gN + wN / 2, xl = sx0 - gN - wN / 2;
-          let xN;
-          if (xr + wN / 2 <= R.x1) xN = Math.max(xr, R.x0 + wN / 2);
-          else if (xl - wN / 2 >= R.x0) xN = Math.min(xl, R.x1 - wN / 2);
-          else xN = xr + wN / 2 - R.x1 <= R.x0 - (xl - wN / 2) ? R.x1 - wN / 2 : R.x0 + wN / 2;
-          // the height: the lowest plate at the outline's foot, the whole ladder inside the free part
-          let yb = Math.max(sy0 + hN / 2, R.y0 + hN / 2);
-          if (yb + stepN * (n - 1) + hN / 2 > R.y1) yb = R.y1 - hN / 2 - stepN * (n - 1);
-          if (yb < R.y0 + hN / 2) yb = R.y0 + hN / 2;
-          for (let i = 0; i < n; i++) {
-            v1.set(xN, yb + i * stepN, zc).unproject(cam);
+          for (let i = 0; i < L.length; i++) {   // one close ladder, as it was, from the base's line up (the user: "מה כזה קשה לעשות כמו זה?")
+            v1.set(xC, F + 0.15 + h / 2 + i * gap, ACZ - W0 / 2 - 0.35); measG.localToWorld(v1);
             S[i].position.copy(v1);
             L[i].x = v1.x; L[i].y = v1.y; L[i].z = v1.z;
           }

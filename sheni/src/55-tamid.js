@@ -1698,14 +1698,14 @@
       }
       if (skip !== 0 && Math.hypot(x - L.B[0], z - L.B[1]) < (L.plH || 1.6) * 1.42 + 0.55) return true;
       if (skip !== 1 && Math.hypot(x - L.C[0], z - L.C[1]) < 1.9) return true;
-      if (skip !== 2 && L.P && Math.hypot(x - L.P[0], z - L.P[1]) < (L.wellR || 2) + 0.45) return true;
+      if (skip !== 2 && L.P && Math.hypot(x - L.P[0], z - L.P[1]) < (L.W ? (L.W / 2) * Math.SQRT2 : (L.wellR || 2)) + 0.3) return true;
       return false;
     };
     const avoidKiyor = (pts) => {
       const L = KLAY();
       if (!L || !pts || pts.length < 2) return pts;
       // KIYOR_FIT_470: and the well (its lid stands open while the laver is in it - "kiyor": he walked by its rim to the wheel)
-      const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9], [L.P[0], L.P[1], (L.wellR || 2) + 0.45]];
+      const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9], [L.P[0], L.P[1], (L.W ? (L.W / 2) * Math.SQRT2 : (L.wellR || 2)) + 0.3]];   // (the well's square stone, its corners too: amid the steps it stands below them)
       // a way's own turning point (not its start or its end) that falls by them is moved out to their edge (the morning order's ways were
       // drawn before the laver stood there: "evarim" turns at 38.2, 33.6 - by the base's block)
       let cur = pts.map((q, i) => {

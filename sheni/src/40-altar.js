@@ -1259,52 +1259,28 @@
           const S = L.map(sprOf);
           if (S.some((s) => !s)) return;
           cx = (key === "yose" ? ACX + 2 : ACX) + mv.position.x; cz = (key === "yose" ? ACZ - 2 : ACZ) + mv.position.z;
-          const W0 = READ[key][0], yF = F, yT = TOP;
-          // the altar's outline in the picture, and its depth
-          let sx0 = 1e9, sx1 = -1e9, sy0 = 1e9, sy1 = -1e9;
-          for (const dx of [-1, 1]) for (const dz of [-1, 1]) for (const yy of [yF, yT + 1]) {
-            v0.set(cx + dx * W0 / 2, yy, cz + dz * W0 / 2).project(cam);
-            if (!(v0.z > -1 && v0.z < 1)) continue;
-            if (v0.x < sx0) sx0 = v0.x;
-            if (v0.x > sx1) sx1 = v0.x;
-            if (v0.y < sy0) sy0 = v0.y;
-            if (v0.y > sy1) sy1 = v0.y;
+          const W0 = READ[key][0];
+          // MEAS_NORTH_470 (the user, 1.12.2026, of the ladder floating beside the altar: "צריך להיות צמוד למזבח מצפונו שיראה איזה חלק הוא כל
+          // מידה (תשאיר את זה כרטיס אחד כמו עכשיו רק תצמיד למזבח)"): the ladder stays one close column, as it was, but stands against the
+          // altar's NORTH face, its lowest plate at the base's line, beside the frames whose colours its rims carry. Until now the ladder
+          // stood in the picture's own measures beside the altar's outline, wherever the picture had room (freeRect)
+          let h = 0; for (const s2 of S) if (s2.scale.y > h) h = s2.scale.y;
+          const zN = cz - W0 / 2 - 0.35, gap = 1.12 * h, y0 = key === "yose" ? 0.02 : 0;
+          // along the north face: its middle, or (when the places' panel or the card covers that) the nearest eighth of it that is in the free
+          // part of the picture - the west first (from the place's own eye, the north-east, the middle falls under the panel)
+          const R = freeRect();
+          let xC = cx;
+          for (const k of [0, -1, -2, -3, 1, 2, 3]) {
+            const x = cx + (k * W0) / 8;
+            v1.set(x, YS[2], zN).project(cam);
+            if (v1.z > -1 && v1.z < 1 && v1.x > R.x0 + 0.12 && v1.x < R.x1 - 0.12) { xC = x; break; }
           }
-          if (sx0 > sx1) return;
-          v0.set(cx, yF + 5, cz).project(cam);
-          const zc = v0.z, c0x = v0.x, c0y = v0.y;
-          if (!(zc > -1 && zc < 1)) return;
-          // a plate's size in the picture, at the altar's depth
-          let h = 0, wid = 0;
-          for (const s of S) { if (s.scale.y > h) h = s.scale.y; if (s.scale.x > wid) wid = s.scale.x; }
-          mR.setFromMatrixColumn(cam.matrixWorld, 0);
-          mU.setFromMatrixColumn(cam.matrixWorld, 1);
-          v1.set(cx, yF + 5, cz).addScaledVector(mR, wid).project(cam);
-          const wN = Math.abs(v1.x - c0x);
-          v1.set(cx, yF + 5, cz).addScaledVector(mU, h).project(cam);
-          const hN = Math.abs(v1.y - c0y);
-          v1.set(cx, yF + 5, cz).addScaledVector(mR, 0.3).project(cam);
-          const gN = Math.abs(v1.x - c0x);
-          if (!(wN > 0 && hN > 0) || !isFinite(wN + hN)) return;
-          const R = freeRect(), n = L.length;
-          let stepN = 1.1 * hN;
-          const room = R.y1 - R.y0 - hN;
-          if (n > 1 && stepN * (n - 1) > room) stepN = Math.max(0.55 * hN, room / (n - 1));
-          // the side: close on the right of the outline; on the left when the right has no room; else at the edge of the free part that
-          // it passes least
-          const xr = sx1 + gN + wN / 2, xl = sx0 - gN - wN / 2;
-          let xN;
-          if (xr + wN / 2 <= R.x1) xN = Math.max(xr, R.x0 + wN / 2);
-          else if (xl - wN / 2 >= R.x0) xN = Math.min(xl, R.x1 - wN / 2);
-          else xN = xr + wN / 2 - R.x1 <= R.x0 - (xl - wN / 2) ? R.x1 - wN / 2 : R.x0 + wN / 2;
-          // the height: the lowest plate at the outline's foot, the whole ladder inside the free part
-          let yb = Math.max(sy0 + hN / 2, R.y0 + hN / 2);
-          if (yb + stepN * (n - 1) + hN / 2 > R.y1) yb = R.y1 - hN / 2 - stepN * (n - 1);
-          if (yb < R.y0 + hN / 2) yb = R.y0 + hN / 2;
-          for (let i = 0; i < n; i++) {
-            v1.set(xN, yb + i * stepN, zc).unproject(cam);
-            S[i].position.copy(v1);
-            L[i].x = v1.x; L[i].y = v1.y; L[i].z = v1.z;
+          // MEAS_NORTH_470 (the user again, with a picture of the ladder as it stood over the altar's side: "מה כזה קשה לעשות כמו זה?"): ONE
+          // close ladder, as it was - from the base's line up, a plate over a plate - only standing against the north face
+          for (let i = 0; i < L.length; i++) {
+            const yy = F + 0.15 + h / 2 + i * gap;
+            S[i].position.set(xC, yy, zN);
+            L[i].x = xC; L[i].y = yy; L[i].z = zN;
           }
         });
       }
@@ -2198,7 +2174,7 @@
         if (!landing) px = foot + W / 2 + 0.05;
         const pz = north ? aS + W / 2 + 0.3 : dz + rz + 26.6;
         P = [px, pz]; hP = F + stepAt(st, px);
-        B = [landing ? px : foot + rpr + 0.1, pz + Math.max(W / 2 + plH + 0.5, W * 0.6 + rpr - 0.1)];
+        B = [landing ? px : foot + rpr + 0.1, pz + Math.max(W / 2 + plH + 0.5, (W / 2) * Math.SQRT2 + 0.3 + rpr - 0.1)];   // (the twelve clear of the well's stone, its corners too - 55-tamid.js avoidKiyor)
       } else {
         // Tosafot Yom Tov: in the three free amot at the altar's west face, over against its southern end (by four it takes of the first
         // step); with R. Yose HaGlili's altar, south of its corner. KIYOR_FIT_470: clear of the shitin's slab and the two tables (by the
@@ -2217,7 +2193,7 @@
         // clear of the well (a model choice: "הכיור עצמו... גבוה על הארץ והיו דדיו מטין על המעלות")
         const bx = Math.max(37.8, foot + plH + 0.05);
         let bz = Math.max(aS + rpr + 0.4, P[1] + W / 2 + plH + 0.5);
-        for (let k = 0; k < 200 && (!clear(bx, bz, rpr - 0.1, plH * 1.42 + 0.1) || Math.hypot(bx - P[0], bz - P[1]) < W * 0.6 + rpr - 0.1); k++) bz += 0.25;
+        for (let k = 0; k < 200 && (!clear(bx, bz, rpr - 0.1, plH * 1.42 + 0.1) || Math.hypot(bx - P[0], bz - P[1]) < (W / 2) * Math.SQRT2 + 0.3 + rpr - 0.1); k++) bz += 0.25;
         B = [bx, bz];
       }
       // the twelve priests' spots (55-tamid.js KID.flatSpot) and the floor under each: the block under the base lifts the spouts' mouths

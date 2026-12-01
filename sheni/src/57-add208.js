@@ -2843,7 +2843,7 @@
           const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3));
           for (let k = 0; k < n; k++) {
             const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
-            let y = F; if (x < 39.6) try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (the west side only - the steps and the laver; elsewhere the court's floor, as until now)
+            let y = F; try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (on the steps, and up onto a row of the benches where the way crosses one - "דמסגי אאיצטבי")
             P.push([x, z, y]);
           }
         }
