@@ -245,6 +245,10 @@
       el.className = "big";
       s0 = s0.slice("@גדול ".length);
     }
+    if (s0.indexOf("@כותרת ") === 0) {   // NEWS_HEAD_480 (the user, 1.12.2026 22:12: "כלול בקצרה גם 70 ו71"): a heading inside the list, in the look of a version's heading (li.v)
+      el.className = "v";
+      s0 = s0.slice("@כותרת ".length);
+    }
     el.textContent = "";
     s0.split("**").forEach((t, i) => {
       if (!t) return;
