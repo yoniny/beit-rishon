@@ -4568,10 +4568,10 @@ body.tm-measuring canvas{cursor:crosshair}
           const f = revealView(id);
           if (f) fly(f.pos, f.target);
         };
-        const revealPress = (b, auto) => {
+        const revealPress = (b, auto, wasIn) => {
           const id = b.id, R = REVEAL[id];
           const pose = { pos: ctx.camera.position.toArray(), target: ctx.controls.target.toArray() };
-          const was = !!b.get();
+          const was = wasIn !== undefined ? !!wasIn : !!b.get();   // PILL_WAS_470: the click hands its state read before stopDemos
           // the cloud's removal asks first: the flight comes with the answer
           if (id === "ui-cloud" && !was) {
             askRemoveCloud(() => {
@@ -4617,11 +4617,15 @@ body.tm-measuring canvas{cursor:crosshair}
           el.addEventListener("click", (e) => {
             e.stopPropagation();
             //@@slot pillFor-note
+            // PILL_WAS_470: the pill's own state is read before the others stop - a demonstration that runs on the shared walk ("walk" in
+            // demoStops) ends with the walk's stop, and read after it a press on its "עצור את ההדגמה" started it again
+            let was0;
+            try { was0 = !!b.get(); } catch (_) { was0 = undefined; }
             if (!b.keepDemos && typeof ctx.shared.stopDemos === "function") ctx.shared.stopDemos(b.id);
             // 1.0.1-L (L.27): the feature's own pill cancels the place's 15-second timer; the user's state stays
             if (PILL_FEATURE[b.id]) autoOff.cancel(PILL_FEATURE[b.id]);
             try {
-              revealPress(b);   // 1.0.1-L (L.90)
+              revealPress(b, false, was0);   // 1.0.1-L (L.90)
             } catch (err) {
               console.warn("[ui.js] model button " + b.id + ":", err && err.message);
             }
