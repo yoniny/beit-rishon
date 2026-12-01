@@ -1757,7 +1757,19 @@ body.tm-measuring canvas{cursor:crosshair}
       ctx.shared.xcardPlace = () => { if (!xPlacing) { xPlacing = true; try { placeXCard(); } catch (_) {} xPlacing = false; } };   // DEMO_BAR_CARD_470 (90-entry.js placeTop)
       // WALK_CARD_470: walk mode came or went, or the walker's view turned (90-entry.js) - the card to its side; on a phone the sheet folds to
       // its title as the walk begins, so that the walker's pad is free
-      ctx.shared.xcardWalk = (on) => { if (on && xOpen && isPhone()) setXMin(true); ctx.shared.xcardPlace(); };
+      // WALK_PAD_470: and at phone width the menu closes as the walk begins (it covers the walker's small picture there; a choice in it
+      // closes it too, as the phone rule says)
+      // WALK_CARD_470: in a window where the card, beside the panel, would cover the picture's middle - the walker himself - it folds to its
+      // title too as the walk begins (its ▾ opens it again)
+      ctx.shared.xcardWalk = (on) => {
+        if (on && isPhone() && panel.style.display !== "none") burger.click();
+        if (on && xOpen && isPhone()) setXMin(true);
+        ctx.shared.xcardPlace();
+        if (on && xOpen && !isPhone() && !xcard.classList.contains("min")) {
+          const r = xcard.getBoundingClientRect(), W = window.innerWidth || 0;
+          if (r.width && r.left < W / 2 + 40) { setXMin(true); ctx.shared.xcardPlace(); }
+        }
+      };
       const xcardClose = () => {
         if (!xOpen) return;
         xOpen = false;
@@ -4936,6 +4948,7 @@ body.tm-measuring canvas{cursor:crosshair}
             anyOnShown = anyOn;
             resetAllBtn.style.display = anyOn ? "inline-block" : "none";
             placeXCard();   // NAV_ROW_470 (the scan of 1.12.2026): the pill can wrap the nav row to one more line - the phone's sheet stands above it again
+            if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();   // WALK_PAD_470: and the walker's pad above it
           }
         };
         ctx.animated.push(() => frame(false));

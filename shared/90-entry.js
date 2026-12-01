@@ -981,6 +981,25 @@
       document.body.appendChild(pad);
     }
     if (pad) pad.style.display = on ? "grid" : "none";
+    if (on) { if (ctx && ctx.shared) ctx.shared.walkPadPlace = ent_walkerPadPlace; ent_walkerPadPlace(); }
+  }
+  // WALK_PAD_470 (the scan of 1.12.2026: at phone width the pad lay on the nav row - it wraps to four rows there - and hid its ⟲ ⟳): the pad
+  // above the row's real top (and the compass's), 118 px from the foot at the least as before; placed on the walk's start, on a resize and
+  // when the row's height changes (the reset pill, 70-ui.js); the phone's card sheet goes above it again (placeXCard)
+  function ent_walkerPadPlace() {
+    const pad = ent_wm.padEl;
+    if (!pad || pad.style.display === "none") return;
+    const H = window.innerHeight || 0;
+    let top = H;
+    for (const id of ["tm-nav", "tm-compass"]) {
+      const e = document.getElementById(id), r = e && typeof e.getBoundingClientRect === "function" ? e.getBoundingClientRect() : null;
+      if (r && r.height && r.top > H / 2) top = Math.min(top, r.top);
+    }
+    const b = Math.max(118, Math.round(H - top + 8)) + "px";
+    if (pad.style.bottom === b) return;
+    pad.style.bottom = b;
+    ent_walkerPipSize();
+    if (ctx && ctx.shared && typeof ctx.shared.xcardPlace === "function") { try { ctx.shared.xcardPlace(); } catch (_) {} }
   }
   function ent_walkerPipSize() {   // the small picture: a quarter of the width (at least 200 px), 16:10; in the view through his eyes only the button stays
     const el = ent_wm.pipEl;
@@ -989,7 +1008,7 @@
     // WALK_PIP_470 (the scan: in a window under about 420 px the pad lay over the picture and its button): the picture keeps over the pad
     // (its top 202 px over the window's foot), at least 72 px high
     let h = Math.round(Math.max(200, Math.min(420, W * 0.26)) * 0.62);
-    h = Math.max(72, Math.min(h, H - 56 - 214));
+    { const pb = (ent_wm.padEl && parseFloat(ent_wm.padEl.style.bottom)) || 118; h = Math.max(72, Math.min(h, H - 56 - (pb + 96))); }   // WALK_PAD_470: over the pad where it stands (214 with the pad at 118)
     const w = Math.round(h / 0.62);
     const first = ent_wm.view === "first" || !!ent_wm.tight;   // WALK_UNDER_470: while tight, as in the view through his eyes
     el.style.width = (first ? 150 : w) + "px"; el.style.height = (first ? 44 : h) + "px";
@@ -1000,7 +1019,7 @@
     return { x: 12, y: 56, w, h, W, H };   // (under the top bar)
   }
   // WALK_PIP_470: the small picture's rectangle while it is drawn - the model's pills keep off it (70-ui.js place; ctx.shared.walkPipRect)
-  function ent_walkerPipRect() { return ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on && ent_wm.pipEl ? ent_walkerPipSize() : null; }
+  function ent_walkerPipRect() { return ent_wm.on && ent_wm.view === "third" && !ent_wm.tight && !ent_xr.on && ent_wm.pipEl && ent_wm.pipEl.style.display !== "none" ? ent_walkerPipSize() : null; }
   function ent_walkerView(v) {
     ent_wm.view = v === "first" ? "first" : "third";
     if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third" && !ent_wm.tight;
@@ -1322,7 +1341,7 @@
       if (TURN[e.key]) ent_wm[TURN[e.key]] = false;
       if (e.key === "Control") ent_wm.turnL = ent_wm.turnR = false;
     }, true);
-    window.addEventListener("resize", () => { if (ent_wm.on) ent_walkerPipSize(); });
+    window.addEventListener("resize", () => { if (ent_wm.on) { ent_walkerPipSize(); ent_walkerPadPlace(); } });
   }
   //@@slot after-ent_walkModeSet-note
   var ent_sec = { on: false, axis: "z", v: 0, plane: new Plane(new Vector3(0, 0, -1), 0), sides: new Map() };
@@ -2639,6 +2658,11 @@
   function ent_isVisible() { return window.__tmHouseVisible !== false && !(window.__tmBgRenderStop === true && document.hidden); }
   // WALKER_470: the small picture - the walker's own eye, drawn into the corner under its frame (ent_walkerPip), after the frame itself
   function ent_walkerPipDraw() {
+    // WALK_PAD_470: at phone width, while the menu is open, the small picture would lie over its title - not drawn, its frame hidden, until
+    // the menu closes
+    { const el = ent_wm.pipEl, pn = document.getElementById("tm-panel"), hideP = !!(pn && pn.style.display !== "none" && (window.innerWidth || 0) <= (typeof ui_PHONE_MAX === "number" ? ui_PHONE_MAX : 639));
+      if (el && (el.style.display === "none") !== hideP) el.style.display = hideP ? "none" : "block";
+      if (hideP) return; }
     const R = ent_walkerPipSize();
     if (!R) return;
     let pc = ent_wm.pipCam;
