@@ -2458,6 +2458,13 @@
         const pgOn = () => { try { const r = OPS_BY_ID.priestGarments, P = ctx.shared.priestGarments; if (r && r.cur === "off" && P) { P.set(true); r.mark("on"); } } catch (_) {} };
         // KIDDUSH_RYOSE_A2 (the user's decision 82 c): the reading of kiddush for the washing priest by the base (45-vessels.js kiddAt) - the
         // Tanna Kamma and the Rambam, or Rabbi Yose b. R. Yehuda with his fellow holding him (as the Second Temple's morning service)
+        // KID_SHOW_470 / TOUR_FLY_470: the base's demonstration by its own pill (the follow view), at the washing - two seconds before washAt
+        const kidShow = () => {
+          const D = ctx.shared.mechona && ctx.shared.mechona.demo;
+          if (!D) return;
+          if (!D.running) { const b = (ctx.shared.modelButtons || []).find((x) => x && x.id === "mechonaDemo"); if (b && typeof b.set === "function") b.set(true); }
+          if (typeof D.seek === "function" && Array.isArray(D.washAt)) D.seek(Math.max(0, D.washAt[0] - 2));
+        };
         if (ctx.shared.mechona) opRow({
           id: "kidReading", short: "קידוש ידיים ורגליים — תנא קמא או רבי יוסי ברבי יהודה", cardFly: false,
           chips: { tk: "תנא קמא", ryose: "רבי יוסי בר״י" },
@@ -2475,12 +2482,13 @@
             try {
               const T = ctx.shared.tour, ts = T && typeof T.state === "function" ? T.state() : null;
               if (ts && ts.running) return;
-              const D = ctx.shared.mechona && ctx.shared.mechona.demo;
-              if (!D) return;
-              if (!D.running) { const b = (ctx.shared.modelButtons || []).find((x) => x && x.id === "mechonaDemo"); if (b && typeof b.set === "function") b.set(true); }
-              if (typeof D.seek === "function" && Array.isArray(D.washAt)) D.seek(Math.max(0, D.washAt[0] - 2));
+              kidShow();
             } catch (_) {}
-          }
+          },
+          // TOUR_FLY_470 (the scan of 1.12.2026, V-A-15: its slide in the presentation kept the view of the slide before - empty steps): the
+          // slide shows the washing as the chip does by hand, in the reading the slide has set; the slide's way back stops it (stopDemos), and
+          // the slide is held for the rest of the base's round (its roundLeft)
+          tourFly: () => { try { kidShow(); } catch (_) {} }
         });
         // AVNET_ONE_A2 (the user's decision, via the coordinator): one switch for the common priest's avnet - all the priests and the pair of
         // "בגדי הכהנים" together (58-ark.js ctx.shared.priestBelt), as the Second Temple's row "אבנטו של כהן הדיוט"
