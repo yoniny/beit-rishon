@@ -30,6 +30,11 @@ def clean(t):
     t = re.sub(r'^\s*\([א-ת]{1,3}\)\s*', '', t)      # the verse's / mishnah's own number
     t = re.sub(r'(?<![א-ת])([ולבכמשה]{0,2})יהוה(?![א-ת])', lambda m: m.group(1) + 'ה׳', t)
     t = re.sub(r"(?<![א-ת])([ולבכמשה]{0,2})ה'(?![א-ת])", lambda m: m.group(1) + 'ה׳', t)   # the Rambam's own ה'
+    # HEB_QUOTES_470 (the user's answer, 1.12.2026 - inside Hebrew only ״ and ׳, in the sources' own texts too): the library's " (its
+    # quotation marks and gershayim) -> ״, a ' after a letter (וגו') -> ׳ - as sheni/src/slots/72-words.slots.js was edited by hand
+    # (checked: the same 44 lines of the Rambam; the other lines of both houses have neither)
+    t = t.replace('"', '״')
+    t = re.sub("(?<=[א-ת])'", '׳', t)
     t = re.sub(r'\s+', ' ', t).strip()
     t = re.sub(r'\s+([,.;:])', r'\1', t)
     return t
