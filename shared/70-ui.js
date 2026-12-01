@@ -731,7 +731,7 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-report .b button:disabled{opacity:.5;cursor:default}
 #tm-panel,#tm-card .b,#tm-xcard .b,#tm-xcard .r,#tm-tour-box .body,#tm-tour-box .bub{scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.5) transparent}
 /* PANEL_FIT_N8: in a window narrower than the bottom row of buttons (#tm-nav, from the left to about 780 px) plus the panel, the panel ends above that row, not under it */
-@media(max-width:1080px){#tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - 58px)}}
+@media(max-width:1080px){#tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - var(--tm-nav-gap, 58px))}}
 @media(max-width:${ui_PHONE_MAX}px){#tm-nav .tm-grp .cap{display:none}
   #tm-xcard{left:8px;right:8px;top:auto;bottom:76px;width:auto;max-height:min(42vh,calc(50vh - 60px))}
   #tm-xcard .r{max-height:66px}
@@ -4374,6 +4374,19 @@ body.tm-measuring canvas{cursor:crosshair}
         tip(resetAllBtn, "מחזיר את המודל למצבו הרגיל: סוגר את כל מה שנפתח או הוסר בכפתורים שעל המודל (הבית, קירות היציע, האולם, הנסרים, החתך והתצוגות שעל המודל) ומחזיר את הענן.");
         nav.appendChild(resetAllBtn);
         document.body.appendChild(nav);
+        // PANEL_NAV_TOP_470 (the lead's last check of 1.12.2026: since NAV_ROW_470 the row starts at 90 px, and at 800 px it wraps to two
+        // lines - its top at 530 in a 600 px window, while the panel, kept 58 px over the window's foot, ended at 542 and lay 12 px on the
+        // row's upper line): the row's real top as a CSS variable, measured on every change of its size and of the window's; the panel ends
+        // 8 px above it (the CSS of PANEL_FIT_N8)
+        const navTopVar = () => {
+          try {
+            const r = nav.getBoundingClientRect(), H = window.innerHeight || 0;
+            if (r && r.height && H && r.top > H / 2) document.documentElement.style.setProperty("--tm-nav-gap", Math.max(58, Math.round(H - r.top + 8)) + "px");
+          } catch (_) {}
+        };
+        navTopVar();
+        window.addEventListener("resize", navTopVar);
+        try { if (typeof ResizeObserver === "function") new ResizeObserver(navTopVar).observe(nav); } catch (_) {}
       }
       if (ctx.camera && ctx.controls && ctx.controls.target) {
         let lastAz = null;
