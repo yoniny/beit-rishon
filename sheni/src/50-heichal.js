@@ -1985,8 +1985,17 @@
         [17.0, [-79.5, RW, 26.5], [-79.5, RW - 0.6, 45]],
         [18.0, [-78.0, RW, 28.5], [-50, RW - 0.6, 28.5]],
         [23.5, [-34.0, RW, 28.5], [-20, RW - 0.1, 28.5]],
-        [25.0, [-30.0, RW + 0.1, 30.5], [-30.0, 70.5, 36]],
-        [27.0, [-30.0, RW + 0.1, 31.5], [-30.0, 70.5, 36]]
+        // DOOR_OUT_470 (the scan of 1.12.2026: the walk ended with the eye INSIDE the walk's outer wall, 3.5 amot from the back of the
+        // doorway's dark plate - a black field filling the picture - and the doorway's floating colour went out at once): the doorway is
+        // drawn in the house's outer face (z 35, 67..75), beyond the walk's outer wall (z 30..35, 64..72) and under the mass over the walk
+        // (72..107), so from the walk itself it is not seen. He walks on to its place (x -30) and stops; then the eye goes out round its
+        // west side to its own view from the south (the place "פתח העלייה ופנים העלייה"): the doorway whole, with its frame and its two
+        // cedar posts (DOOR_OUT, the look on the doorway). The floating colour stays its 15 seconds after the end (stopM)
+        [25.0, [-30.5, RW, 28.5], [-16, RW, 28.5]]
+      ];
+      const DOOR_OUT = [
+        [27.0, [-38.0, 71.0, 40.0], [-30.0, 71.0, 35.1]],
+        [29.5, [-30.0, 76.5, 60.0], [-30.0, 71.0, 35.1]]
       ];
       const MW = {
         stairs: [
@@ -2014,19 +2023,26 @@
       };
       let mOn = false;
       const glowF = () => (ctx2.shared.features || {}).mesibahGlow;
-      const stopM = (fromWalk) => {
+      // DOOR_OUT_470: at the walk's own end (`done` - its last key reached) the floating colour, the way and the doorway, stays the 15
+      // seconds a place gives it (the ui's timer: "↺ החזר הכל" and the presentation end it at once); stopped before its end - off at once
+      const stopM = (fromWalk, done) => {
         if (!mOn) return;
         mOn = false;
-        const F2 = glowF();
-        if (F2) F2.off();
+        const F2 = glowF(), AO = ctx2.ui && ctx2.ui.autoOff;
+        if (F2 && done && AO && typeof AO.arm === "function") AO.arm(F2.key, () => F2.off(), null);
+        else if (F2) F2.off();
         if (!fromWalk) DW.stop();
       };
       ctx2.shared.mesibahDemo = () => {
         const R = ctx2.shared.cellsReading, rb = !R || R.mode === "rambam";
-        const F2 = glowF();
+        const F2 = glowF(), AO = ctx2.ui && ctx2.ui.autoOff;
+        if (F2 && AO && typeof AO.cancel === "function") AO.cancel(F2.key);   // DOOR_OUT_470: a timer from before - not in the middle of this walk
         if (F2) F2.on();
         mOn = true;
-        DW.run(rb ? MW.rambam : MW.stairs, rb ? MC.rambam : MC.stairs, () => stopM(true), null, { soft: true });   // WALK_SOFT_204
+        const keys = rb ? MW.rambam : MW.stairs;
+        let done = false;
+        DW.run(keys.concat(DOOR_OUT), rb ? MC.rambam : MC.stairs, () => stopM(true, done), [[DOOR_OUT[DOOR_OUT.length - 1][0], () => { done = true; }]],
+          { soft: true, count: keys.length });   // WALK_SOFT_204: the walk's own legs; DOOR_OUT_470: the way out after them, the look on the doorway
       };
       ctx2.shared.mesibahStop = () => stopM(false);
       DEMO_STOPS.push({ id: "hei-mesibah-demo", running: () => mOn, stop: () => stopM(false) });
