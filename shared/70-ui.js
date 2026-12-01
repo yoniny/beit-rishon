@@ -4262,7 +4262,7 @@ body.tm-measuring canvas{cursor:crosshair}
           vb.id = "tm-nav-vr";
           vb.textContent = "🥽";
           vb.style.display = "none";
-          tip(vb, "מציאות מדומה (ניסיוני): עומדים בתוך המודל במקום שבו עומדת דמות ההליכה, בגובה העיניים של המשקפת. המקל השמאלי — הליכה על הרצפה, המקל הימני — סיבוב. היציאה — מן המשקפת. ההרשאה — במתג שבמסך הבחירה.");
+          tip(vb, "מציאות מדומה (ניסיוני): עומדים בתוך המודל במקום שבו עומדת דמות ההליכה, בגובה העיניים של המשקפת. המקל השמאלי — הליכה על הרצפה, המקל הימני — סיבוב. היציאה — מן המשקפת. ההרשאה — במתג ״מציאות מדומה״ שבסרגל העליון של מסך הבחירה.");   // BAR_TOP_472: the switch is in the choice screen's top bar
           // VR_BTN_471 (the user, 1.12.2026: "איפה כפתור הVR"; "1. ב"): the button stands whenever the choice screen's switch allows VR -
           // until now only where the browser found a headset, so with none connected it never showed; a press with no headset says so
           vb.addEventListener("click", () => {
