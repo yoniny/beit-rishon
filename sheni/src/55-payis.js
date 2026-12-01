@@ -714,7 +714,11 @@
       // PAYIS_AVNET_PASS (the user, 00:31: "מתגים במצגת לא עושים עוד מצגת, אלא עושים משהו בתוך המצגת כזה, בהבלעה"): the avnet as the reading
       // chosen in the row "אבנטו של כהן הדיוט", then for a few seconds as the other reading, with its source, and back
       // (PAYIS_FIGURE4: from inside the ring, east of the appointed one - two of the priests face the camera)
-      cam(2.2, [84.9, 19.0, -65.3], [81.24, 17.9, -68.7], 2.2);
+      // GARMENTS_EYE_470 (the scan of 1.12.2026: the key was drawn for the earlier, wider ring - since NORTH_CHAMBERS_N2 the ring is smaller and
+      // in the hall's narrower holy half, and the eye, west of its middle looking further west, saw the hall's partition with the ring at
+      // the frame's foot): inside the present ring, on its east side, looking west across it at the appointed one - from GZ, so that a later
+      // move of the ring takes the view with it
+      cam(2.2, [GZ.x + 1.6, FYG + 2.4, GZ.z + 0.4], [GZ.x - 0.6, FYG + 1.2, GZ.z - 0.2], 2.2);
       {
         const dyed = P.avnet !== "butz";
         ev(0, () => stripes(dyed));
