@@ -1722,7 +1722,10 @@ body.tm-measuring canvas{cursor:crosshair}
         xcard.style.width = lr ? Math.max(180, Math.min(340, W - rightGap - lr.right - 8)).toFixed(0) + "px" : "";
         const barH = ui_barH();   // 1.0.2: 9 px below the bar, as #tm-panel (the old 56 sat flush against the 56 px bar)
         let top = barH + 9;
-        if (!atLeft && xAnchor && xAnchor.isConnected !== false && typeof xAnchor.getBoundingClientRect === "function") {
+        // WALK_CARD_470 (the check of F-A-7, 1.12.2026: the card folded at the walk's start stayed at its button's height in the panel - the
+        // lower middle of the picture, over the walker): folded in walk mode, it stands under the top bar
+        const walkFold = !!(ctx.shared.walkMode && ctx.shared.walkMode.on && xcard.classList.contains("min"));
+        if (!atLeft && !walkFold && xAnchor && xAnchor.isConnected !== false && typeof xAnchor.getBoundingClientRect === "function") {
           const r = xAnchor.getBoundingClientRect();
           if (r && r.height) top = r.top - 6;
         }
