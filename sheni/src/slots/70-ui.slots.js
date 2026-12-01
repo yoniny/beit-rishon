@@ -1948,7 +1948,11 @@
           options: [["o0", "הכהנים והערמות — לשכה מלאה בעצים", "לשון המשנה (מידות ב, ה): ״מזרחית צפונית, היא היתה לשכת העצים, ששם הכהנים בעלי מומין מתליעין העצים. וכל עץ שנמצא בו תולעת, פסול מעל גבי המזבח״.\nבמודל: הכהנים בעלי המומין עומדים באמצע הלשכה, והעצים מסודרים בערמות סביבם (מספר הערמות וצורתן — בחירת מודל).", [["מידות ב, ה", {"book": 89, "index": 16}]]],
             ["o1", "הכהנים בלבד — בלי ערמות העצים", "לשון המשנה (מידות ב, ה): ״ששם הכהנים בעלי מומין מתליעין העצים״.\nבמודל: כל ערמות העצים מוסתרות, כדי לראות את הכהנים ואת מה שבידיהם בלבד.", [["מידות ב, ה", {"book": 89, "index": 16}]]]],
           current: "o0",
-          onPick: (k) => { const W = ctx.shared.woodPiles; if (W && typeof W.set === "function") W.set(k !== "o1"); }
+          onPick: (k) => { const W = ctx.shared.woodPiles; if (W && typeof W.set === "function") W.set(k !== "o1"); },
+          // WOOD_VIEW_470 (the scan of 1.12.2026: the row had no view - from the table it flew nowhere, and its reading's slide, the last of the
+          // presentations, kept the eye where the slide before it left it): the view of its place "לשכת העצים" (its eye and target, the
+          // chambers' "outside" reading too)
+          fly: () => { const E = ctx.shared.eznChambers, d = E && E.mode === "outside" ? -40 : 0; fly([212, 24, -33 + d], [208.5, 8, -47.5 + d]); }
         });
         opRow({   // READING_B2 (fix-b2, 22.11.2026 - the user's decision 125 c)
           id: "sh76", short: "קריאת מביא הביכורים — תנא קמא או רבי יהודה", cardFly: true,
