@@ -2825,18 +2825,25 @@
       // again when the laver's layout or the altar's place changes
       let PATH = null, pathKey = "";
       const mkPath = () => {
-        const X0 = 36.7, X1 = 74.5, Z0 = -22.5, Z1 = 45.5, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered
-        const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
-        arc(X1 - R, Z0 + R, -Math.PI / 2); arc(X1 - R, Z1 - R, 0); arc(X0 + R, Z1 - R, Math.PI / 2); arc(X0 + R, Z0 + R, Math.PI);
+        const X0 = 36.7, X1 = 74.5, Z0 = -22.5, Z1 = 46.4, R = 3, P0 = [];   // KIYOR_FIT_470: 36.7 - off the edge of the steps' foot (36.5), where the floor under him flickered; 46.4 - past the benches' ends (45.5), the walkers sank into them
         const dz = altDz(), AV = typeof SH.kiyorAvoid === "function" ? SH.kiyorAvoid : null;
+        const arc = (cx, cz, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + (Math.PI / 2) * i / 6; P0.push([cx + R * Math.cos(a), cz + R * Math.sin(a)]); } };
+        arc(X1 - R, Z0 + R, -Math.PI / 2);
+        // KIYOR_FIT_470 (found by the same checks): the south-east corner ran through the stair of the mesibah and the chambers of the south
+        // (30-courts.js, x 72..91 from z 49.3 in the court's frame - SOUTH_SMALL_430) - where they reach the way, it turns in to x 68.8, east of
+        // the ramp, between two rows of the benches, before them (in the altar's frame their edge is 49.3 - dz)
+        const zS = 49.3 - dz - 1.2;
+        if (zS < Z1) { const XS = 68.8; P0.push([X1, Math.max(Z0 + R + 1, zS - 1.5)], [X1 - 1.2, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Math.max(Z0 + R + 1, zS - 0.3)], [XS, Z1]); }
+        else arc(X1 - R, Z1 - R, 0);
+        arc(X0 + R, Z1 - R, Math.PI / 2); arc(X0 + R, Z0 + R, Math.PI);
         let P1 = P0;
         if (AV) { const w = AV(P0.concat([P0[0]]).map((q) => [q[0], q[1] + dz])); P1 = w.slice(0, -1).map((q) => [q[0], q[1] - dz]); }
         const P = [];
         for (let i = 0; i < P1.length; i++) {
-          const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.75));
+          const a = P1[i], b = P1[(i + 1) % P1.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3));
           for (let k = 0; k < n; k++) {
             const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n;
-            let y = F; try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}
+            let y = F; if (x < 39.6) try { const f = typeof SH.floorY === "function" ? SH.floorY(x, F + 3.2, z + dz) : NaN; if (isFinite(f) && f > F - 0.5 && f < F + 3) y = f; } catch (_) {}   // (the west side only - the steps and the laver; elsewhere the court's floor, as until now)
             P.push([x, z, y]);
           }
         }
@@ -2852,7 +2859,7 @@
         const { P, L, len } = pathNow(); s = ((s % len) + len) % len;
         let i = 1; while (i < L.length && L[i] < s) i++;
         const a = P[(i - 1) % P.length], b = P[i % P.length], u = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]);
-        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(a[0] - b[0], a[1] - b[1]), a[2] + (b[2] - a[2]) * u];   // walking toward smaller s
+        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, Math.atan2(a[0] - b[0], a[1] - b[1]), u < 0.5 ? a[2] : b[2]];   // walking toward smaller s (the floor of the nearer sample: up a step at once, not halfway up its face)
       };
       // the way's direction: on the south side eastward, then north on the east side - the altar on the left, as one who turns to the
       // right from the ramp and goes round (a model choice: the Mishnah does not say). The walkers are in AG, which carries the place's shift

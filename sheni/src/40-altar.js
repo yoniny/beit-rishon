@@ -1141,6 +1141,15 @@
       mv.add(outline);
       ctx2.layers = ctx2.layers || {};
       ctx2.layers.altar28 = outline;
+      // MEAS_BEHIND_470 (the user, 1.12.2026, of the plates floating before the laver in its demonstration: "לא אמור להיות פה בכלל הצבע הצף
+      // של מידות המזבח אלא רק מוצג מאחוריו"; "אני רוצה את הצבע של מידות המזבח... וגם את הסימונים, אבל רק כשאני מסתכל מאחורה, לא מקדימה";
+      // and 25.11.2026: "לכבות את הצבע הצף על המזבח המראה את המידות שלו" in the demonstration): the frames and the plates are seen only from
+      // BEHIND the altar - from its north, the side away from its ramp (the place "מידות המזבח" looks from the north-east) - and never while
+      // a demonstration runs; from the front (its ramp's side, the laver's) they are out of sight. The switch itself (outline.visible, the
+      // feature altar28) is not touched: the wrapper sideG between it and the readings' groups (the layer altarMside) - set every frame below
+      const sideG = new Group();
+      outline.add(sideG);
+      ctx2.layers.altarMside = sideG;
       const T6 = 1 / 6;   // a handbreadth
       // MEASURES_211 (the user, 15.11.2026, of the top's picture with twenty plates one over another: "אתה נורמלי?"; "התצוגה צריכה להיות
       // מן הצד מתוך העזרה כדי להבין את הפערים - אגב הסמנים הצבעוניים בבית ראשון יותר ברורים מבית שני"): every step's frame in its OWN
@@ -1165,7 +1174,7 @@
       for (const key of Object.keys(READ)) {
         const grp = new Group();
         grp.visible = key === "mishnah";
-        outline.add(grp);
+        sideG.add(grp);   // MEAS_BEHIND_470 (outline.add until now)
         groups[key] = grp;
         MEAS[key] = [];
         ctx2.layers["altarM_" + key] = grp;
@@ -1178,7 +1187,7 @@
           bar(w + 2 * th, th, cx, cz - o); bar(w + 2 * th, th, cx, cz + o);
           bar(th, w, cx - o, cz); bar(th, w, cx + o, cz);
           const rec = { text: amot(w) + " (" + STEP[i] + ")", x: cx + half + 4, y: y + 1.5 + i * 1.6, z: cz - half - 4, size: 2.6, box: true, rim: RIM[i], onTop: true,
-            layers: ["altarM_" + key, "altar28"], moveWithAltar: true };
+            layers: ["altarM_" + key, "altar28", "altarMside"], moveWithAltar: true };
           ctx2.labels.push(rec);
           MEAS[key].push(rec);
         });
@@ -1238,6 +1247,12 @@
           if (!(outline.visible)) return;
           const cam = ctx2.camera;
           if (!cam) return;
+          // MEAS_BEHIND_470: from behind only (north of the altar's middle; an amah each way before it turns, so that it does not flicker
+          // on the line), and not in a demonstration
+          { const zc0 = ACZ + mv.position.z, back = sideG.visible ? cam.position.z < zc0 + 1 : cam.position.z < zc0 - 1;
+            let demo = false; try { demo = (ctx2.shared.demoStops || []).some((d) => d && typeof d.running === "function" && d.running()); } catch (_) {}
+            const want = back && !demo; if (sideG.visible !== want) sideG.visible = want;
+            if (!want) return; }
           let L = null, key = null, cx = 0, cz = 0;
           { const AM = ctx2.shared.altarMeasures; key = AM && AM.mode in MEAS ? AM.mode : "mishnah"; if (groups[key].visible) L = MEAS[key]; }
           if (!L || !L.length) return;
@@ -1328,7 +1343,7 @@
       // middle of the reading); another place or reading puts them back (70-ui.js placeLeave)
       ctx2.shared.features.altar28 = { key: "altar28", timed: false, isOn: () => outline.visible, on: () => { outline.visible = true; }, off: () => { outline.visible = false; } };
       ctx2.labels.push(
-        { text: "המזבח של רבי יוסי — 28 על 28, ומקום המערכה 20 על 20; בני הגולה הוסיפו 4 בדרום ו־4 במערב", x: ACX - 8, y: F + 1.2, z: ACZ + 15, size: 1, layers: ["altarM_yose", "altar28"], moveWithAltar: true }
+        { text: "המזבח של רבי יוסי — 28 על 28, ומקום המערכה 20 על 20; בני הגולה הוסיפו 4 בדרום ו־4 במערב", x: ACX - 8, y: F + 1.2, z: ACZ + 15, size: 1, layers: ["altarM_yose", "altar28", "altarMside"], moveWithAltar: true }
       );
     }
     // 1.9.2 (the user: "ברירת מחדל למערכה ר' מאיר ביום רגיל"): R. Meir's four by default (was R. Yose's three), set at once below
@@ -2150,7 +2165,7 @@
       const wellR = Math.max(D / 2 + 0.03, TAP_R * s + 0.05), W = 2 * wellR + 0.04;
       const RR = (Math.max(KR0, ...SPOUTS.map((o) => pipeMouth(o, s).r)) + 0.05) * s;   // the laver with its pipes, at its broadest
       const PDROP = KEN_H - 0.15 - PIPE_Y + 0.05;      // the pipes' nozzles under the laver's own foot
-      const ARM0 = rpr + 1.5;                          // the machine clear of the ring
+      const ARM0 = rpr + 2.1;                          // the machine clear of the ring (KIYOR_FIT_470: and of the bodies at its edge - 1.5 until now, one priest touched its footing)
       const plH = 1.66 * s * 1.1 + 0.22;               // half the side of the stone block under the base
       // what stands west of the ramp (40-altar.js): the two tables (rampTables, moved with the small ramps' reading), the walk to the yesod
       // of the reading in force (Rashi's; or Tosafot's, along their third ramp, and the third ramp itself) - [x, z, half w, half d] and
@@ -2164,7 +2179,10 @@
       const dRect = (x, z, q) => Math.hypot(Math.max(0, Math.abs(x - q[0]) - q[2]), Math.max(0, Math.abs(z - q[1]) - q[3]));
       const inAltar = (x, z, r) => x + r > ax0 && x - r < 71.5 && z + r > aN && z - r < aS;
       const inRamp = (x, z, r) => x + r > 47.5 + rx && x - r < 63.5 + rx && z + r > dz + rz + 10.6 && z - r < dz + rz + 42.6;
-      const clear = (x, z, r, rSlab = r) => rects.every((q) => dRect(x, z, q) >= r) && dRect(x, z, slab) >= rSlab && segs.every((q) => dSeg(x, z, q) >= r) && !inAltar(x, z, r) && !inRamp(x, z, r);
+      // KIYOR_FIT_470 (the checks of the demonstrations): west of the marble table the two trumpeters wait before they step up onto it (55-tamid.js
+      // "mincha", "nesachim"), and the first fruits are waved there, south of the corner (57-add208.js) - the base and the machine stand clear of it
+      const keep = [[RT.marble[0] + rx - 1.3, RT.marble[1] + rz + dz, 0.9, 1.0]];
+      const clear = (x, z, r, rSlab = r) => rects.every((q) => dRect(x, z, q) >= r) && dRect(x, z, slab) >= rSlab && keep.every((q) => dRect(x, z, q) >= Math.min(r, 1.45)) && segs.every((q) => dSeg(x, z, q) >= r) && !inAltar(x, z, r) && !inRamp(x, z, r);
       // a square (the well's stone, half side h) m clear of the tables, the slab and the walk - the walk sampled along its length
       const segSq = (x, z, h, q) => { let m = 1e9; for (let i = 0; i <= 24; i++) { const u = i / 24, sx = q[0] + (q[2] - q[0]) * u, sz = q[1] + (q[3] - q[1]) * u; m = Math.min(m, Math.hypot(Math.max(0, Math.abs(sx - x) - h), Math.max(0, Math.abs(sz - z) - h))); } return m - q[4]; };
       const sqClear = (x, z, h, m) => !rects.concat([slab]).some((q) => Math.abs(x - q[0]) < h + q[2] + m && Math.abs(z - q[1]) < h + q[3] + m) && segs.every((q) => segSq(x, z, h, q) >= m) && !inAltar(x, z, h - 0.03) && !inRamp(x, z, h + m);

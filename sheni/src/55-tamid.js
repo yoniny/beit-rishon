@@ -1698,12 +1698,14 @@
       }
       if (skip !== 0 && Math.hypot(x - L.B[0], z - L.B[1]) < (L.plH || 1.6) * 1.42 + 0.55) return true;
       if (skip !== 1 && Math.hypot(x - L.C[0], z - L.C[1]) < 1.9) return true;
+      if (skip !== 2 && L.P && Math.hypot(x - L.P[0], z - L.P[1]) < (L.wellR || 2) + 0.45) return true;
       return false;
     };
     const avoidKiyor = (pts) => {
       const L = KLAY();
       if (!L || !pts || pts.length < 2) return pts;
-      const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9]];
+      // KIYOR_FIT_470: and the well (its lid stands open while the laver is in it - "kiyor": he walked by its rim to the wheel)
+      const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9], [L.P[0], L.P[1], (L.wellR || 2) + 0.45]];
       // a way's own turning point (not its start or its end) that falls by them is moved out to their edge (the morning order's ways were
       // drawn before the laver stood there: "evarim" turns at 38.2, 33.6 - by the base's block)
       let cur = pts.map((q, i) => {
@@ -1733,6 +1735,16 @@
       return cur;
     };
     SH.kiyorAvoid = (pts) => avoidKiyor(pts);   // KIYOR_FIT_470: for the other demonstrations' walks (57-add208.js: the first fruits, the willows)
+    // KIYOR_FIT_470 (the checks: in R. Yose HaGlili's reading one of the priests waiting on the ulam's steps - "magrefa" and on - stood in the
+    // laver's machine): a place to stand that falls in the base's block or the machine's footing is moved out to their edge
+    const kSpot = (p) => {
+      const L = KLAY(); if (!L || !p) return p;
+      for (const [cx, cz, r] of [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.3], [L.C[0], L.C[1], 1.75]]) {
+        const d = Math.hypot(p[0] - cx, p[1] - cz);
+        if (d < r) { const k = r / Math.max(d, 1e-3); return [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]; }
+      }
+      return p;
+    };
     const route = (p, q) => {
       const rp = regionOf(p[0], p[1]), rq = regionOf(q[0], q[1]);
       if (rp === rq && rp !== "courtN") return avoidKiyor([p, q]);
@@ -1833,6 +1845,7 @@
         },
         // to a point by the court's ways, from where the figure stood when the stage began (or o.from)
         go(k, q, t0, t1, o = {}) {
+          q = kSpot(q);   // KIYOR_FIT_470
           const p = o.from || a.from(k, null);
           if (!p) { a.at(k, q[0], q[1], o.yaw, t0, o); return; }
           a.walk(k, route(p, q), t0, t1, o);
@@ -4083,7 +4096,7 @@
         id: "tamid-demo", label: "הדגמה: סדר עבודת הבוקר", labelOn: "עצור את ההדגמה", maxDist: 150,
         title: "סדר עבודת הבוקר לפי מסכת תמיד — מבית המוקד בלילה ועד שיר הלויים, שלב אחר שלב, בלשון המשנה ובסדר שנבחר בתפריט, תחת ״שיטות ומחלוקות״ (אביי או הרמב״ם).",
         anchor: () => [ACX, TOP0 + 7.5, ACZ + 14 + altDz()],
-        show: () => !(ctx2.layers && ctx2.layers.altar28 && ctx2.layers.altar28.visible),   // MEASURES_211: not over the plates of the altar's measures
+        show: () => !(ctx2.layers && ctx2.layers.altar28 && ctx2.layers.altar28.visible && (!ctx2.layers.altarMside || ctx2.layers.altarMside.visible)),   // MEASURES_211: not over the plates of the altar's measures (MEAS_BEHIND_470: while they are seen)
         get: () => { const T = SH.tour; try { const s = T && fnc(T.state) ? T.state() : null; return !!(s && s.running && s.mode === "tamid"); } catch (_) { return false; } },
         set: (on) => { const T = SH.tour; if (!T) return; if (on) T.start("tamid"); else if (fnc(T.stop)) T.stop(); }
       });

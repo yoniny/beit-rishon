@@ -1067,7 +1067,8 @@
       ctx.animated.push(() => {
         const cam = ctx.camera;
         const mg = ctx.layers.altarMeasures;   // 1.3.3: while the measures are shown their numbers stand where these labels would
-        if (cam) lay.visible = cam.position.distanceTo(AC) < 130 && !(mg && mg.visible);
+        const ms = ctx.layers.altarMside;   // MEAS_BEHIND_470: only while they are seen (from behind the altar, no demonstration)
+        if (cam) lay.visible = cam.position.distanceTo(AC) < 130 && !(mg && mg.visible && (!ms || ms.visible));
       });
     }
 
@@ -1214,6 +1215,12 @@
       measG.visible = false;
       g.add(measG);
       ctx.layers.altarMeasures = measG;
+      // MEAS_BEHIND_470 (as the Second Temple plugin - the user, 1.12.2026: "אני רוצה את הצבע של מידות המזבח... וגם את הסימונים, אבל רק
+      // כשאני מסתכל מאחורה, לא מקדימה"): the lines and the plates only from behind the altar - its north, away from its ramp (the place looks
+      // from the north-east) - and not while a demonstration runs; the switch (measG.visible) untouched - the wrapper sideG (layer altarMside)
+      const sideG = new Group();
+      measG.add(sideG);
+      ctx.layers.altarMside = sideG;
       // strong colours: the court's floor is white marble and the altar light stone, so the Second Temple plugin's white and pale gold
       // did not show here (checked in a render); each step its own colour, the same in both readings
       const COL = [0x1e40af, 0x047857, 0xbe185d, 0x6d28d9, 0xc2410c];
@@ -1234,7 +1241,7 @@
       for (const key of Object.keys(READ)) {
         const R = READ[key], grp = new Group();
         grp.visible = key === "chronicles";
-        measG.add(grp);
+        sideG.add(grp);   // MEAS_BEHIND_470 (measG.add until now)
         subs[key] = grp;
         ctx.layers["altarM_" + key] = grp;
         const W0 = R.w[0], n = R.w.length;
@@ -1249,7 +1256,7 @@
           // in the line's own colour - and the plates stand in a ladder beside the altar (measLayout, below). Until 1.4.3 the number
           // stood on all four sides of every frame.
           const rec = { text: amotTxt(w) + " (" + STEPN[i] + ")", x: ACX + half + 4, y: y + 1.5 + i * 1.6, z: ACZ - half - 4, size: 2.6, box: true, rim: RIM[i], onTop: true,
-            layers: ["altarMeasures", "altarM_" + key], title: R.what[i], info: INFO[key], refs: REFS };
+            layers: ["altarMeasures", "altarM_" + key, "altarMside"], title: R.what[i], info: INFO[key], refs: REFS };
           ctx.labels.push(rec);
           (MEASL[key] || (MEASL[key] = [])).push(rec);
         });
@@ -1261,7 +1268,7 @@
         for (const [hy, txt, what] of [[YS, amotTxt(YS), "גובה היסוד"], [SVH, amotTxt(SVH), "הסובב — מן הרצפה"], [AH, amotTxt(AH), "קומתו — ״ועשר אמות קומתו״"]]) {
           const tick = new Mesh(new BoxGeometry(1.4, 0.16, 0.16), hm);
           tick.position.set(hx - 0.5, F + hy, hz); tick.userData.noPick = true; grp.add(tick);
-          ctx.labels.push({ text: txt, x: hx + 1.4, y: F + hy + 0.5, z: hz - 1.0, size: 1.3, box: true, layers: ["altarMeasures", "altarM_" + key], title: what, info: INFO[key], refs: REFS });   // MEASURES_211: 1.3 (2.2) - from the side view the post stands near the eye
+          ctx.labels.push({ text: txt, x: hx + 1.4, y: F + hy + 0.5, z: hz - 1.0, size: 1.3, box: true, layers: ["altarMeasures", "altarM_" + key, "altarMside"], title: what, info: INFO[key], refs: REFS });   // MEASURES_211: 1.3 (2.2) - from the side view the post stands near the eye
         }
         const bot = new Mesh(new BoxGeometry(1.4, 0.16, 0.16), hm);
         bot.position.set(hx - 0.5, F + 0.06, hz); bot.userData.noPick = true; grp.add(bot);
@@ -1321,6 +1328,10 @@
           if (!(measG.visible)) return;
           const cam = ctx.camera;
           if (!cam) return;
+          { v0.set(ACX, F, ACZ); measG.localToWorld(v0); const zc0 = v0.z, back = sideG.visible ? cam.position.z < zc0 + 1 : cam.position.z < zc0 - 1;   // MEAS_BEHIND_470
+            let demo = false; try { demo = (ctx.shared.demoStops || []).some((d) => d && typeof d.running === "function" && d.running()); } catch (_) {}
+            const want = back && !demo; if (sideG.visible !== want) sideG.visible = want;
+            if (!want) return; }
           let L = null, key = null, cx = 0, cz = 0;
           { key = (ctx.shared.altarYose && ctx.shared.altarYose.current) === "yose" ? "yose" : "chronicles"; if (subs[key] && subs[key].visible) L = MEASL[key]; }
           if (!L || !L.length) return;

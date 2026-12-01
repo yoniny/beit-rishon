@@ -1105,10 +1105,17 @@
       // the eye - facing it; from near, under the view's point as before
       if (p.distanceTo(q) > 90) {
         const hx = p.x - q.x, hz = p.z - q.z, hl = Math.hypot(hx, hz) || 1, at = new Vector3();
+        let d0 = -1;
         for (let d = 0; d <= 70; d += 2.5) {
           const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
           if (!Number.isFinite(y)) continue;
-          if (!ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
+          if (!ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; d0 = d; break; }
+        }
+        // and some fourteen amot further out, where the floor goes on - the house before him, not its wall at his nose (the first open
+        // floor is often the threshold itself)
+        for (let d = d0 + 14; d0 >= 0 && d > d0; d -= 2) {
+          const sx = q.x + (hx / hl) * d, sz = q.z + (hz / hl) * d, y = ent_walkerFloor(sx, sz, q.y + 1.2);
+          if (Number.isFinite(y) && Math.abs(y - fy) < 8 && !ent_roofed(at.set(sx, y + ent_wm.eye, sz))) { x = sx; z = sz; fy = y; break; }
         }
       }
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
