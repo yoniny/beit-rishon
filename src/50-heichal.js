@@ -2590,11 +2590,16 @@
     // doorway's lintel; 1.0.1-L (L.60): ctx.shared.pillarCapital.set moves them to 35.5 over Malbim's capital (and back)
     const ybLabels = [{ text: "יכין", x: PX, y: YB_TOP + 0.5, z: PZ, size: 2.5 }, { text: "בועז", x: PX, y: YB_TOP + 0.5, z: -PZ, size: 2.5 }];
     ctx.labels.push(
-      { text: "בית ה׳", x: -20, y: 56, z: -18, size: 7 },   // 1.0.1-L (verifier): 10 east of x -30, where the view "הבית מבחוץ" (L.41) drew it over the label "קודש הקדשים"
-      { text: "האולם", x: (HE + UI) / 2, y: 52, z: -18, size: 4 },
-      { text: "בית החליפות", x: (HE + UI) / 2, y: 51, z: 30, size: 3 },
-      { text: "בית החליפות", x: (HE + UI) / 2, y: 51, z: -30, size: 3 },
-      { text: "קודש הקדשים", x: (DE + DW) / 2, y: 52, z: -18, size: 3.5 },
+      // LABELS_EAST_470 (the scan of 1.12.2026: from the east - the views "האולם", "יכין ובועז", "הבית מבחוץ" - the labels over the house stood
+      // one on another: "האולם" on "בית ה׳", "בית ה׳" on "כליא עורב", on "קודש הקדשים" and on the north "בית החליפות"). Each moved a little,
+      // measured in the four views at two window sizes (15 overlaps before, 2 slight ones after): "בית ה׳" 5 amot higher (x -20, the L.41
+      // place); "האולם" over the ulam's front wall, 2.5 over the roof; "קודש הקדשים" as low; the two "בית החליפות" over the wings' middle
+      // (z ±34; the wings: z ±27..±42). All still outside the upper stories' walls (z ±14, the layer "עליות")
+      { text: "בית ה׳", x: -20, y: 61, z: -18, size: 7 },   // 1.0.1-L (verifier): 10 east of x -30, where the view "הבית מבחוץ" (L.41) drew it over the label "קודש הקדשים"
+      { text: "האולם", x: UI + 1.5, y: 50, z: -18, size: 4 },
+      { text: "בית החליפות", x: (HE + UI) / 2, y: 51, z: 34, size: 3 },
+      { text: "בית החליפות", x: (HE + UI) / 2, y: 51, z: -34, size: 3 },
+      { text: "קודש הקדשים", x: (DE + DW) / 2, y: 50, z: -18, size: 3.5 },
       { text: "היציע (התאים)", x: -52, y: YRT + 2.5, z: ZT + 2, size: 3, layers: ["yatziaRashi"] },             // over the chambers' south wall (y 12..30); 1.3.4: Rashi's reading only
       { text: "פתח התאים", x: TA_DOOR_X, y: F + DOOR_H + 2, z: ZT + 1.5, size: 2.2, layers: ["yatziaWhole", "yatziaRashi"] },     // over the door (y 12..15.5); hidden with the section
       { text: "לולים", x: LUL_X, y: YRT + 1.5, z: LUL_Z, size: 2.2, layers: ["yatziaRashi"] },                     // over the roof, above the stair
