@@ -1088,7 +1088,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           call(U.refLinks, elSrc, s.refs);
         }
         bPrev.disabled = idx <= 0 && mode.key !== "continuous";
+        bPrev.style.display = "";   // END_PREV_470: shown again on a slide
         bNext.disabled = false;
+        bNext.style.display = "";   // END_BTN_470: shown again on a slide
         bNext.textContent = idx === slides.length - 1 && mode.key !== "continuous" ? "לסיכום ←" : "הבא ←";
         bPause.textContent = paused ? "▶ המשך" : "⏸ השהה";
         bStop.textContent = "✕ סיום";
@@ -1530,9 +1532,11 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         waitTxt = "";
         elWait.style.display = "none";
         bPrev.disabled = true;
+        bPrev.style.display = "none";   // END_PREV_470 (V-B-22: at 640 px "▶ התחל שוב" had one pixel to spare): the disabled "→ הקודם" too - two share the row
         bPause.textContent = "▶ התחל שוב";
         bNext.textContent = "—";
         bNext.disabled = true;
+        bNext.style.display = "none";   // END_BTN_470 (the scan of 1.12.2026: the empty fourth button took a quarter of the row - "▶ התחל שוב" was cut); the three left share it
         bStop.textContent = "✕ סגור";
         bar.style.width = "100%";
       };
