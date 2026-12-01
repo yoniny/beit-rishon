@@ -1972,7 +1972,10 @@
       for (const b of el.querySelectorAll("button")) b.style.fontSize = on ? "0.85em" : "";
     };
     const placeTop = () => {
-      const tb = document.getElementById("tm-topbar"), tbn = document.getElementById("tm-topbtns"), tbs = document.getElementById("tb-start");
+      // BAR_TITLE_470 (the scan of 1.12.2026: in a window of 800 - 1100 px the demonstration's buttons lay over the house's title): the
+      // title's group is div.tb-start (index.html) - a class, not an id; getElementById found nothing, and the free part at the right ran
+      // to the top bar's edge, across the title
+      const tb = document.getElementById("tm-topbar"), tbn = document.getElementById("tm-topbtns"), tbs = tb ? tb.querySelector(".tb-start") : null;
       if (!tb) return false;
       const r = tb.getBoundingClientRect(), rb = tbn ? tbn.getBoundingClientRect() : null, rs = tbs ? tbs.getBoundingClientRect() : null;
       if (!(r.width > 0 && r.height > 0)) return false;
