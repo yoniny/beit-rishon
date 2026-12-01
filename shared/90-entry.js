@@ -2062,7 +2062,10 @@
       const r = tb.getBoundingClientRect(), rb = tbn ? tbn.getBoundingClientRect() : null, rs = tbs ? tbs.getBoundingClientRect() : null;
       if (!(r.width > 0 && r.height > 0)) return false;
       dock(true);
-      const slots = [[r.left + 50, rb && rb.width > 0 ? rb.left - 6 : r.left + r.width * 0.3]];   // (the version's number at the very left)
+      // VERSION_GAP_470 (the scan of 1.12.2026: in the left part the bar's first button touched the version's number - 50 px were kept for
+      // it, and the number itself ends at about 50): the part starts 8 px after the number's own right edge
+      const rv = document.getElementById("version"), qv = rv ? rv.getBoundingClientRect() : null;
+      const slots = [[Math.max(r.left + 50, qv && qv.width > 0 ? qv.right + 8 : 0), rb && rb.width > 0 ? rb.left - 6 : r.left + r.width * 0.3]];   // (the version's number at the very left)
       if (rb && rb.width > 0) slots.push([rb.right + 6, rs && rs.width > 0 ? rs.left - 6 : r.right - 8]);
       for (const cmp of [false, true]) {
         compact(cmp);
