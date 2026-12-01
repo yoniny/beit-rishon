@@ -1538,14 +1538,19 @@
           onPick: (k) => { const T = ctx.shared.tamid; if (T && typeof T.setShalom === "function") T.setShalom(k === "o1" ? "gemara" : "mishna");
             try { const R = ctx.shared.tour, S = R && R.state; if (T && T.active && S && S.running && S.mode === "tamid") { const sl = R.slides; if (sl && sl[S.idx] && sl[S.idx].id === "ihb" && typeof R.seek === "function") R.seek(k === "o1" ? 4.4 : 12.8); } } catch (_) {} },
           fly: (k) => {
-            const R = ctx.shared.tour, T = ctx.shared.tamid, sec = k === "o1" ? 4.4 : 12.8;
+            const R = ctx.shared.tour, T = ctx.shared.tamid, sec = k === "o1" ? 4.4 : 12.8, c = [[-60, 14, -96], [-72, 2, -76]];
+            // SHALOM_TOUR_470 (the scan of 1.12.2026: the presentation "לפי הנושאים" ended at this row's reading slide - its fly started the
+            // morning order, and a start ends the presentation that runs - and its other 119 slides were never shown): while another
+            // presentation runs, its slide shows the night watch's place (the reading set) and that presentation goes on; from the menu - into
+            // the morning order, as before (SHALOM_JUMP_H)
+            { const S = R && R.state; if (S && S.running && S.mode !== "tamid") { if (T && typeof T.setShalom === "function") T.setShalom(k === "o1" ? "gemara" : "mishna"); fly(c[0], c[1]); return; } }
             if (R && T && typeof R.start === "function" && R.start("tamid") !== false) {
               const i = (R.slides || []).findIndex((x) => x && x.id === "ihb");
               if (i >= 0 && typeof R.goto === "function") R.goto(i);
               if (typeof R.seek === "function") R.seek(sec);
               return;
             }
-            const c = [[-60, 14, -96], [-72, 2, -76]]; fly(c[0], c[1]);
+            fly(c[0], c[1]);
           }
         });
         opRow({
