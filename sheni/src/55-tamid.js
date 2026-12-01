@@ -1745,6 +1745,17 @@
       }
       return p;
     };
+    // WELL_SPOT_470 (the scan of 1.12.2026: in "machta" figure k waited at [37.6, 21] - a place drawn before the laver stood there, inside
+    // its well's square stone in Tosafot Yom Tov's layout, 1.95 from the well's middle, and he stood over its mouth until he walked on in
+    // "המגרפה"): a waiting place that falls within the well (avoidKiyor's own radius) is moved out to its edge. Only at this place - the
+    // twelve at the spouts stand by design up to 3.4 from the well's middle (Tiferet Yisrael's layout), and stay as they are
+    const kOutWell = (p) => {
+      const L = KLAY(); if (!L || !L.P || !p) return p;
+      const r = (L.W ? (L.W / 2) * Math.SQRT2 : (L.wellR || 2)) + 0.3, d = Math.hypot(p[0] - L.P[0], p[1] - L.P[1]);
+      if (d >= r) return p;
+      const k = (r + 0.15) / Math.max(d, 1e-3);
+      return [L.P[0] + (p[0] - L.P[0]) * k, L.P[1] + (p[1] - L.P[1]) * k];
+    };
     const route = (p, q) => {
       const rp = regionOf(p[0], p[1]), rq = regionOf(q[0], q[1]);
       if (rp === rq && rp !== "courtN") return avoidKiyor([p, q]);
@@ -1792,17 +1803,6 @@
       }
       P = { S, len: s };
       W.paths.set(key, P);
-    // WELL_SPOT_470 (the scan of 1.12.2026: in "machta" figure k waited at [37.6, 21] - a place drawn before the laver stood there, inside
-    // its well's square stone in Tosafot Yom Tov's layout, 1.95 from the well's middle, and he stood over its mouth until he walked on in
-    // "המגרפה"): a waiting place that falls within the well (avoidKiyor's own radius) is moved out to its edge. Only at this place - the
-    // twelve at the spouts stand by design up to 3.4 from the well's middle (Tiferet Yisrael's layout), and stay as they are
-    const kOutWell = (p) => {
-      const L = KLAY(); if (!L || !L.P || !p) return p;
-      const r = (L.W ? (L.W / 2) * Math.SQRT2 : (L.wellR || 2)) + 0.3, d = Math.hypot(p[0] - L.P[0], p[1] - L.P[1]);
-      if (d >= r) return p;
-      const k = (r + 0.15) / Math.max(d, 1e-3);
-      return [L.P[0] + (p[0] - L.P[0]) * k, L.P[1] + (p[1] - L.P[1]) * k];
-    };
       return P;
     };
     const yOf = (q) => (q.y == null ? (q.y = floorAt(q.x, q.z, q.h)) : q.y);
