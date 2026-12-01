@@ -52,13 +52,15 @@
 #tm-tour-box .caps .cap.now{color:#f6ead0;border-right-color:#f3dc9a;background:rgba(201,168,76,.13)}
 #tm-tour-box .bubw{display:none;position:relative;flex:none;flex-direction:column;min-height:0;max-height:34%;margin:7px 10px 13px}
 #tm-tour-box .bubw.on{display:flex}
+@media (max-height:620px){#tm-tour-box .bubw{max-height:50%}}
 #tm-tour-box .bubw::before,#tm-tour-box .bubw::after{content:"";position:absolute;right:26px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent}
 #tm-tour-box .bubw::before{bottom:-10px;border-top:10px solid #7fb4ee}
 #tm-tour-box .bubw::after{bottom:-8px;border-top:9px solid #14304f}
 #tm-tour-box .bub{flex:0 1 auto;min-height:0;overflow-y:auto;box-sizing:border-box;padding:7px 10px 8px;border-radius:14px;background:#14304f;
   border:1px solid #7fb4ee;color:#e4f0ff;font-size:12px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #tm-tour-box .bub .m{display:inline-block;margin-left:6px;padding:0 8px;border-radius:9px;background:#7fb4ee;color:#0b1a2c;font-weight:700;font-size:11.5px;line-height:1.55}
-#tm-tour-box .bub .bt{margin-top:5px;font-weight:600}
+#tm-tour-box .bub .bt{font-weight:600}
+#tm-tour-box .bub .bq{margin-top:5px}
 #tm-tour-box .bub .bq{color:#cfe2fa;font-family:var(--font-main,'Frank Ruhl Libre','David',serif),'David','Times New Roman',serif;font-size:13px}
 #tm-tour-box .bub .br{margin-top:4px;font-size:11px}
 #tm-tour-box .bub .br a{display:inline-block;color:#e4f0ff;margin:2px 0 2px 5px;padding:1px 7px;border:1px solid rgba(127,180,238,.6);border-radius:6px;
@@ -888,10 +890,14 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const elBub = mk("div", "bub", null, bubW);
       elBub.setAttribute("role", "note");
       {
-        mk("div", "bq", tour_BUBBLE.quote, elBub);   // his words first, the inference apart from them
+        // BUBBLE_MARK_470 (the scan of 1.12.2026: in a small window the bubble - a third of the box, its text scrolling inside - showed only
+        // the quotation's first lines, and the mark "לכאורה" with the inference, what the user asked to show, were below its fold): the
+        // marked inference first, then his words, apart from it (until now his words first); in a window up to 620 px high the bubble
+        // takes up to half of the box (the verses above it scroll)
         const bt = mk("div", "bt", null, elBub);
         mk("span", "m", tour_BUBBLE.mark, bt);
         bt.appendChild(document.createTextNode(tour_BUBBLE.inference));
+        mk("div", "bq", tour_BUBBLE.quote, elBub);
         if (fnc(U.refLinks)) call(U.refLinks, mk("div", "br", null, elBub), tour_BUBBLE.refs.map(([l, sp]) => [l, tour_ref(sp)]).filter((x) => x[1]));
       }
       const progEl = mk("div", "prog", null, box);
