@@ -1448,7 +1448,22 @@
         if (sOn) {
           const [hx, hz] = yose() ? AW(ACX - 11.5, 11.5) : AW(ACX - 9.5, 9.5);   // the south-west horn (40-altar.js: 1 x 1 x 1 on the top's corner)
           const hk = hx * 1000 + hz;
-          if (SHL.hornK !== hk) { SHL.hornK = hk; let hy = -Infinity; for (const [dx, dz2] of [[0, 0], [0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25, -0.25]]) hy = Math.max(hy, groundY(hx + dx, hz + dz2, 22)); SHL.hornY = isFinite(hy) ? hy : AZ + 11; }
+          // DEPUTY_RIM_470 (the scan of 1.12.2026: he stood inside the hollow horn, his shins in it - since HORNS_A2 the five rays at ±0.25
+          // all fell into its mouth, 0.68 wide, onto the hollow's floor): on the horn's rim - the horn's own top (ctx.shared.__horns,
+          // 40-altar.js; as the Second Temple's morning order does, SUDAR_A2), else the highest of five rays on its walls (±0.42; in
+          // R. Yose's altar the horns are solid)
+          if (SHL.hornK !== hk) {
+            SHL.hornK = hk;
+            let hy = -Infinity;
+            for (const h of ctx.shared.__horns || []) {
+              let seen = true; for (let o = h; o; o = o.parent) if (o.visible === false) { seen = false; break; }
+              if (!seen) continue;
+              const v = h.getWorldPosition(new Vector3());
+              if (Math.hypot(v.x - hx, v.z - hz) < 0.6) hy = v.y + h.scale.y;
+            }
+            if (!isFinite(hy)) for (const [dx, dz2] of [[0, 0], [0.42, 0.42], [-0.42, 0.42], [0.42, -0.42], [-0.42, -0.42]]) hy = Math.max(hy, groundY(hx + dx, hz + dz2, 22));
+            SHL.hornY = isFinite(hy) ? hy : AZ + 11;
+          }
           const S3 = D2.sg;
           S3.g.position.set(hx, SHL.hornY, hz); S3.g.rotation.y = Math.PI / 2 + 0.35;
           const wave = smooth(clamp((t - T.pour0 + 0.7) / 0.5, 0, 1)) * (1 - smooth(clamp((t - T.pour1 - 0.4) / 0.5, 0, 1)));
