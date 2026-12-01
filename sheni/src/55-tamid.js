@@ -133,7 +133,9 @@
       lot1: (o) => (o === "rambam" ? GZV : [[-18, 50.5, -58.6], [-18, 15, -69]]),
       patrol: () => CAMK.patrol()[0].slice(1),
       kiyor: () => CAMK.kiyor()[0].slice(1),   // KIYOR_A2; KIYOR_VIEW_S2: the moving eye's first key (CAMK.kiyor)
-      kiyor12: () => [[34.5, 28, 44.5], [22, 17.6, 54.7]],   // KIYOR_A2: the twelve round the laver
+      // KIYOR_A2: the twelve round the laver; KIYOR_PLACE_470: where the laver stands now (40-altar.js ctx2.shared.kiyorLayout) - from the
+      // south-east, above the ring of the twelve (on the steps or the court's floor)
+      kiyor12: () => { const L = KLAY(); if (!L) return [[34.5, 28, 44.5], [22, 17.6, 54.7]]; return [[L.B[0] + 10.5, L.hB + 11, L.B[1] + 11.5], [L.B[0], (F + L.hB) / 2 + 1.2, L.B[1]]]; },
       terumah: () => [V3(88, 44, 46), V3(56, 21, 18)],
       tapuach: () => [V3(82, 42, 28), V3(55.5, 25, -3.5)],
       maarachah: () => [V3(84, 42, 24), V3(60, 26, 0)],
@@ -184,7 +186,11 @@
       // kiddush the priest at its west spout. Until now from the north-west, the wheel behind its posts
       // KIYOR_EYE_430 (the scan, 25.11.2026): with the Bechorot gate at x 30 (WATER_GATE_N4) its west pier (x 24.8 - 27.4, z 61 - 65.6) held
       // the eye; since SOUTH_SMALL_430 the gate stands at x 54 and the eye is where it was approved, x 26.3
-      kiyor: () => [[0, [26.3, 20.4, 62.8], [20.6, 17.8, 59.4]], [10.5, [26.3, 20.4, 62.8], [20.6, 17.8, 59.4]], [13.6, [26.3, 20.4, 62.8], [20.2, 19.7, 56.5]], [40, [26.3, 20.4, 62.8], [20.2, 19.6, 56.4]]],   // (the well's mouth seen at first, the eye lifted with the laver)
+      // KIYOR_PLACE_470: the same frame wherever the laver stands - the eye a little under the demonstration's (40-altar.js mukhniDemo), first
+      // on the well's mouth and the wheel, then lifted with the laver to its base
+      kiyor: () => { const L = KLAY(), f = SH.flyPoints && SH.flyPoints.mukhniDemo; if (!L || !f) return [[0, [26.3, 20.4, 62.8], [20.6, 17.8, 59.4]], [40, [26.3, 20.4, 62.8], [20.2, 19.6, 56.4]]];
+        const e = [f.pos[0], f.pos[1] - 3.2, f.pos[2]], t1 = [(L.P[0] + L.C[0]) / 2, L.hP + 1.8, (L.P[1] + L.C[1]) / 2], t2 = [(L.B[0] + L.C[0]) / 2, L.hB + 3.7, (L.B[1] + L.C[1]) / 2];
+        return [[0, e, t1], [10.5, e, t1], [13.6, e, t2], [40, e, t2]]; },
       ihb: () => [[0, [-28, 17, -99], [-42, 1.6, -77.2]], [2.6, [-49, 7.5, -89], [-41.2, 1.5, -76.9]], [6.4, [-49, 7.5, -89], [-41.2, 1.5, -76.9]],
         [11.2, [-80, 6.2, -83], [-71.3, 1.3, -76.7]], [12.0, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]], [18.6, [-82, 4.6, -80.5], [-71.3, 1.2, -76.6]],
         [19.4, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]], [25.6, [-79, 3.8, -80.6], [-71.0, 0.8, -76.6]],
@@ -223,7 +229,9 @@
     // bowed back's height; and back after it. In "kiyor" (S2's moving eye, KIYOR_VIEW_S2, kept before and after) from 15.2 to 20.2; in
     // "kiyor12" the priest at the west spout (s7), from 8.2 to 15.8. The distance and the height - model choices
     const kidSide = (i, sec0, sec1, base) => {
-      const q = KID.flatSpot(i), fw = [Math.sin(q.yaw), Math.cos(q.yaw)], rt = [-Math.cos(q.yaw), Math.sin(q.yaw)], y0 = F;
+      const q = KID.flatSpot(i), fw = [Math.sin(q.yaw), Math.cos(q.yaw)], rt = [-Math.cos(q.yaw), Math.sin(q.yaw)], L = KLAY();
+      let y0 = F;   // KIYOR_PLACE_470: the floor where he stands (on the steps, amid them or by the altar)
+      if (L && typeof SH.floorY === "function") { const fy = SH.floorY(q.p[0], Math.max(F, L.hB) + 2.4, q.p[1]); if (isFinite(fy) && fy > F - 1 && fy < F + 8) y0 = fy; }
       const E = [q.p[0] + rt[0] * 5.6 + fw[0] * 0.7, y0 + 2.3, q.p[1] + rt[1] * 5.6 + fw[1] * 0.7], T = [q.p[0] + fw[0] * 0.3, y0 + 1.05, q.p[1] + fw[1] * 0.3];
       const K0 = base || [[0, E, T]], at = (t) => { const v = camKey(K0, t); return [t, v[0], v[1]]; };
       return K0.filter((k) => k[0] < sec0).concat([at(sec0), [sec0 + 0.8, E, T], [sec1 - 0.8, E, T], at(sec1)], K0.filter((k) => k[0] > sec1));
@@ -1246,6 +1254,7 @@
             mCloak.color.copy(cloakCol).lerp(charCol, clamp(cf * 1.4, 0, 1) * 0.7);   // the cloth blackens as it burns
             for (const c of cloakCloth) c.visible = !(N.cloakCloth < 0.5);   // CLOAK_S2: the fire alone at the hem of the cloak he wears
             kiyorL.intensity = N.kiyorLit > 0 ? 34 * N.kiyorLit : 0;   // KIYOR_LIGHT_S2
+            if (N.kiyorLit > 0) { const L = KLAY(); if (L) kiyorL.position.set((L.B[0] + L.P[0] + L.C[0]) / 3, Math.max(L.hB, L.hP) + 9.5, (L.B[1] + L.P[1] + L.C[1]) / 3 + 3); }   // KIYOR_PLACE_470
           }
         };
       })();
@@ -1654,10 +1663,36 @@
       return clip(-dx, p[0] - x0) && clip(dx, x1 - p[0]) && clip(-dz, p[1] - z0) && clip(dz, z1 - p[1]) && t0 < t1;
     };
     const blocked = (p, q) => !inBlk(p) && !inBlk(q) && BLK.some(([x0, x1, z0, z1]) => segBox(p, q, x0, x1, z0, z1));
+    // KIYOR_PLACE_470: the laver's layout (40-altar.js ctx2.shared.kiyorLayout) - and a way kept clear of its base (and the stone block under
+    // it) and of its machine: a leg that would pass through one goes round it (the shorter side, every 30 degrees)
+    const KLAY = () => (SH.kiyorLayout && SH.kiyorLayout.B ? SH.kiyorLayout : null);
+    const avoidKiyor = (pts) => {
+      const L = KLAY();
+      if (!L || !pts || pts.length < 2) return pts;
+      const obs = [[L.B[0], L.B[1], (L.plH || 1.6) * 1.42 + 0.55], [L.C[0], L.C[1], 1.9]];
+      let cur = pts.slice();
+      for (const [cx, cz, r] of obs) {
+        const out = [cur[0]];
+        for (let i = 1; i < cur.length; i++) {
+          const p = out[out.length - 1], q = cur[i], dx = q[0] - p[0], dz = q[1] - p[1], L2 = dx * dx + dz * dz;
+          const t = L2 > 1e-9 ? Math.max(0, Math.min(1, ((cx - p[0]) * dx + (cz - p[1]) * dz) / L2)) : 0;
+          const inP = Math.hypot(p[0] - cx, p[1] - cz) < r, inQ = Math.hypot(q[0] - cx, q[1] - cz) < r;
+          if (!inP && !inQ && Math.hypot(p[0] + dx * t - cx, p[1] + dz * t - cz) < r) {
+            const a0 = Math.atan2(p[1] - cz, p[0] - cx), a1 = Math.atan2(q[1] - cz, q[0] - cx);
+            let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+            const n = Math.max(2, Math.ceil(Math.abs(d) / (Math.PI / 6))), rr = r + 0.25;
+            for (let k = 1; k < n; k++) { const a = a0 + (d * k) / n; out.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]); }
+          }
+          out.push(q);
+        }
+        cur = out;
+      }
+      return cur;
+    };
     const route = (p, q) => {
       const rp = regionOf(p[0], p[1]), rq = regionOf(q[0], q[1]);
-      if (rp === rq && rp !== "courtN") return [p, q];
-      const key = p[0].toFixed(1) + "," + p[1].toFixed(1) + ">" + q[0].toFixed(1) + "," + q[1].toFixed(1) + "@" + D;
+      if (rp === rq && rp !== "courtN") return avoidKiyor([p, q]);
+      const key = p[0].toFixed(1) + "," + p[1].toFixed(1) + ">" + q[0].toFixed(1) + "," + q[1].toFixed(1) + "@" + D + "@" + ((KLAY() || {}).key || "");
       const hit = W.routes.get(key);
       if (hit) return hit;
       const N = nodes(), dd = {}, prev = {}, done = new Set();
@@ -1678,8 +1713,9 @@
       const out = [p];
       if (best) { const chain = []; for (let n = best; n; n = prev[n]) chain.unshift(N[n]); for (const c of chain) if (dist(c, out[out.length - 1]) > 0.4) out.push(c); }
       if (dist(q, out[out.length - 1]) > 0.05) out.push(q);
-      W.routes.set(key, out);
-      return out;
+      const out2 = avoidKiyor(out);   // KIYOR_PLACE_470
+      W.routes.set(key, out2);
+      return out2;
     };
     // a path: points [x, z] or [x, z, y-hint]; sampled every 1.2 amot, each sample's floor taken once
     const pathOf = (pts) => {
@@ -2094,15 +2130,18 @@
       const rh = Math.hypot(o.p[0] - I.x, o.p[2] - I.z) + d, yaw = o.a + Math.PI - KID_PH, fw = [Math.sin(yaw), Math.cos(yaw)], hz = (SH.priestKit && SH.priestKit.kidHZ) || 0.29;
       return { p: [I.x + ua[0] * rh - fw[0] * hz, I.z + ua[1] * rh - fw[1] * hz], yaw };
     };
-    const WHEEL_SPOT = [15.15, 57.15];   // west of the drum's handles (40-altar.js: the post x 17.4, z 58.05; the handles at x 16.05)
+    // west of the drum's handles (40-altar.js: until 4.6.2 the post x 17.4, z 58.05, the handles at x 16.05 - the spot [15.15, 57.15]);
+    // KIYOR_PLACE_470: by the machine wherever it stands (ctx2.shared.kiyorLayout.C)
+    const wheelSpot = () => { const L = KLAY(); return L ? [L.C[0] - 2.25, L.C[1] - 0.9] : [15.15, 57.15]; };
     SC.kiyor = (a) => {
       a.putA("machtaS", 46.4, 14.1, 0, Math.PI);   // "והרי המחתה נתונה במקצוע בין הכבש למזבח, במערבו של כבש"
+      const WHEEL_SPOT = wheelSpot();
       a.go("t", WHEEL_SPOT, 0, 9.4, { yaw: HP });   // PACE_215: round the house and the altar
       a.pose("t", "carry", 9.6, 14.2);              // his hands on the wheel's handles
       a.ramp("mukhni", 1, 0, 9.8, 14);
       a.fx("mukhni", 10.6);
       const W8 = KID.flatSpot(6);                   // the spout on the laver's west side (40-altar.js: spout 6 at 270 degrees) - KIDDUSH_FLAT_A2
-      a.walk("t", [WHEEL_SPOT, [WHEEL_SPOT[0] + 1.2, 54.2], W8.p], 14.4, 15.6, { yaw: W8.yaw });
+      a.walk("t", avoidKiyor([WHEEL_SPOT, W8.p]), 14.4, 15.6, { yaw: W8.yaw });   // KIYOR_PLACE_470: round the base and the machine
       a.pose("t", "kiddush", 15.8, 19.6);
       a.set("kidWater", 1, 16.4); a.set("kidWater", 0, 19.0);
       a.fx("water", 16.4);   // SOUND_211
@@ -3070,12 +3109,13 @@
         }
         // off the hands onto the feet, and off the feet to the floor
         seg(it.drip[0], v3a(hR), v3a(fR)); seg(it.drip[1], v3a(hL), v3a(fL));
-        seg(it.drip[2], v3a(fR), [fR.x, F + 0.01, fR.z]); seg(it.drip[3], v3a(fL), [fL.x, F + 0.01, fL.z]);
+        const fy0 = (f.st && typeof f.st.y === "number" ? f.st.y : F) + 0.01;   // KIYOR_PLACE_470: his own floor (the steps)
+        seg(it.drip[2], v3a(fR), [fR.x, fy0, fR.z]); seg(it.drip[3], v3a(fL), [fL.x, fy0, fL.z]);
         // the water on the hands and on the feet
         it.film[0].position.copy(hR); it.film[1].position.copy(hL);
         it.film[2].position.copy(fR); it.film[3].position.copy(fL);
         it.film[0].rotation.y = it.film[1].rotation.y = it.film[2].rotation.y = it.film[3].rotation.y = f.g.rotation.y;
-        it.pool.position.set((fR.x + fL.x) / 2, F + 0.012, (fR.z + fL.z) / 2);
+        it.pool.position.set((fR.x + fL.x) / 2, fy0 + 0.002, (fR.z + fL.z) / 2);
       }
     };
     // SUDAR_A2 (the user: "הגבהת הסודר כמו בחלמיש — שייך גם להדגמת הבוקר"; B-04, B-05): THE DEPUTY'S SUDAR - "הסגן עומד על הקרן

@@ -3001,6 +3001,9 @@
     {
       const BG = grp("highBenches", true);   // BENCHES_ON (the user 24.11.2026: the "without" option cancelled - the benches always shown, as Chalamish describes)
       const F = LV.KOH, RW = 0.7, RH = 0.5, GAP = 0.75;   // BENCH_THIN_420 (the user 24.11.2026: "תדקק קצת את האיצטבאות בעובי שלהן"): 0.7 (1 until now)
+      // KIYOR_PLACE_470 (the user, 1.12.2026: "שים לב שהכיור לא נתקע באיצטבא - אם כן תסיר במיקום זה את האיצטבא"): the rows are cut
+      // round the laver's well, its base and its machine wherever they stand (40-altar.js relayout -> SH.benchesCut, world rects; here in the altar's frame)
+      const rowsGeo = (extra) => {
       const parts = [];
       const Z0 = -14.4, Z1 = 45.5;   // BENCH_RINGS_420 (the user 24.11.2026, "3. ג"): they end before the rings (z -15 .. -39) - the rings' ground smooth (-32.5 until now, the front rings stood on the rows)   // in the altar's frame (world z - 12.5 at the Mishnah's place): from the rings' edge to past the ramp's foot
       for (let x = 30 + RW / 2; x <= 75.5; x += RW + GAP) {   // BENCH_DUCHAN_420 (the user 24.11.2026: "לא יתכן שבקריאת החזו״א יהיו אצטבאות על הדוכן"): to x 75.5 - the Chazon Ish's chamber of the duchan opens at 76.5 (80 until now)
@@ -3009,6 +3012,7 @@
         if (x > 45.6 && x < 65.4) cut.push([12.4, Z1]);     // the ramp and its little ramps - SOUTH_SMALL_430 (the user 25.11.2026: "אין מקום לרדת מהכבש"): and south of its foot nothing - the way down from it to the south wall is free (until now short rows, 43.6..45.5, stood a step from its foot)
         if (x > 38.5 && x < 45.6) cut.push([12.4, 20.5]);    // the shitin's corner and the tables west of the ramp
         if (x > 33 && x < 38.6) cut.push([5.5, 21]);       // BENCH_CORNER_420 (the user 24.11.2026: "כהן באוויר - הנפה בשתי הקריאות" - the bikkurim's priest and bringer stood half on a row at the south-west corner): the corner's ground free, where the first fruits are waved and set down
+        for (const q of extra || []) if (Math.abs(q.x - x) < q.w / 2 + RW / 2) cut.push([q.z - q.d / 2, q.z + q.d / 2]);
         cut.sort((a, b) => a[0] - b[0]);
         let z = Z0;
         // SOUTH_SMALL_430: east of the altar (x 72 on) the rows end before the mesibah's stair and the chambers of the south (now there, x 72..91,
@@ -3019,7 +3023,13 @@
           z = Math.max(z, c1);
         }
       }
-      const bm = new Mesh(mergeGeometries(parts), M2.stoneLight); bm.receiveShadow = bm.castShadow = true; BG.add(bm);
+      return mergeGeometries(parts);
+      };
+      const bm = new Mesh(rowsGeo([]), M2.stoneLight); bm.receiveShadow = bm.castShadow = true; BG.add(bm);
+      SH.benchesCut = (rects) => {
+        const AP = SH.altarPlace, dz = AP && AP.dz && typeof AP.dz[AP.current] === "number" ? AP.dz[AP.current] : 12.5;
+        const old = bm.geometry; bm.geometry = rowsGeo((rects || []).map((q) => ({ x: q.x, z: q.z - dz, w: q.w + 0.3, d: q.d + 0.3 }))); if (old) old.dispose();
+      };
       const lb = { text: "איצטבאות גבוהות — ״דמסגי אאיצטבי״ (פסחים סה:); צורתן כחלמיש: שורות גבוהות ונמוכות", x: 76, y: F + 4, z: -14 + 12.5, size: 1.4, layer: "highBenches" };
       ctx2.labels.push(lb);
       let bz = 12.5;

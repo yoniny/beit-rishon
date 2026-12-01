@@ -79,23 +79,36 @@
       g.add(stB);
       g.add(stT);
       g.add(stR);
-      const treads = (grp, flat, widths) => {   // each entry is one step (riser 0.5), landings are the wide ones
+      // KIYOR_PLACE_470: a step is cut round what stands in it - the laver's well amid the steps (Yachin, Middot 3:61: "הבאר ההוא היה בנוי
+      // באמצע המעלות לצד דרום, על שפוע ההר"), the well by the altar where it takes a step's amah (Tosafot Yom Tov, Yoma 3:10: "במקום הבור
+      // חסרו מן המעלות עד כדי שעורה"), the machine's footing - ctx2.shared.ulamStepsCut(cuts), from 40-altar.js (ctx2.shared.boxHoles: 30-courts.js)
+      const stepBox = (grp, w, lvl, mat, cx, cuts) => {
+        const hs = (cuts || []).filter((H) => H.x - H.w / 2 < cx + w / 2 && H.x + H.w / 2 > cx - w / 2);
+        if (hs.length && typeof ctx2.shared.boxHoles === "function") ctx2.shared.boxHoles(grp, w, lvl, 100, mat, cx, AZ, 0, hs);
+        else H2.box(grp, w, lvl, 100, mat, cx, AZ, 0);
+      };
+      const treads = (grp, flat, widths, cuts) => {   // each entry is one step (riser 0.5), landings are the wide ones
         let sx = ALTAR_W - flat, lvl = 0;
         for (const w of widths) {
           lvl += 0.5;
-          H2.box(grp, w, lvl, 100, w >= 3 ? M2.marble : M2.stoneSmooth, sx - w / 2, AZ, 0);
+          stepBox(grp, w, lvl, w >= 3 ? M2.marble : M2.stoneSmooth, sx - w / 2, cuts);
           sx -= w;
         }
         if (Math.abs(sx - (ALTAR_W - 22)) > 1e-6) console.warn("ulam steps do not fill 22 amot", widths, sx);
       };
-      treads(stB, 3, [1, 1, 1, 3, 1, 1, 3, 1, 1, 1, 1, 4]);
-      treads(stT, 1, [1, 1, 3, 1, 1, 3, 1, 1, 3, 1, 1, 4]);
-      let rx = ALTAR_W - 16, rl = 0;
-      for (let i = 0; i < 12; i++) {
-        rl += 0.5;
-        H2.box(stR, 0.5, rl, 100, M2.stoneSmooth, rx - 0.25, AZ, 0);
-        rx -= 0.5;
-      }
+      const buildSteps = (cuts) => {
+        for (const grp of [stB, stT, stR]) for (const m of grp.children.slice()) { grp.remove(m); if (m.geometry) m.geometry.dispose(); }
+        treads(stB, 3, [1, 1, 1, 3, 1, 1, 3, 1, 1, 1, 1, 4], cuts);
+        treads(stT, 1, [1, 1, 3, 1, 1, 3, 1, 1, 3, 1, 1, 4], cuts);
+        let rx = ALTAR_W - 16, rl = 0;
+        for (let i = 0; i < 12; i++) {
+          rl += 0.5;
+          stepBox(stR, 0.5, rl, M2.stoneSmooth, rx - 0.25, cuts);
+          rx -= 0.5;
+        }
+      };
+      buildSteps([]);
+      ctx2.shared.ulamStepsCut = buildSteps;
       ctx2.shared.ulamSteps = {
         mode: "bartenura",
         set(m) {
@@ -1252,7 +1265,8 @@
     })();
     const herodFloorMat = new MeshStandardMaterial({ map: herodFloorTex, roughness: 0.3, metalness: 0.03, envMapIntensity: 0.9 });
     const herodPairs = (ctx2.herodFloor || []).map((m) => [m, m.material]);
-    ctx2.shared.herod = { on: false, get() { return this.on; }, set(on) { this.on = !!on; herodPairs.forEach(([m, b]) => { m.material = this.on ? herodFloorMat : b; }); } };
+    ctx2.shared.herod = { on: false, mat: herodFloorMat, get() { return this.on; }, set(on) { this.on = !!on; herodPairs.forEach(([m, b]) => { m.material = this.on ? herodFloorMat : b; });
+      (ctx2.herodDyn || []).forEach((m) => { m.material = this.on ? herodFloorMat : (m.userData.herodBase || m.material); }); } };   // KIYOR_PLACE_470: the pave refilled round the laver's well (30-courts.js kiyorFill)
     ctx2.herodAdd = () => {};   // (1.9.5: the house's outer faces keep their stone - nothing joins the swap any more)
     // HEROD_RELIEF_B2 (fix-b2, 22.11.2026 - the user's decision 78): "אפיק שפה ועייל שפה, כי היכי דנקביל סידא" (Bava Batra 4a, 124:74;
     // Sukkah 51b, 108:1318); Rashi (Sukkah 51b, 2163:2425): "אפיק שפה - שורה של אבנים נכנסה ושורה יוצאה". A reading of its own (ctx2.shared.

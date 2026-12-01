@@ -95,6 +95,7 @@
       }
       return made;
     };
+    ctx2.shared.boxHoles = boxHoles;   // KIYOR_PLACE_470: the ulam's steps cut round the laver's well (50-heichal.js)
     // MESIBAH_303: the pieces of a box cut round a hole (boxHoles) - their texture as the whole box's (BoxGeometry's faces in amot, as
     // uvWorldBox; the box's extent x0..x1, y0..y1, z0..z1; the group unmoved)
     const uvLike = (m, x0, x1, y0, y1, z0, z1) => {
@@ -135,7 +136,12 @@
     // 5.5, 5), their walls (0.8; 1.2 the salt's) and the stair's place - model choices. The pit: 2 wide, 3.2 long (along the room)
     const MPIT = { x: 73.8, z: 61.9, w: 2.0, d: 3.2 };
     // 1.9.1 (the mukhni): the laver's well - through the court's podium and pave (40-altar.js lines it and hangs the laver over it)
-    const KPIT = ctx2.shared.KPIT = { x: 22, z: 61.4, w: 6.4, d: 6.4 };   // KIYOR_A2 (fix-a2; decision 59): the laver's well 4.4 south (z 57 until then) - its base stands north of it (40-altar.js)
+    // KIYOR_PLACE_470 (the user, 1.12.2026: "מקום הכיור" - a switch, Tosafot Yom Tov / Tiferet Yisrael; 40-altar.js ctx2.shared.kiyorPlace):
+    // the well (until now x 22, z 61.4, south of the steps - no source) moves with the reading, the laver's size and the altar's place. Two
+    // regions hold every place it can take - the strip between the steps' foot and the altar's west face (Tosafot Yom Tov, Yoma 3:10: "לא
+    // היה מקום פנוי אלא ג' אמות"), and the steps' middle on the south (Yachin, Middot 3:61: "באמצע המעלות לצד דרום") - they are cut out of
+    // the podium and the pave once, and filled again round the well where it stands (ctx2.shared.kiyorFill.rebuild, from 40-altar.js)
+    const KREG = ctx2.shared.KREG = [{ x: 36.8, z: 13.875, w: 5.4, d: 27.25 }, { x: 25.25, z: 22.05, w: 14.9, d: 43.6 }];
     // KLI_DEEP_211 (the user, 15.11.2026 18:21: "1. להעמיק"): the instruments' chambers run WEST from their opening in the women's court,
     // through the line of the court's east wall and under the floor of the court of Israel (x 82.5..93.5) - "ולשכות היו תחת עזרת ישראל,
     // ופתוחות לעזרת הנשים" (Middot 2:6; 89:17); R. Shemaya (645:78): "מחילות תחתיה". The podium and the fill under the wall are cut for
@@ -154,7 +160,7 @@
     const ringPlugs = new Group(); ringPlugs.name = "ringPlugs"; g.add(ringPlugs);
     const ringIn = new Group(); ringIn.name = "ringGateSteps"; ringIn.visible = false; ringIn.userData.homeParent = g;   // (in the scene only in that reading - 20-mount.js chelSteps)
     ctx2.shared.ringGates = { plugs: ringPlugs, steps: ringIn };
-    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat([KPIT, SALT_T]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))));   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
+    boxHoles(g, 189.5, LV.AZ - 0.15, 140, M2.stone, (CO.azW - 2.5 + CO.azE) / 2, 0, 0, RING_GATES.map(([x, sz]) => ({ x, z: sz * (70 - RG_D / 2), w: RG_W, d: RG_D })).concat(KREG, [SALT_T]).concat([-1, 1].map((sz) => ({ x: (KDEEP.x0 + CO.azE) / 2, z: sz * KDEEP.z, w: CO.azE - KDEEP.x0, d: KDEEP.d }))));   // the court's podium; CHEL_211: to the walls' outer faces (x -96, z ±70)
     await tm_yield();   // LOAD_SLICE_R10
     ctx2.shared.stepsPlace = { mode: "inside", set() {} };
     (ctx2.shared.ringHide = ctx2.shared.ringHide || []).push(stairsR(g, { width: 14, totalRise: 6, steps: 12, dir: "W", x: 237, y: 0, z: 0, tread: 0.5 }));   // inside the chel (x 231..237); RAILS_211; ONE_FLIGHT_420: in the reading of one flight round the walls it is part of that flight
@@ -185,7 +191,7 @@
     const GZH = { x: 80.25, z: -61.75, w: 4.5, d: 11.5 };   // NORTH_CHAMBERS_N2: the hall now stands x 76..91 (67..91 until now) - its floor, 13.5, shows through the priests' slab only from x 78 to 82.5
     // SALT_144_D: so too under the salt chamber's part in the priests' court (x 79.5..82.5, z 55..65; closed in the tunnel's reading)
     const SALTH = { x: 81, z: 60, w: 3, d: 10 };
-    herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [KPIT, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 })))));   // ONE_FLIGHT_420
+    herodFloor.push(...boxHoles(g, 176, 2.65, 135, M2.pave, -5.5, 13.35, 0, [...KREG, CIH, GZH, SALTH, MPIT].concat(RING_GATES.map(([x, sz]) => ({ x, z: sz * (67.5 - (RG_D - 2.5) / 2), w: RG_W, d: RG_D - 2.5 })))));   // ONE_FLIGHT_420
     const ciPlug = H2.box(g, CIH.w, 2.65, CIH.d, M2.pave, CIH.x, 13.35, CIH.z);
     herodFloor.push(ciPlug);
     for (const m of herodFloor) {
@@ -194,6 +200,31 @@
       uv.needsUpdate = true;
     }
     ctx2.herodFloor = herodFloor;
+    // KIYOR_PLACE_470: the two regions (KREG) filled again round the laver's well - the podium and the pave, as the court's own pieces
+    // (the pave's top mapped by its place, and in the reading of the floor's marble its marble: ctx2.herodDyn, 50-heichal.js)
+    {
+      const kFillG = new Group(); kFillG.name = "kiyorFill"; g.add(kFillG);
+      const dyn = ctx2.herodDyn = ctx2.herodDyn || [];
+      ctx2.shared.kiyorFill = {
+        rebuild(cuts) {
+          for (const m of kFillG.children.slice()) { kFillG.remove(m); if (m.geometry) m.geometry.dispose(); const i = dyn.indexOf(m); if (i >= 0) dyn.splice(i, 1); }
+          for (const R of KREG) {
+            const hs = (cuts || []).filter((H) => Math.abs(H.x - R.x) < (H.w + R.w) / 2 && Math.abs(H.z - R.z) < (H.d + R.d) / 2);
+            boxHoles(kFillG, R.w, LV.AZ - 0.15, R.d, M2.stone, R.x, 0, R.z, hs);
+            for (const m of boxHoles(kFillG, R.w, 2.65, R.d, M2.pave, R.x, 13.35, R.z, hs)) {
+              const uv = m.geometry.attributes.uv, ps = m.geometry.attributes.position, nr = m.geometry.attributes.normal;
+              for (let i = 0; i < uv.count; i++) if (nr.getY(i) > 0.5) uv.setXY(i, ps.getX(i) + m.position.x, ps.getZ(i) + m.position.z);
+              uv.needsUpdate = true;
+              m.userData.herodBase = M2.pave;
+              dyn.push(m);
+              const HR = ctx2.shared.herod;
+              if (HR && HR.on && HR.mat) m.material = HR.mat;
+            }
+          }
+        }
+      };
+      ctx2.shared.kiyorFill.rebuild([]);
+    }
     // 1.3.0 (the user): the women's court has ONE gate, in the east (Middot 2:5-6, Rambam 5:7-8: no north or south gate is named; the Mishnah
     // counts the gates of the court, 1:4, and of the mount, 1:3); the north and south gates with their 12 steps are Josephus' description
     // (Wars 5.5.2) - drawn, but off by default, in the group ctx2.layers.eznGatesJosephus (the opinions table switches it)
