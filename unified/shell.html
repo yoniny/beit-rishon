@@ -13,7 +13,7 @@
        Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and a house's code that uses them
        (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
     --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
-    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-knob:#5a4733;--tm-body:#1c150f;
+    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-edge:rgba(201,168,76,.7);--tm-bar-knob:#5a4733;--tm-body:#1c150f;
     --color-primary:var(--tm-bar-gold);--color-on-primary:var(--tm-bar-on-gold);
     --color-surface-container-high:var(--tm-bar);--color-surface-container-highest:#3a2c1f;
     --color-surface:var(--tm-body);--color-on-surface:var(--tm-bar-ink);--color-on-surface-variant:var(--tm-bar-dim);
@@ -51,8 +51,11 @@
     position:absolute;left:0;right:0;bottom:6%;z-index:2;
     display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 16px
   }
+  /* PICK_FIT_472 (the scan of 4.7.1: in a window of 800 x 600 with Otzaria's reading size 36 the heading "בית המקדש" rose under the top
+     bar - the block grows upward from its foot): its letters follow the reading size, but none is larger than a share of the window's
+     height (vh) - at the usual sizes nothing changes, in a short window with big letters the block fits under the bar */
   #pick h1{
-    font-family:var(--font-main);font-weight:700;font-size:2.1rem;line-height:1.2;color:var(--tm-title);
+    font-family:var(--font-main);font-weight:700;font-size:min(2.1rem,7vh);line-height:1.2;color:var(--tm-title);
     text-shadow:0 2px 14px var(--tm-shade-title)
   }
   #pick .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
@@ -64,13 +67,13 @@
     font-family:var(--font-main);transition:background .15s,transform .15s,box-shadow .15s
   }
   .house:hover,.house:focus-visible{background:var(--tm-card-hover);transform:translateY(-2px);box-shadow:0 14px 34px var(--tm-shade-hover);outline:none}
-  .house .name{font-size:1.65rem;font-weight:700;color:var(--tm-gold);line-height:1.15}
-  .house .sub{font-size:1rem;color:var(--tm-ink-soft);line-height:1.35}
-  .house .back{font-family:var(--font-ui);font-size:0.78rem;color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
+  .house .name{font-size:min(1.65rem,5.2vh);font-weight:700;color:var(--tm-gold);line-height:1.15}
+  .house .sub{font-size:min(1rem,3.4vh);color:var(--tm-ink-soft);line-height:1.35}
+  .house .back{font-family:var(--font-ui);font-size:min(0.78rem,2.6vh);color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
   .house.visited .back{opacity:1}
-  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:1.12rem;line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
-  #rights b{font-size:1.45rem;font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
-  @media(max-width:640px){#rights{font-size:.98rem}#rights b{font-size:1.2rem}}
+  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:min(1.12rem,3.6vh);line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
+  #rights b{font-size:min(1.45rem,4.6vh);font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
+  @media(max-width:640px){#rights{font-size:min(.98rem,3.6vh)}#rights b{font-size:min(1.2rem,4.6vh)}}
   #rights{cursor:pointer}
   #rights:hover,#rights:focus-visible{background:var(--tm-card-hover);outline:none}
   #lic{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-main);font-size:min(0.95rem,3.2vh,4vw);line-height:1.65}
@@ -89,7 +92,7 @@
   /* the two are pills, as the houses' bar buttons (index.html header.topbar .tm-topbtn) */
   header.topbar label.sw,header.topbar #tm-upd{
     display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
-    background:var(--tm-bar-btn);border:1px solid var(--color-primary);color:var(--tm-bar-ink);
+    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
     font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
   }
   header.topbar label.sw{position:relative;padding:0 12px 0 10px}
@@ -158,12 +161,12 @@
   #lic button{font-family:var(--font-ui);font-size:0.9em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
   #lic button:hover,#lic button:focus-visible{filter:brightness(1.12);outline:none}
   @media(max-width:640px){
-    #pick h1{font-size:1.6rem}
+    #pick h1{font-size:min(1.6rem,7vh)}
     #pick .row{flex-direction:column;align-items:center;gap:12px}
     .house{width:min(320px,86vw);max-width:none;min-height:92px;padding:12px 16px}
-    .house .name{font-size:1.35rem}
+    .house .name{font-size:min(1.35rem,5.2vh)}
   }
-  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:1.4rem}.house{min-height:80px;padding:10px 14px}}
+  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:min(1.4rem,7vh)}.house{min-height:80px;padding:10px 14px}}
 
   /* 2.0.2: the one-time note about the unified plugin (the user: "במסך הבחירה באופן חד פעמי! הסבר על האיחוד של התוסף").
      Its text follows the reader's font size (--font-size-base: Otzaria hands 16-36, 25 by default; DESIGN_GUIDE.md), but never grows

@@ -102,16 +102,16 @@
   //   - 1.0.2: the box starts 5 px below the fixed top bar of index.html (--topbar-h: 56 px, 44 px in a narrow window), as it did below the old 47 px header.
 //@@end top-note
 //@@begin tour_CSS
-#tm-tour-box .opts{display:none;flex-wrap:wrap;gap:4px 9px;padding:6px 12px 1px;flex:none;font-size:11px;color:#b9ac82}
+#tm-tour-box .opts{display:none;flex-wrap:wrap;gap:4px 9px;padding:6px 12px 1px;flex:none;font-size:11px;color:var(--tm-ui-dim,#c4b28c)}
 #tm-tour-box .opts.on{display:flex}
 #tm-tour-box .opts .og{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-#tm-tour-box .opts .og b{font-weight:600;color:#c9a84c;margin-left:2px}
-#tm-tour-box .opts button{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.45);color:#f3dc9a;border-radius:6px;padding:1px 7px;font:inherit;line-height:1.5;cursor:pointer}
+#tm-tour-box .opts .og b{font-weight:600;color:var(--tm-ui-accent,#ddb965);margin-left:2px}
+#tm-tour-box .opts button{background:var(--tm-ui-btn,rgba(201,168,76,.13));border:1px solid var(--tm-ui-edge,rgba(201,168,76,.7));color:var(--tm-ui-ink,#f0e4c8);border-radius:6px;padding:1px 7px;font:inherit;line-height:1.5;cursor:pointer}
 #tm-tour-box .opts button:hover{background:rgba(201,168,76,.3)}
-#tm-tour-box .opts button.on{background:rgba(201,168,76,.5);color:#14110a;border-color:rgba(255,236,170,.85);cursor:default}
+#tm-tour-box .opts button.on{background:var(--tm-ui-on,#c9a84c);color:var(--tm-ui-on-ink,#1a1200);border-color:var(--tm-ui-on,#c9a84c);cursor:default}
 //@@end tour_CSS
 //@@begin tour_CSS-2
-#tm-tour-box .vs .vl{display:block;color:#c9a84c;font:600 12px 'Segoe UI',Arial,sans-serif;margin:6px 0 1px}
+#tm-tour-box .vs .vl{display:block;color:var(--tm-ui-accent,#ddb965);font:600 12px 'Segoe UI',Arial,sans-serif;margin:6px 0 1px}
 //@@end tour_CSS-2
 //@@begin tour_VIEWS
   // TOUR_VIEWS_205 BEGIN (tools/tour_views_b2.json)

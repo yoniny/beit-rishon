@@ -13,8 +13,8 @@
        size). Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and code that uses them
        (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
     --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
-    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-body:#1c150f;
-    --tm-toast:rgba(42,32,22,.96);--tm-toast-line:rgba(201,168,76,.6);
+    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-edge:rgba(201,168,76,.7);--tm-body:#1c150f;
+    --tm-toast:rgba(42,32,22,.96);--tm-toast-line:rgba(201,168,76,.7);
     --color-primary:var(--tm-bar-gold);--color-on-primary:var(--tm-bar-on-gold);
     --color-secondary:#a09880;--color-on-secondary:#1a1800;
     --color-surface-container-high:var(--tm-bar);--color-surface-container-highest:#3a2c1f;
@@ -57,7 +57,7 @@
   /* the bar's buttons: one pill style for all of them (the presentation button is one of them); in a narrow window only their icons */
   header.topbar .tm-topbtn{
     display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
-    background:var(--tm-bar-btn);border:1px solid var(--color-primary);color:var(--tm-bar-ink);
+    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
     font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
   }
   header.topbar .tm-topbtn:hover,header.topbar .tm-topbtn.open{background:var(--color-primary);color:var(--color-on-primary)}
