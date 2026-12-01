@@ -1861,6 +1861,10 @@
         trim(k, i, t0, t1) { if (tau >= t0 && tau < t1) { const f = fig(k); f.st.pose = "trim"; f.st.lamp = i; f.st.t = tau - t0; f.st.tl = t1 - tau; } },
         face(k, yaw, t) { if (tau >= t) fig(k).st.yaw = yaw; },
         hide(k, t = 0) { if (tau >= t) fig(k).st.vis = false; },
+        // TAG_SRC_470 (the scan of 1.12.2026; the user's answer, 1.12.2026): the figures' tags carry no source brackets - as the labels on
+        // the model, the sources are in the card: the stage's source list (TAMID_DATA stages.*.refs; עירובין קד., שו״ע אורח חיים קכח, יב and
+        // תמיד ז, א added there for the three that were only in a tag); the 24 tags' words kept, their brackets taken out - where a bracket
+        // also named the reading (״ואחרים מסדרין״ - the Tiferet Yisrael's; the third pile - Rabbi Yose's), the name stays in the words
         tag(k, text, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.tag = text; },
         cloak(k, t0 = 0, t1 = 1e9) { if (tau >= t0 && tau < t1) fig(k).st.cloak = true; },   // NIGHT_SIT_305: wrapped in his cloak
         hold(k, p, hand, t) { if (tau >= t) Object.assign(P(p).st, { vis: true, fig: k, hand }); },
@@ -2138,7 +2142,7 @@
       a.hold("mem", "keys", "R", ts + 1.5);
       a.ramp("slab", 1, 0, ts + 1.8, ts + 2.5);
       a.fx("door", ts + 2.4);   // SOUND_211: the tablet back in its place
-      a.tag("mem", "מגביה את טבלת השיש בטבעת — המפתחות תחתיה (מידות א, ט)", ts, ts + 3);
+      a.tag("mem", "מגביה את טבלת השיש בטבעת — המפתחות תחתיה", ts, ts + 3);
       t0 = ts + 2.8;
       const mp = sp;
       a.walk("mem", [mp, ...byHearth(mp), [-18, -59.6]], t0, t0 + 1.4, { hold: true, yaw: 0 });
@@ -2209,9 +2213,9 @@
         const side = [W8.p[0] - Math.cos(W8.yaw) * 0.55 - Math.sin(W8.yaw) * 0.45, W8.p[1] + Math.sin(W8.yaw) * 0.55 - Math.cos(W8.yaw) * 0.45];
         a.go("b1", side, 9.0, 15.2, { yaw: faceTo(side, W8.p) });
         a.pose("b1", "support", 15.8, 19.6);
-        a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — ״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״, ״וחבירו מסייעו״ (זבחים יט:)", 9.6, 19.6);
+        a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — ״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״, ״וחבירו מסייעו״", 9.6, 19.6);
         a.tag("b1", "״וחבירו מסייעו״ — לרבי יוסי ברבי יהודה", 15.8, 19.6);
-      } else a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — יד ימין על רגל ימין ויד שמאל על רגל שמאל, שוחה ומקדש (זבחים יט:)", 9.6, 19.6);
+      } else a.tag("t", "מסובב את הגלגל ומעלה את הכיור; ואחר כך מקדש — יד ימין על רגל ימין ויד שמאל על רגל שמאל, שוחה ומקדש", 9.6, 19.6);
     };
     // KIYOR_A2 (the user's decision 83): THE TWELVE AT ONCE - "כדי שיהיו שנים עשר אחיו הכהנים העסוקין בתמיד מקדשין ידיהן ורגליהן בבת
     // אחת. תנא: שחרית במילואו — מקדש ידיו ורגליו מן העליון" (Yoma 37a, 107:888): s1 at the upper spout, s2..s12 at the eleven. In R. Yose
@@ -2234,10 +2238,10 @@
           a.go("b1", side, 0.4, 7.6, { yaw: faceTo(side, q.p) });   // KIDD_HELP_T_441: his face to the one he holds
           a.pose("b1", "support", 8.4, 15.4);
         }
-        a.tag("b1", "״וחבירו מסייעו״ (זבחים יט:) — לרבי יוסי ברבי יהודה", 8.6, 15.4);
-        a.tag("s4", "״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״ (זבחים יט:)", 8.6, 15.4);
+        a.tag("b1", "״וחבירו מסייעו״ — לרבי יוסי ברבי יהודה", 8.6, 15.4);
+        a.tag("s4", "״מניח שתי ידיו זו על גב זו, ועל גבי שתי רגליו זו על גבי זו״", 8.6, 15.4);
       }
-      a.tag("s1", "מן הדד העליון — ״שחרית במילואו מקדש ידיו ורגליו מן העליון״ (יומא לז.)", 8.6, 15.4);
+      a.tag("s1", "מן הדד העליון — ״שחרית במילואו מקדש ידיו ורגליו מן העליון״", 8.6, 15.4);
       a.tag("s6", "שנים עשר כהנים מקדשים בבת אחת", 8.6, 15.4);
     };
     SC.terumah = (a) => {
@@ -2313,7 +2317,7 @@
     SC.maarachah = (a) => {
       // SALT_A2 (the user's decision 51): before the wood goes up - "בוזקין מלח על גבי כבש בשביל שלא יחליקו" (Eruvin 104a, 105:3801), "בהולכת
       // עצים למערכה" (3807); the salt strewn on the ramp is the altar's own (40-altar.js SALT_A2) - here it is said
-      a.tag("t", "״בוזקין מלח על גבי כבש בשביל שלא יחליקו״ — בהולכת עצים למערכה (עירובין קד.)", 0.2, 3.6);
+      a.tag("t", "״בוזקין מלח על גבי כבש בשביל שלא יחליקו״ — בהולכת עצים למערכה", 0.2, 3.6);
       const tp = T_PYRE(), t0 = a.from("t", A(64.4, 33.4));
       a.walk("t", [t0, A(64.6, 42.3), A(60.9, 41.9)], 0.3, 2.0, { yaw: -HP });
       a.hold("t", "carryT", "R", 2.1);
@@ -2333,7 +2337,7 @@
       a.ramp("night", 1, 0, 10.4, 16.6);   // NIGHT_COALS_304: the great pyre laid - its logs come, the night's heap goes
       a.fx("wood", 10.4); a.fx("wood", 13.4);   // SOUND_211
       a.tag("b1", "אחיו הכהנים מעלים את העצים — ״החלו מעלין בגזרין״", 4.6, 10.2);
-      a.tag("t", "הזוכה בתרומת הדשן מסדר את המערכה הגדולה (יומא כב.)", 6.4, 17.5);
+      a.tag("t", "הזוכה בתרומת הדשן מסדר את המערכה הגדולה", 6.4, 17.5);
     };
     SC.maarachah2 = (a) => {
       a.walk("b1", [a.from("b1", A(BRO[0][0], BRO[0][1])), A(57.6, 8.6), A(50, 7.4), A(47.7, 5.6)], 0.5, 5, { yaw: -HP });
@@ -2341,11 +2345,11 @@
       a.pose("b1", "place", 5.5, 9); a.pose("b2", "place", 5.8, 9);
       a.ramp("l2", 0, 3, 6, 10);
       a.fx("wood", 6);   // SOUND_211
-      a.tag("b1", "המערכה השנייה, של קטורת — ״ואחרים מסדרין״ (תפארת ישראל)", 1.2, 9.2);
+      a.tag("b1", "המערכה השנייה, של קטורת — ״ואחרים מסדרין״, לתפארת ישראל", 1.2, 9.2);
       // the Rambam's way, for a few seconds: the winner himself comes over to the second pyre
       a.walk("t", [a.from("t", T_PYRE()), A(57.4, 9.6), A(51.4, 8.8), A(49.9, 6.6)], 9.2, 11.6, { yaw: -HP });
       a.pose("t", "place", 11.8, 13.4);
-      a.tag("t", "ולרמב״ם (תמידין ו, א) — הזוכה בתרומת הדשן מסדר גם את המערכה השנייה", 9.4, 15.6);
+      a.tag("t", "ולרמב״ם — הזוכה בתרומת הדשן מסדר גם את המערכה השנייה", 9.4, 15.6);
       // MAARACHOT2_211: the third arrangement, "לקיים מצות האש" (the Rambam, Temidin uMusafin 2:4; 344:19) - when the reading "מניין המערכות"
       // has three or four (40-altar.js ctx2.shared.maarachot; its logs at (46, -11) in the altar's frame burn all the while in the model)
       const MC = SH.maarachot;
@@ -2353,7 +2357,7 @@
         a.walk("b2", [A(47.7, 4.4), A(48.7, -2), A(48.9, -9.4)], 9.3, 11.2, { yaw: -HP });
         a.pose("b2", "place", 11.4, 13.6);
         a.fx("wood", 11.6);
-        a.tag("b2", "המערכה השלישית — לקיום האש (רבי יוסי, יומא ד, ו; רמב״ם תמידין ב, ד)", 11.2, 15.6);
+        a.tag("b2", "המערכה השלישית — לקיום האש, לרבי יוסי", 11.2, 15.6);
       }
     };
     SC.gezirin = (a) => {
@@ -2363,14 +2367,14 @@
       a.gone("carryT", 3.9);
       a.set("gz", 1, 4);
       a.fx("wood", 2.6);   // SOUND_211
-      a.tag("t", "שני גזרי עצים — בשחר כהן אחד מעלה אותם, הזוכה בתרומת הדשן (רמב״ם תמידין ב, ג)", 1.2, 5.2);
+      a.tag("t", "שני גזרי עצים — בשחר כהן אחד מעלה אותם, הזוכה בתרומת הדשן", 1.2, 5.2);
       // MAARACHOT2_211: "האברים והפדרים שלא נתאכלו מבערב, מחזירין אותן למערכה" (Tamid 2:5), and the kindling in the gaps (2:4)
       a.from("b3", A(BRO[2][0], BRO[2][1])); a.from("b4", A(BRO[3][0], BRO[3][1]));
       a.pose("b3", "place", 5.4, 7.2);
       for (let i = 0; i < 3; i++) a.fly("old" + (i + 1), oldAt("back", i), 5.5 + i * 0.35, 6.6 + i * 0.35, 0.8);
-      a.tag("b3", "״מחזירין אותן למערכה״ (תמיד ב, ה)", 5.3, 7.6);
+      a.tag("b3", "״מחזירין אותן למערכה״", 5.3, 7.6);
       [-2.9, 0, 2.9].forEach((dz, i) => { const q = V3(61.95, TOP + 3.32, ACZ + 4.5 + dz); a.put("kindle" + (i + 1), q[0], q[1], q[2], 7.6 + i * 0.3); });
-      a.tag("b4", "מציתין את האליתא — ״ורוח היה בין הגזרין״ (תמיד ב, ד)", 7.6, 9.6);
+      a.tag("b4", "מציתין את האליתא — ״ורוח היה בין הגזרין״", 7.6, 9.6);
       for (let i = 1; i <= 3; i++) a.gone("kindle" + i, 13.2);
       a.ramp("glow", 0, 1, 9.6, 13);
       a.fx("ignite", 10);
@@ -2403,7 +2407,7 @@
       a.at("tr1", 91.4, -2.2, HP, 8.6); a.at("tr2", 91.4, 2.2, HP, 8.6);
       a.hold("tr1", "tru1", "R", 8.6); a.hold("tr2", "tru2", "R", 8.6);
       for (const [t0, t1, fx] of [[9.6, 11.0, "tekia"], [11.3, 12.5, "tekiaShort"], [12.8, 14.2, "tekia"]]) { a.pose("tr1", "trumpet", t0, t1); a.pose("tr2", "trumpet", t0, t1); a.fx(fx, t0 + 0.1); }
-      a.tag("tr1", "שלש לפתיחת שערים — ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״ (ברטנורא סוכה ה, ה)", 9.4, 15.6);
+      a.tag("tr1", "שלש לפתיחת שערים — ״כשפותחים שערי העזרה היו תוקעים תקיעה תרועה תקיעה״", 9.4, 15.6);
     };
     SC.lamb = (a) => {
       // the lamb from its chamber - the south-west room of Beit HaMoked (30-courts.js, MOKED_WIDE_211: its doorway to the hall at x -25,
@@ -2571,7 +2575,7 @@
         }
       });
       a.put("salt", onRamp(4)[0] + 0.05, null, onRamp(4)[1], 0);   // SALT_RAMP_441: the layer under the limbs, from the stage before
-      a.tag("s5", "מולחים את האברים — ״ונתנום מחצי הכבש ולמטה במערבו, ומלחום״ (תמיד ד, ג)", 0.6, 11.5);
+      a.tag("s5", "מולחים את האברים — ״ונתנום מחצי הכבש ולמטה במערבו, ומלחום״", 0.6, 11.5);
     };
     SC.shema = (a) => {
       a.roofs();
@@ -2639,8 +2643,8 @@
       // TZOARIM_A2: the little ones behind them, on the ground of the court of Israel before the duchan's step (x 85.4), their heads at
       // the height of the Levites' legs, by the singers (their spots - model choices)
       [[-6.0, -1], [6.0, 1], [10.8, 1]].forEach(([z, sd], i) => a.walk(LEV_KIDS[i], [[98.4, sd * 1.2], [89.4, sd * 1.2], [85.45, z]], 10.2 + i * 0.3, 14.2 + i * 0.3, { yaw: HP }));   // LEVITES_EAST_A2
-      a.tag("y2", "צוערי הלויים — ״בארץ היו עומדין, וראשיהן מבין רגלי הלוים״ (ערכין ב, ו)", 14.4, 18);
-      a.tag("v6", "שנים עשר לויים — אומרים שירה בפה (רמב״ם כלי המקדש ג, ג)", 10, 14);
+      a.tag("y2", "צוערי הלויים — ״בארץ היו עומדין, וראשיהן מבין רגלי הלוים״", 14.4, 18);
+      a.tag("v6", "שנים עשר לויים — אומרים שירה בפה", 10, 14);
       a.tag("l3", "המנגנים בכלי שיר — אינם ממניין השנים עשר", 10.6, 14);
     };
     SC.teni = (a) => {
@@ -2721,7 +2725,7 @@
         a.hold(k, p, "R", 18.9);
       });
       for (const k of [...others, "s3", "s4", "mc", "f", "k"]) a.pose(k, "raise", 10, 18.5);
-      a.tag("s5", "״וחולקים אצבעותיהם... ה׳ אוירים״, ״תוך כפיהם כנגד הארץ״ (שו״ע או״ח קכח, יב)", 10.6, 18.5);   // BIRKAT_V_A2 (382:1024)
+      a.tag("s5", "״וחולקים אצבעותיהם... ה׳ אוירים״, ״תוך כפיהם כנגד הארץ״", 10.6, 18.5);   // BIRKAT_V_A2 (382:1024)
       // HP_TAMID_A2: Tamid 7:1 (88:38) "בזמן שכהן גדול נכנס להשתחוות, שלשה אוחזין בו, אחד בימינו, ואחד בשמאלו, ואחד באבנים טובות... נכנס
       // והשתחוה ויצא" - he goes into the heichal with three priests holding him (b1 at his right, b2 at his left, b3 before him by the
       // stones of the breastplate), bows and comes out; at the blessing he stands in the middle, his hands not above the tzitz - "חוץ מכהן
@@ -2734,8 +2738,8 @@
         a.walk("hp", [[-12, 0], [-6.2, 0], [2.6, 0], [8, 0], [15, 0], [20.9, 0]], 7.4, 10, { yaw: HP });
         [["b1", 7.6, 1.6], ["b2", 7.6, -1.6], ["b3", 7.6, 3.2]].forEach(([k, t, z]) => a.walk(k, [[-12, z * 0.6], [2.6, z * 0.6], [15, z], [20.9, z * 6]], t, 10.2, { yaw: HP }));
         a.pose("hp", "raiseHP", 10.4, 18.5);   // BIRKAT_V_A2: blessing, his hands not over the tzitz (until now "offer" - held before him)
-        a.tag("hp", "״בזמן שכהן גדול נכנס להשתחוות, שלשה אוחזין בו״ (תמיד ז, א)", 0.5, 7.2);
-        a.tag("hp", "״חוץ מכהן גדול שאינו מגביה את ידיו למעלה מן הציץ״ (תמיד ז, ב)", 10.4, 18.5);
+        a.tag("hp", "״בזמן שכהן גדול נכנס להשתחוות, שלשה אוחזין בו״", 0.5, 7.2);
+        a.tag("hp", "״חוץ מכהן גדול שאינו מגביה את ידיו למעלה מן הציץ״", 10.4, 18.5);
       }
       // SOUND_211: no chord for the blessing - the priests' words are a caption only (the user, 15.11.2026: speech in the captions)
     };
@@ -2764,8 +2768,8 @@
         a.walk("sg", up.map((q) => [q[0] - 1.1, q[1]]), 0, 4.6, { yaw: Math.PI });
         a.pose("sg", "greet", 2.2, 4.4);
         for (let i = 0; i < 3; i++) { const t = 5 + i * 5.0; a.pose("hp", "offer", t + 2.2, t + 2.5); a.pose("hp", "throw", t + 2.5, t + 3.1); }
-        a.tag("hp", "״בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו״ (תמיד ז, ג)", 0.4, 6);
-        a.tag("hp", "״הושיט לו הראשון הראש והרגל, וסמך עליהן וזרקן״ (תמיד ז, ג)", 6.2, 20);
+        a.tag("hp", "״בזמן שכהן גדול רוצה להקטיר, היה עולה בכבש והסגן בימינו״", 0.4, 6);
+        a.tag("hp", "״הושיט לו הראשון הראש והרגל, וסמך עליהן וזרקן״", 6.2, 20);
       }
       // PACE_215: the two of the meal and the cakes walk meanwhile to their places by their parts on the ramp (until 2.0.14 they ran
       // there in the first 3 s of the next stage)
@@ -2870,7 +2874,7 @@
       const BOW = [...REST, "b4", "s3", "s4", "mc", "f", "k"];
       for (const k of BOW) a.face(k, -HP, 20.9);
       for (const k of BOW) { a.pose(k, "prostrate", 21.6, 24.6); a.pose(k, "prostrate", 26.6, 29.6); }
-      a.tag("sg", "״הסגן עומד על הקרן והסודרים בידו״; ״הניף הסגן בסודרין״ (תמיד ז, ג)", 1, 18);
+      a.tag("sg", "״הסגן עומד על הקרן והסודרים בידו״; ״הניף הסגן בסודרין״", 1, 18);
       a.tag("ba", "בן ארזא — הצלצל", 12, 18);
       a.tag("s13", "הנסכים", 3, 18);
     };
