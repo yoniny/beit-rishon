@@ -582,7 +582,7 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-panel label.row .tm-src{font-size:10px;color:#b9ac82;flex-basis:100%;margin-right:19px;line-height:1.4}
 #tm-units{margin-top:8px;font-size:10.5px;line-height:1.5;color:#b9ad84}
 #tm-foot{margin-top:8px;font-size:10px;color:#9a8f6c;text-align:center}
-#tm-nav{position:fixed;bottom:14px;left:78px;z-index:30;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 96px);direction:ltr}
+#tm-nav{position:fixed;bottom:14px;left:90px;z-index:30;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 108px);direction:ltr}   /* NAV_ROW_470 (the scan of 1.12.2026): from 90 px (78 until now) - a wrapped row began inside the compass's circle (58 px scaled 1.25: to 84.5 px) */
 #tm-nav button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(201,168,76,.45);background:rgba(12,16,24,.75);color:#e8dcae;font-size:14px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);touch-action:none;user-select:none;-webkit-user-select:none}
 #tm-nav button:hover{background:rgba(201,168,76,.28)}
 #tm-nav button.on{background:rgba(201,168,76,.55);color:#14110a}
@@ -1683,6 +1683,7 @@ body.tm-measuring canvas{cursor:crosshair}
       };
       // the card's place: beside the panel's edge (right of the panel when it is shown, else at the window's edge), its top at the clicked
       // button's top, clamped so that it stays inside the window above the nav row; a phone uses the CSS bottom sheet (no inline top)
+      let xPlacing = false;   // DEMO_BAR_CARD_470: placeXCard and the bar's placeTop call each other once at most
       const placeXCard = () => {
         if (!xOpen) return;
         const W = window.innerWidth || 0, H = window.innerHeight || 0;
@@ -1692,10 +1693,11 @@ body.tm-measuring canvas{cursor:crosshair}
           xcard.style.left = "";
           xcard.style.top = "";
           xcard.style.width = "";
+          xcard.style.maxHeight = "";   // (DEMO_BAR_CARD_470 sets it in a wide window)
           let edge = H - 70;
-          for (const id of ["tm-nav", "tm-compass"]) {
+          for (const id of ["tm-nav", "tm-compass"].concat(ctx.shared.walkMode && ctx.shared.walkMode.on ? ["tm-walk-pad"] : [])) {   // WALK_CARD_470: in walk mode above the walker's pad too
             const el = document.getElementById(id);
-            const r = el && typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
+            const r = el && typeof el.getBoundingClientRect === "function" && el.style.display !== "none" ? el.getBoundingClientRect() : null;
             if (r && r.height && r.top < edge) edge = r.top;
           }
           xcard.style.bottom = (H - edge + (document.body.classList.contains("tm-measuring") ? 34 : 6)).toFixed(0) + "px";
@@ -1706,20 +1708,56 @@ body.tm-measuring canvas{cursor:crosshair}
         // the presentation's banner on the left (a card opened while it is paused) is never overlapped: the card narrows in a small window
         const tb = document.getElementById("tm-tour-box");
         const tr = tb && typeof tb.getBoundingClientRect === "function" ? tb.getBoundingClientRect() : null;
-        const atLeft = !(tr && tr.width);   // 1.0.1-L: every card at the window's left edge, so that the subject in the middle stays clear; beside the panel only while the presentation's banner holds the left
+        // WALK_CARD_470 (the scan of 1.12.2026: in walk mode the card lay on the walker's small picture - it is drawn into the canvas, so a card
+        // hides it whatever stands above - and on his pad): in walk mode the left is the walker's, as it is the banner's - the card stands
+        // beside the panel, narrowed so that it keeps off the small picture (or its button, in the view through his eyes)
+        let lr = tr && tr.width ? tr : null;
+        if (!lr && ctx.shared.walkMode && ctx.shared.walkMode.on) {
+          const pe = document.getElementById("tm-walk-pip"), pr = pe && pe.style.display !== "none" ? pe.getBoundingClientRect() : null;
+          if (pr && pr.width) lr = pr;
+        }
+        const atLeft = !lr;   // 1.0.1-L: every card at the window's left edge, so that the subject in the middle stays clear; beside the panel only while the presentation's banner (or the walker) holds the left
         xcard.style.left = atLeft ? "12px" : "";
         xcard.style.right = atLeft ? "auto" : rightGap + "px";
-        xcard.style.width = tr && tr.width ? Math.max(180, Math.min(340, W - rightGap - tr.right - 8)).toFixed(0) + "px" : "";
+        xcard.style.width = lr ? Math.max(180, Math.min(340, W - rightGap - lr.right - 8)).toFixed(0) + "px" : "";
         const barH = ui_barH();   // 1.0.2: 9 px below the bar, as #tm-panel (the old 56 sat flush against the 56 px bar)
         let top = barH + 9;
         if (!atLeft && xAnchor && xAnchor.isConnected !== false && typeof xAnchor.getBoundingClientRect === "function") {
           const r = xAnchor.getBoundingClientRect();
           if (r && r.height) top = r.top - 6;
         }
+        // NAV_ROW_470: the card's foot above the nav row's real top (it wraps to two rows in a narrow window; until now 64 px over the
+        // window's foot were kept, and the card beside the panel reached the row's upper line) - and, for a card at the left, the compass's
+        let foot = H - 64;
+        for (const id of atLeft ? ["tm-nav", "tm-compass"] : ["tm-nav"]) {
+          const el = document.getElementById(id), r = el && typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
+          if (r && r.height && r.top > H / 2) foot = Math.min(foot, r.top - 6);
+        }
+        xcard.style.maxHeight = "";
         const h = xcard.offsetHeight || 200;
-        top = Math.max(barH + 9, Math.min(H - h - 64, top));
+        top = Math.max(barH + 9, Math.min(foot - h, top));
+        // DEMO_BAR_CARD_470 (the scan of 1.12.2026: in a window of 800 - 1100 px the demonstration's buttons, in their row under the top bar at
+        // the left, lay on the card's ✕ and ▾ - the card could be neither closed nor folded while it ran): the buttons go to the card's right
+        // where there is room before the panel (90-entry.js placeTop - placed again here, at once); where there is none, the card stands
+        // below their row
+        let below = 0;
+        const db = document.getElementById("tm-dpause");
+        if (atLeft && db && db.style.display !== "none") {
+          const q = db.getBoundingClientRect();
+          if (q.width > 0 && q.top >= barH - 2 && q.top < barH + 40) {   // (in its row under the top bar - not in the top bar itself)
+            const room = (shown ? panel.getBoundingClientRect().left : W) - 8;
+            if (12 + xcard.offsetWidth + 8 + q.width > room) below = q.bottom + 6;
+          }
+        }
+        if (below > top) top = below;
         xcard.style.top = top.toFixed(0) + "px";
+        if (top + h > foot) xcard.style.maxHeight = Math.max(120, foot - top).toFixed(0) + "px";
+        if (!xPlacing && typeof ctx.shared.demoBarPlace === "function") { xPlacing = true; try { ctx.shared.demoBarPlace(); } catch (_) {} xPlacing = false; }
       };
+      ctx.shared.xcardPlace = () => { if (!xPlacing) { xPlacing = true; try { placeXCard(); } catch (_) {} xPlacing = false; } };   // DEMO_BAR_CARD_470 (90-entry.js placeTop)
+      // WALK_CARD_470: walk mode came or went, or the walker's view turned (90-entry.js) - the card to its side; on a phone the sheet folds to
+      // its title as the walk begins, so that the walker's pad is free
+      ctx.shared.xcardWalk = (on) => { if (on && xOpen && isPhone()) setXMin(true); ctx.shared.xcardPlace(); };
       const xcardClose = () => {
         if (!xOpen) return;
         xOpen = false;
@@ -4897,6 +4935,7 @@ body.tm-measuring canvas{cursor:crosshair}
           if (anyOn !== anyOnShown) {
             anyOnShown = anyOn;
             resetAllBtn.style.display = anyOn ? "inline-block" : "none";
+            placeXCard();   // NAV_ROW_470 (the scan of 1.12.2026): the pill can wrap the nav row to one more line - the phone's sheet stands above it again
           }
         };
         ctx.animated.push(() => frame(false));

@@ -1006,6 +1006,7 @@
     if (ent_wm.fig) ent_wm.fig.visible = ent_wm.on && ent_wm.view === "third";
     ent_walkerPipSize();
     ent_walkerCam(true);
+    if (ent_wm.on && ctx && ctx.shared && typeof ctx.shared.xcardPlace === "function") { try { ctx.shared.xcardPlace(); } catch (_) {} }   // WALK_CARD_470: the small picture's size changed
   }
   function ent_walkerCam(snap) {   // the eye: his own, or behind and above him (pulled in before a wall)
     const W = ent_wm, p = camera.position, q = controls.target, f = ent_wv.a, e = ent_wv.b;
@@ -1141,6 +1142,7 @@
     }
     try { document.documentElement.classList.toggle("tm-walk", on); } catch (_) {}
     if (ctx && ctx.shared && ctx.shared.walkMode) ctx.shared.walkMode.on = on;
+    if (ctx && ctx.shared && typeof ctx.shared.xcardWalk === "function") { try { ctx.shared.xcardWalk(on); } catch (_) {} }   // WALK_CARD_470: the open card off the walker's side
     //@@slot ent_walkModeSet
   }
   // VR_470 (the user, 1.12.2026: "צריך להתאים לVR"; "אולי ברירת מחדל כבוי - ורק עם הרשאה בתפריט מסך הבחירה נדלק"; "6. כן" - and where
@@ -1971,6 +1973,10 @@
       if (lR) lR.style.display = on ? "none" : "";
       for (const b of el.querySelectorAll("button")) b.style.fontSize = on ? "0.85em" : "";
     };
+    // DEMO_BAR_CARD_470: where the bar stands - "" (not shown), "dock" (in the top bar), "row" (in its row under it); a change places the card
+    // again (70-ui.js placeXCard: below the row where the row has no room beside it)
+    let rowWas = "";
+    const rowAt = (m) => { if (m === rowWas) return; rowWas = m; if (fnc(ctx.shared.xcardPlace)) ctx.shared.xcardPlace(); };
     const placeTop = () => {
       // BAR_TITLE_470 (the scan of 1.12.2026: in a window of 800 - 1100 px the demonstration's buttons lay over the house's title): the
       // title's group is div.tb-start (index.html) - a class, not an id; getElementById found nothing, and the free part at the right ran
@@ -1989,14 +1995,30 @@
           if (x1 - x0 < w) continue;
           el.style.background = "transparent"; el.style.boxShadow = "none"; el.style.padding = "0";
           el.style.left = Math.round(x0) + "px"; el.style.top = Math.round(r.top + (r.height - h) / 2) + "px"; el.style.bottom = "auto";
+          rowAt("dock");
           return true;
         }
       }
       // under the top bar, at its left (one row, on a dark ground - it lies over the picture)
       const h = el.offsetHeight || 28;
       el.style.background = "rgba(14,17,28,0.78)"; el.style.boxShadow = "0 0.1rem 0.5rem rgba(0,0,0,0.35)"; el.style.padding = "0.15rem 0.25rem";
-      el.style.left = Math.round(r.left + 8) + "px"; el.style.top = Math.round(r.bottom + 4) + "px"; el.style.bottom = "auto";
-      void h;
+      // DEMO_BAR_CARD_470 (the scan of 1.12.2026: in a window of 800 - 1100 px this row lay on the open card's ✕ and ▾ - the card could be
+      // neither closed nor folded while the demonstration ran, and a press there changed its speed): an explanation card at the left
+      // (#tm-xcard) - the row starts at the card's right when it fits before the panel (or the window's edge); where it does not, the card
+      // goes below the row (70-ui.js placeXCard)
+      let left = r.left + 8;
+      const xc = document.getElementById("tm-xcard");
+      if (xc && xc.style.display !== "none") {
+        const q = xc.getBoundingClientRect(), w = el.offsetWidth || 220;
+        if (q.width > 0 && q.left < left + w && q.top < r.bottom + 4 + h) {
+          const pn = document.getElementById("tm-panel"), pr = pn && pn.style.display !== "none" ? pn.getBoundingClientRect() : null;
+          const room = (pr && pr.width > 0 && pr.left > q.right ? pr.left : window.innerWidth) - 8;
+          if (q.right + 8 + w <= room) left = q.right + 8;
+          else if (fnc(ctx.shared.xcardPlace)) ctx.shared.xcardPlace();
+        }
+      }
+      el.style.left = Math.round(left) + "px"; el.style.top = Math.round(r.bottom + 4) + "px"; el.style.bottom = "auto";
+      rowAt("row");
       return true;
     };
     const place = () => {
@@ -2047,6 +2069,7 @@
         el.style.bottom = (bottom / R0).toFixed(3) + "rem";
       } catch (_) {}
     };
+    ctx.shared.demoBarPlace = () => { if (el && shown) place(); };   // DEMO_BAR_CARD_470: when a card is placed (70-ui.js placeXCard)
     // DEMO_BAR_N1: a stage forward or back. With a walk (most of the demonstrations: its captions are its stages) - to the start of the next
     // stage or of this one; without - 6 written seconds (the demonstration clock's ms: 6 x demoSlow x 1000), and "אחורה" near the start - from the start.
     // The demonstration runs on from there (one paused is resumed: the eye is to show the stage). The clock of the plugin jumps, and with it every
@@ -2076,7 +2099,7 @@
       const on = L.length > 0;
       if (on && !el) build();
       if (!el) return;
-      if (on !== shown) { el.style.display = on ? "flex" : "none"; shown = on; }
+      if (on !== shown) { el.style.display = on ? "flex" : "none"; shown = on; if (!on) rowAt(""); }   // DEMO_BAR_CARD_470: (gone - a card below its row comes back up)
       if (!on) { E.v = 0; E.last = 0; if (tm_clock.rate !== 1 && !tourOn()) tm_clock.setRate(1); return; }   // DEMO_CLOCK_N1: no demonstration - the real time
       place();   // DPAUSE_LEFT_300
       const any = L.some((d) => !isPaused(d));
