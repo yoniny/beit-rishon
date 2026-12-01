@@ -2445,7 +2445,12 @@
           options: [["off", "בלי", "המודל בלי דמות לקנה מידה."],
             ["on", "כהן לקנה מידה — 170 ס״מ", "**דמות לקנה מידה:** כהן אחד בבגדיו, וגובהו 170 ס״מ — גובה אדם ממוצע — באמה של 48 ס״מ: 3.54 אמות (כשלוש אמות ושלושה טפחים ורבע, בטפח של 8 ס״מ). בחירת מודל.\n**היכן הוא עומד:** על הרצפה, מעט מימין למה שמביטים בו, ופניו אל העין; כשהמבט זז — הוא הולך איתו. בחירת מודל.\n**לעניין המקום שאדם תופס** (עירובין מח.): ״וכמה תחתיו? גופו שלש אמות, ואמה כדי לפשוט ידיו ורגליו — דברי רבי מאיר״."]],
           current: "off",
-          onPick: (k) => { const F = ctx.shared.scaleFigure; if (F && typeof F.set === "function") F.set(k === "on"); }
+          onPick: (k) => { const F = ctx.shared.scaleFigure; if (F && typeof F.set === "function") F.set(k === "on"); },
+          // SCALE_SLIDE_470 (the scan of 1.12.2026, V-A-15 (2): on its slide in the presentation the figure stood where the slide before left
+          // the view - inside the closed house, behind the ulam's stone): the slide alone (tourFly, 75-tour.js) flies to the court before the
+          // ulam's steps, from the east, 20 amot from what one looks at; there the figure stands on the court's floor, a little to the right of
+          // it, seen whole, with the ulam's front behind him (he goes with the view, 58-ark.js). A chip clicked by hand keeps the view as it is
+          tourFly: () => fly([46.3, 11.4, -3.4], [27, 7.2, 0])
         });
         // HP_RISHON_A2 (fix-a2; the user's decision 70 b): a priest in his four garments and the high priest in his eight (58-ark.js)
         // HP_KIT_A2: the common priest's avnet in it - of wool and linen (Rebbi; the Rambam - the default) or of linen (Rabbi Elazar b. R.
