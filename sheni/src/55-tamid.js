@@ -4232,7 +4232,7 @@
         for (const [k, lab] of [["tk", "תנא קמא והרמב״ם"], ["ryose", "ר׳ יוסי בר׳ יהודה — וחבירו מסייעו"]]) {
           const b = document.createElement("button");
           b.type = "button"; b.textContent = lab; b.dataset.k = k;
-          Object.assign(b.style, { background: "rgba(201,168,76,0.16)", color: "#f4ead0", border: "1px solid rgba(201,168,76,0.55)", borderRadius: "0.45em", padding: "0.1em 0.6em", cursor: "pointer" });
+          Object.assign(b.style, { background: "rgba(201,168,76,0.16)", color: "#f4ead0", border: "1px solid var(--tm-ui-edge, rgba(201,168,76,0.7))", borderRadius: "0.45em", padding: "0.1em 0.6em", cursor: "pointer" });
           b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); TM.kidd = k; start(); });
           KD.chips.appendChild(b);
         }
@@ -4241,7 +4241,8 @@
         KD.cap = d;
         return d;
       };
-      const paintChips = () => { if (KD.chips) for (const b of KD.chips.children) b.style.background = b.dataset.k === TM.kidd ? "rgba(201,168,76,0.55)" : "rgba(201,168,76,0.16)"; };
+      // PALETTE_PIC_472: the reading that is on - solid gold with dark letters (as the approved picture's "on" chips, 70-ui.js --tm-ui-on)
+      const paintChips = () => { if (KD.chips) for (const b of KD.chips.children) { const on = b.dataset.k === TM.kidd; b.style.background = on ? "var(--tm-ui-on, #c9a84c)" : "rgba(201,168,76,0.16)"; b.style.color = on ? "var(--tm-ui-on-ink, #1a1200)" : "#f4ead0"; } };
       const stop = () => {
         if (!KD.run) return;
         KD.run = false;
