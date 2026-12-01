@@ -1094,7 +1094,7 @@
         p.copy(e);
         q.copy(e).addScaledVector(f, 12);
       } else {
-        if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 0.25);
+        if (snap || !Number.isFinite(p.x)) p.copy(want); else p.lerp(want, 1 - Math.exp(-Math.min(WALK_DT_MAX, ent_view.dt || 16.7) / 58));   // WALK_FPS_472: a quarter of the way in a frame of 60 a second, as before - by the time passed
         q.set(W.x + f.x * 7, eyeY - 0.9 + W.pitch * 6, W.z + f.z * 7);
       }
     }
@@ -1118,18 +1118,51 @@
     W.x = x; W.z = z; W.fy = fy;
     return moved;
   }
+  // WALK_CLIMB_472 (the user, 1.12.2026 19:33: "במתג העזרה הוא נתקע ליד כבש היסוד ולא מצליח לעלות עליו כדי להחלץ ממנו"): from the
+  // view "העזרה" of Beit Sheni he starts between the big ramp, the altar and the walk to the yesod (Rashi's, 40-altar.js) - a pocket closed
+  // on every side by faces over WALK_UP (the walk's kerbs at its low end stand 1.3 over the court). A face he is held against for a third
+  // of a second, its top up to WALK_CLIMB over his floor (two amot - a man's climb onto a ledge of about a metre), he climbs onto: the
+  // first floor 0.45 - 1.05 amot on the way he presses, with room over it for him (nothing at his chest or his eyes on the way there, no
+  // roof over it lower than his height). Higher faces stay walls. Returns true when he climbed
+  var WALK_CLIMB = 2;
+  function ent_walkerClimb(ux, uz) {
+    const W = ent_wm, list = ent_solids("floor"), ray = ent_wv.ray || (ent_wv.ray = new Raycaster()), o = ent_wv.o || (ent_wv.o = new Vector3()), u = ent_wv.u || (ent_wv.u = new Vector3());
+    const hit = (px, py, pz, dx, dy, dz, far) => { ray.set(o.set(px, py, pz), u.set(dx, dy, dz)); ray.near = 0; ray.far = far; try { return ent_intersect.first(ray, list); } catch (_) { return null; } };
+    for (const k of [0.45, 0.75, 1.05]) {
+      const x = W.x + ux * k, z = W.z + uz * k, y = ent_walkerFloor(x, z, W.fy + WALK_CLIMB + 0.1);
+      if (!Number.isFinite(y) || y <= W.fy + WALK_UP - 0.05 || y > W.fy + WALK_CLIMB + 0.05) continue;
+      if (hit(W.x, y + 1.3, W.z, ux, 0, uz, k + 0.2) || hit(W.x, y + W.eye - 0.2, W.z, ux, 0, uz, k + 0.2)) continue;   // a wall over the ledge
+      if (hit(x, y + 0.15, z, 0, 1, 0, W.eye + 0.3)) continue;   // a roof over it, under his head
+      W.x = x; W.z = z; W.fy = y;
+      return true;
+    }
+    return false;
+  }
+  // WALK_FPS_472 (the user, 1.12.2026 19:33: "מצב הליכה נהיה אטי להחריד! א"א ללכת אית כך"): a frame's step was cut at 50 ms - below 20
+  // frames a second (a large model, the small picture drawn too) he walked slower than his pace, and at 8 frames at 40% of it. Now up
+  // to 150 ms (the step is walked a third of an amah at a time all the same, ent_walkerMove): his pace in amot a second holds down to
+  // about 7 frames a second; the eye behind him follows by the time passed, not by the frame
+  var WALK_DT_MAX = 150;
   function ent_walkerStep() {   // every frame in walk mode (the animation loop, in place of ent_walkStep and the controls)
-    const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(50, ent_view.dt) / 1000;
+    const W = ent_wm, K = ent_walk, now = performance.now(), dt = Math.min(WALK_DT_MAX, ent_view.dt) / 1000;
     if (flyAnim || ent_load.loading) return;
     const fwd = (K.fwd || now < K.fwdTo ? 1 : 0) - (K.back || now < K.backTo ? 1 : 0), side = (K.right ? 1 : 0) - (K.left ? 1 : 0), turn = (W.turnR ? 1 : 0) - (W.turnL ? 1 : 0);
     if (turn) W.yaw -= turn * 1.9 * dt;
     const pace = W.run ? WALK_RUN : WALK_PACE;
     let moved = 0;
+    if (!(fwd || side)) W.pushT = 0;   // WALK_CLIMB_472
     if (fwd || side) {
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
       const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
       const L = d.length();
-      if (L > 1e-6) moved = ent_walkerMove(d.multiplyScalar((pace * dt) / L));
+      if (L > 1e-6) {
+        const ux = d.x / L, uz = d.z / L, want = pace * dt;   // WALK_CLIMB_472: the way he presses, before the walls turn it
+        moved = ent_walkerMove(d.multiplyScalar(want / L));
+        if (moved < want * 0.2) {   // held against a face
+          W.pushT = (W.pushT || 0) + dt * 1000;
+          if (W.pushT >= 330 && ent_walkerClimb(ux, uz)) { W.pushT = 0; moved = 0.45; }
+        } else W.pushT = 0;
+      }
     } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
       W.floorAt = now;
       const y = ent_walkerFloor(W.x, W.z, W.fy + WALK_UP);
@@ -2765,7 +2798,14 @@
     renderer.setViewport(x, y, R.w, R.h);
     renderer.autoClear = false;
     renderer.clear(true, true, false);
+    // WALK_FPS_472: the frame's own drawing has just brought the world's matrices and the sun's shadow up to date - the small picture
+    // draws with them as they are (not the whole scene walked again for its matrices, and for the shadow's casters)
+    const au = scene.matrixWorldAutoUpdate, sk = shc.skip;
+    scene.matrixWorldAutoUpdate = false;
+    shc.skip = true;
     try { renderer.render(scene, pc); } finally {
+      shc.skip = sk;
+      scene.matrixWorldAutoUpdate = au;
       renderer.autoClear = old;
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, R.W, R.H);
