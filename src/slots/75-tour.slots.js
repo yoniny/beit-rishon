@@ -471,7 +471,10 @@
 //@@begin isTamidRow
 //@@end isTamidRow
 //@@begin placeOwnFeat
-        if (!F || !fnc(F.on) || !fnc(F.isOn) || F.timed === false) return null;   // (an animation with its own end: the throne's slides)
+        // TOUR_SECTION_470 (the scan of 1.12.2026: the slides of "שיפוע רצפת הבית" and "קודש הקדשים — הדביר" showed the house closed - their
+        // places open the live section, an untimed feature, and every untimed feature was skipped here): of the untimed ones the two
+        // section views do what their button does, held while the slide shows (the slide's undo closes the section); the others as before
+        if (!F || !fnc(F.on) || !fnc(F.isOn) || (F.timed === false && !/^(houseSlopeView|devirSectionView)$/.test(String(F.key || "")))) return null;   // (an animation with its own end: the throne's slides)
 //@@end placeOwnFeat
 //@@begin placeSlide
           pf: placeOwnFeat(p), act: placeAct(p), actOnly: !!(placeAct(p) && !placeOwnCam(p)),   // 1.3.5 / 1.9.3
