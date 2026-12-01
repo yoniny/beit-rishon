@@ -2610,7 +2610,15 @@ body.tm-measuring canvas{cursor:crosshair}
         });
       }
       // ===== flying =====
-      const realFly = typeof ctx.flyTo === "function" ? ctx.flyTo : function() {
+      const realFly0 = typeof ctx.flyTo === "function" ? ctx.flyTo : function() {
+      };
+      // WALK_PLACE_471 (the user, 1.12.2026: in walk mode a place's button "נתקע"; "ב"): a flight asked for in walk mode - a place's or a
+      // view's button, a row's view - takes the walker there: the walk ends for the flight and starts again from its view (90-entry.js
+      // ent_walkFlyAway). What turns the walk off by itself first (the ulam's pill, "החזר הכל", the demonstrations) flies as before
+      const realFly = function(pos, tgt, dur, opts) {
+        const w = ctx.shared && ctx.shared.walkMode;
+        if (w && w.on && typeof w.flyAway === "function") return w.flyAway(pos, tgt, dur, opts);
+        return realFly0(pos, tgt, dur, opts);
       };
       const fly = function(pos, tgt, dur, opts) {   // ULAM_PILL_470: opts (ctx.flyTo's - { look: true }: the flight ends turning in place)
         //@@slot fly
@@ -4246,9 +4254,21 @@ body.tm-measuring canvas{cursor:crosshair}
           vb.textContent = "🥽";
           vb.style.display = "none";
           tip(vb, "מציאות מדומה (ניסיוני): עומדים בתוך המודל במקום שבו עומדת דמות ההליכה, בגובה העיניים של המשקפת. המקל השמאלי — הליכה על הרצפה, המקל הימני — סיבוב. היציאה — מן המשקפת. ההרשאה — במתג שבמסך הבחירה.");
-          vb.addEventListener("click", () => { const V = ctx.shared.vr; if (V && typeof V.start === "function") V.start().catch(() => {}); });
+          // VR_BTN_471 (the user, 1.12.2026: "איפה כפתור הVR"; "1. ב"): the button stands whenever the choice screen's switch allows VR -
+          // until now only where the browser found a headset, so with none connected it never showed; a press with no headset says so
+          vb.addEventListener("click", () => {
+            const V = ctx.shared.vr;
+            if (!V || typeof V.check !== "function") return;
+            V.check().then((ok) => {
+              if (!ok) {
+                tmToast(navigator.xr ? "מציאות מדומה: לא נמצאה משקפת מציאות מדומה מחוברת למחשב. יש לחבר משקפת, לפתוח את התוכנה שלה, וללחוץ שוב על 🥽." : "מציאות מדומה: הדפדפן הזה אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ״לצפייה בלי אוצריא״, בכרום או באדג׳, עם משקפת מחוברת למחשב.");
+                return;
+              }
+              V.start().then((on) => { if (!on) tmToast("מציאות מדומה: המשקפת לא נפתחה. יש לבדוק שהתוכנה של המשקפת פתוחה, ולנסות שוב."); }, () => {});
+            }, () => {});
+          });
           nav.appendChild(vb);
-          const vrShow = () => { const V = ctx.shared.vr; if (!V || !V.allowed()) { vb.style.display = "none"; return; } V.check().then((ok) => { vb.style.display = ok ? "" : "none"; }, () => { vb.style.display = "none"; }); };
+          const vrShow = () => { const V = ctx.shared.vr; vb.style.display = V && V.allowed() ? "" : "none"; };
           setTimeout(vrShow, 1200);
           window.addEventListener("storage", (e) => { if (!e || !e.key || e.key === "tm.vr.allow") vrShow(); });
           window.addEventListener("focus", vrShow);

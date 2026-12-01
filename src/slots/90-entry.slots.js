@@ -132,7 +132,7 @@
   var ENT_AX = [30, 0], ENT_BX = [103, 510];   // the axis of the site, in x / z: the inner court's middle and the forest house's (model choice)
 //@@end ent_view
 //@@begin set
-      walkMode: { on: false, set: (on) => ent_walkModeSet(on) },                                    // 1.2.9
+      walkMode: { on: false, set: (on) => ent_walkModeSet(on), flyAway: (p, t, d, o) => ent_walkFlyAway(p, t, d, o) },   // WALK_PLACE_471: flyAway                                    // 1.2.9
       walkPipRect: () => ent_walkerPipRect(),   // WALK_PIP_470: the walker's small picture - the pills keep off it
       section: { on: false, axis: "z", v: 0, set: (on, axis, v) => ent_sectionSet(on, axis, v) },   // 1.2.9
 //@@end set

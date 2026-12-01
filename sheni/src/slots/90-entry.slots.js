@@ -132,7 +132,7 @@
   var ENT_AX = [-110, 82.5], ENT_BX = [320, 82.5];   // 1.2.0 (Second Temple): the axis of the site = the Temple Mount's middle line (z 82.5), west to east (model choice)
 //@@end ent_view
 //@@begin set
-      walkMode: { on: false, set: (on) => ent_walkModeSet(on) },                                    // 1.6.0
+      walkMode: { on: false, set: (on) => ent_walkModeSet(on), flyAway: (p, t, d, o) => ent_walkFlyAway(p, t, d, o) },   // WALK_PLACE_471: flyAway                                    // 1.6.0
       walkPipRect: () => ent_walkerPipRect(),   // WALK_PIP_470: the walker's small picture - the pills keep off it
       section: { on: false, axis: "z", v: 0, set: (on, axis, v) => ent_sectionSet(on, axis, v) },   // 1.6.0
 //@@end set

@@ -447,6 +447,7 @@
   function cam_flyStop() {   // CAM_219 (2): the user takes the view in a flight - it ends where it is (ctx.camFlyStop)
     if (!flyAnim) return false;
     flyAnim = null;
+    ent_wm.resume = false;   // WALK_PLACE_471
     cam_killInertia();
     cam_decide();
     return true;
@@ -911,7 +912,7 @@
   // first view, on the desert by the mount's wall. The walker's place, floor, eye and heading (ent_wm) are what a VR session stands on.
   // The walker's form, the eye's height and the pace - model choices.
   var ent_wm = { on: false, locked: false, eye: 3.3, view: "third", x: 0, z: 0, fy: 0, ey: 0, yaw: 0, pitch: -0.08, walked: 0,
-    fig: null, cone: null, pipCam: null, pipEl: null, drag: null, turnL: false, turnR: false, run: false, legs: null, arms: null };
+    fig: null, cone: null, pipCam: null, pipEl: null, drag: null, turnL: false, turnR: false, run: false, legs: null, arms: null, resume: false };
   var WALK_PACE = 6, WALK_RUN = 15, WALK_UP = 1.2;
   var ent_wv = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3() };
   function ent_walkerFloor(x, z, from) { const y = cam_floorY({ x, y: from, z }, ent_solids("floor")); return Number.isFinite(y) ? y : NaN; }
@@ -926,6 +927,23 @@
   function ent_walkerFig() {   // a man in a plain robe and a head covering, facing +z; his eye at ent_wm.eye; noPick - no ray, no click
     if (ent_wm.fig) return ent_wm.fig;
     const g = new Group(); g.name = "tm-walker";
+    // WALKER_LEVI_471 (the user, 1.12.2026 17:34: "האדם תעשה אותו כדוג' לוי (דמות יפה - לא לכתוב במה חדש)"): the walker is one of the
+    // model's own Levites - the people kit's standing figure (shared/frag/people-kit.js, kind "levi": the robe, the face, the beard and
+    // the head covering of the Levites by the Shiloach and on the platform), its size a little above theirs (1.57 for their 1.4: his eyes at the walk's 3.3 amot - a man of about 1.70 m);
+    // one figure, so its parts do not swing - he sways a little as he walks (ent_walkerStep). The old plain figure only where the kit is not
+    let levi = null;
+    try { if (typeof tm_people === "function") { tm_people(ctx).crowd(g, [[0, 0, 0]], { y: 0, s: 1.57, pose: "stand", kind: "levi", robe: 0xe9e3d3, tone: () => 2, exact: true, name: "tm-walker-levi" }); levi = g.children.length ? g : null; } } catch (e) { console.warn("[walk] the Levite figure:", e && e.message); levi = null; }
+    if (levi) {
+      const cone = new Mesh(new ConeGeometry(1.15, 4.2, 24, 1, true), new MeshBasicMaterial({ color: 0xffd25a, transparent: true, opacity: 0.16, depthWrite: false, side: DoubleSide }));
+      cone.geometry.translate(0, -2.1, 0); cone.geometry.rotateX(-Math.PI / 2); cone.userData.noPick = true; cone.renderOrder = 6;
+      const conePiv = new Group(); conePiv.position.set(0, 3.15, 0.2); conePiv.add(cone); g.add(conePiv);
+      ent_wm.fig = g; ent_wm.cone = conePiv; ent_wm.legs = []; ent_wm.arms = [];
+      g.userData.noPickTree = true;
+      g.traverse((o) => { o.userData.noPick = true; });
+      g.visible = false;
+      scene.add(g);
+      return g;
+    }
     const robe = new MeshStandardMaterial({ color: 0xe9e2d0, roughness: 0.85 }), band = new MeshStandardMaterial({ color: 0x3a5f9a, roughness: 0.7 });
     const skin = new MeshStandardMaterial({ color: 0xc89b7b, roughness: 0.8 }), cap = new MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.8 });
     const add = (geo, mat, x, y, z, parent) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.userData.noPick = true; (parent || g).add(m); return m; };
@@ -1128,14 +1146,27 @@
       g.rotation.y = W.yaw;
       W.walked += moved;
       const sw = moved > 1e-5 ? Math.sin(W.walked * 2.6) * 0.5 : 0;
-      W.legs[0].rotation.x = sw; W.legs[1].rotation.x = -sw; W.arms[0].rotation.x = -sw * 0.7; W.arms[1].rotation.x = sw * 0.7;
+      if (W.legs && W.legs.length === 2) { W.legs[0].rotation.x = sw; W.legs[1].rotation.x = -sw; W.arms[0].rotation.x = -sw * 0.7; W.arms[1].rotation.x = sw * 0.7; g.rotation.z = 0; }
+      else g.rotation.z = sw * 0.04;   // WALKER_LEVI_471: one figure - a slight sway from side to side with each step
       W.cone.rotation.x = -W.pitch;
     }
     ent_walkerCam(false);
     if (moved > 0 || turn) cam_decideSoon(400);
   }
+  // WALK_PLACE_471 (the user, 1.12.2026 17:34: "אחרי שאני הולך איתו ולוחץ על מתג אחר הוא נתקע"; 17:38, "ב" - the walker goes to the
+  // place, and the walk goes on from there): a place's or a view's button pressed in walk mode flew to its view, and at the flight's end
+  // the walker took the eye back at once - the view "stuck" on him where he was. Now the walk ends for the flight, and at its end it
+  // starts again from that view: the walker on the floor before the place looked at, as when the walk is started from a view (below).
+  // A flight the user stops himself (a drag) does not start it again. ctx.shared.walkMode.flyAway (70-ui.js fly, in walk mode)
+  function ent_walkFlyAway(pos, target, dur, opts) {
+    const was = ent_wm.on;
+    if (was) ent_walkModeSet(false);
+    flyTo(pos, target, dur, opts);
+    ent_wm.resume = was;
+  }
   function ent_walkModeSet(on) {
     on = !!on;
+    ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
     if (on === ent_wm.on) return;
     ent_wm.on = on;
     const p = camera.position, q = controls.target;
@@ -1229,8 +1260,8 @@
   // along walls - as the walker), the right stick turns by 30 degrees. Leaving VR - back to the screen as it was. Untested on a headset here.
   var ent_xr = { on: false, rig: null, session: null, supported: null, snapT: 0, camParent: null, camPos: new Vector3(), camQuat: new Quaternion(), tgt: new Vector3(), near: 0.1 };
   function ent_vrAllowed() { try { return localStorage.getItem("tm.vr.allow") === "1"; } catch (_) { return false; } }
-  function ent_vrCheck() {   // the browser's answer, asked once
-    if (ent_xr.supported !== null) return Promise.resolve(ent_xr.supported);
+  function ent_vrCheck() {   // the browser's answer - asked again until it is "yes" (VR_BTN_471: a headset connected after the first press is found)
+    if (ent_xr.supported === true) return Promise.resolve(true);
     const xr = navigator.xr;
     if (!xr || typeof xr.isSessionSupported !== "function") { ent_xr.supported = false; return Promise.resolve(false); }
     return xr.isSessionSupported("immersive-vr").then((ok) => (ent_xr.supported = !!ok), () => (ent_xr.supported = false));
@@ -1822,7 +1853,9 @@
       // bounce is never drawn, whatever is asked; "צל רך בפינות" (GTAO) stays. The GI code stays in 85-hq.js, idle.
       hq: { get ao() { return ent_hq.S.ao; }, get gi() { return false; }, giReady: false, set: (aoOn) => ent_hq.set(aoOn, false), get freed() { return ent_hq.freed; } }   // HQ_302; GI_OFF_303; HQ_FREE_R16: freed - for the tests
     },
-    flyTo,
+    // WALK_PLACE_471: a module's own flight in walk mode (a row's view flown by the module itself - the slaughterhouse's layouts) takes
+    // the walker there too, as the UI's flights do (70-ui.js fly)
+    flyTo: (p, t, d, o) => (ent_wm.on ? ent_walkFlyAway(p, t, d, o) : flyTo(p, t, d, o)),
     raycast: ent_intersect,
     camIndoors: cam_indoors,   // 1.2.0: mode "look" - 70-ui.js's nav buttons and keys turn in place
     camPass: cam_pass,         // 1.2.0: indoors the fade loop of 70-ui.js lets the eye see through the buildings' walls and ceilings
@@ -2895,6 +2928,7 @@
         cam_killInertia();   // CAM_219 (2): nothing of an input in the flight goes on after it
         if (lk) cam.lookForce = true;   // ULAM_PILL_470 (cam_decide's slot: "look" while it holds - until the next flight)
         cam_decide();   // 1.2.0
+        if (ent_wm.resume) { ent_wm.resume = false; if (!ent_idle.busy) { try { ent_walkModeSet(true); } catch (e) { console.warn("[walk] again after the flight:", e && e.message); } } }   // WALK_PLACE_471 (not while a demonstration or the presentation runs - DEMO_WALK_OFF_441)
         // 1.0.4: a thing to orbit round only when the flight ends under a roof (the menorot, the ulam's tables); a view from outside (Yachin and Boaz from the
         // court, 15.9 amot, its target before the ulam) stays as it was
       }
