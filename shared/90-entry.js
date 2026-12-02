@@ -1163,18 +1163,359 @@
     camera.lookAt(q);
   }
   function ent_walkerDir(out, pitch) { const cp = Math.cos(pitch || 0); return out.set(Math.sin(ent_wm.yaw) * cp, Math.sin(pitch || 0), Math.cos(ent_wm.yaw) * cp); }
+  // ===== WALK_BIG_212 + WALK_HOP_212 (branch walk-big-objects on wip-4.7.2, 2.12.2026; the user: "תגדיר למצב הליכה שאם הוא נתקע בחפץ
+  // הוא לא יכול לדלג עליו. רק תחשוב בחפץ מאוד גדול, בסדר? לא חפץ קטן."): what stands across the walker's way is measured, and its size
+  // decides. ent_walkWall stays THE wall test (two level rays along the middle of the way, WALK_WALL_441); these come after it.
+  // (1) HIS BODY'S WIDTH (WALK_BIG_212, ent_walkerSide, called by ent_walkerMove after ent_walkWall): the middle rays alone let him walk in
+  //     between the oxen of Solomon's Sea and on under its basin, through the frame of a laver's stand (מכונה), into the edge of Yachin,
+  //     and up over the base of the Second House's menorah. Now also level rays WALK_BODY to either side of the way (at the heights
+  //     ent_walkWall casts, 1.3 and the eye less 0.2) and at the chest (2.4, the middle too), and where he would stand a ray down from his
+  //     head (ent_walkerClear, the floor loop): a table's top or a lamp between those heights stops him. A face the middle ray at the same height
+  //     already met (the same mesh, about as far) is left to ent_walkWall - a door, a lintel, a step are its own decisions; door leaves
+  //     (userData.walkDoor) are never met here; a face within WALK_UP of the floor before it is a step, as there. What stops him: he walks
+  //     along its face, or stands (as at a wall).
+  // (2) THE SIZE, when he is held against a face (the push of WALK_CLIMB_472 - a third of a second - in ent_walkerStep): first
+  //     ent_walkerClimb, as before - a ledge he can stand on (1.2 - 2 amot with room over it: a ramp's kerb, a platform, a low table)
+  //     is climbed onto. Only when there is none, ent_walkerHop: a face that ent_walkWall itself stopped him at (never a door - its leaves
+  //     are not in the wall test, a low lintel is ducked under there), met head on (within 60 degrees), is measured beyond it - rays down
+  //     every sixth of an amah, across his width, to where his own floor comes again (ent_walkerHopPlan). A SMALL object - its top no more
+  //     than WALK_HOP_H over his floor, his floor again (within WALK_UP of it, and on for his body's length) no more than WALK_HOP_D beyond
+  //     its face, room for his body over it and where he comes down (no wall, no ceiling, no lintel) - is HOPPED over (ent_walkerHopStep):
+  //     up, across, and down on the floor beyond, in less than a second; the keys wait. Anything else is VERY LARGE: no hop - it stays a
+  //     wall (taller, deeper, no floor beyond within the hop - the edge of a drop, a parapet over the void - or no room over it).
+  // (3) Steps and ramps up to WALK_UP are climbed exactly as before. The list is the walk's floor list (ent_solids("floor")): the figures
+  //     and the demonstrations' props are not in it, as before; no very large object stood outside it (checked in both houses).
+  // (4) The rays of one step look only at the solids near him (ent_walkNear, WALK_FAST_212): a large mesh with nothing at his heights
+  //     around him - the terrain under a court, 96,800 triangles - is left out of them.
+  // The body's width, the hop's limits, its height over the object and its timing - model choices. VR: a hop under way ends there too
+  // (ent_xrStep); a hop begins only from the push, as the climb (VR has neither).
+  var WALK_BODY = 0.3, WALK_HOP_H = 3, WALK_HOP_D = 2.5, WALK_HOP_CLR = 0.25, WALK_HOP_ANG = 0.5, WALK_CHEST = 2.4;
+  var ent_wb = { B: new Box3(), o: new Vector3(), u: new Vector3(), n: new Vector3(), m: new Matrix4(), ray: null, list: [], no: { key: "", until: 0 } };
+  var ent_wbAccept = (h) => !(h && h.object && h.object.userData && h.object.userData.walkDoor);   // (a door leaf is not his to meet)
+  // WALK_FAST_212: a coarse grid of a large mesh (6,000 triangles and more, not instanced) - per cell of 8 amot (more for a very wide
+  // mesh: at most 40,000 cells) the lowest and the highest point of its triangles there; built once, anew when the mesh moved or its
+  // geometry changed
+  var ent_wgrid = new WeakMap();
+  function ent_walkGrid(o) {
+    const g = o.geometry, pa = g && g.attributes && g.attributes.position;
+    if (!o.isMesh || o.isInstancedMesh || !pa || pa.isInterleavedBufferAttribute) return null;
+    const ix = g.index, n = ix ? ix.count : pa.count;
+    if (n < 18000) return null;
+    const e = o.matrixWorld.elements;
+    let G = ent_wgrid.get(o);
+    if (G && G.pa === pa && G.ver === pa.version && G.iv === (ix ? ix.version : -1)) {
+      let same = true;
+      for (let i = 0; i < 16; i++) if (G.e[i] !== e[i]) { same = false; break; }
+      if (same) return G;
+    }
+    const P = new Float32Array(pa.count * 3);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+      const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wy = e[1] * x + e[5] * y + e[9] * z + e[13], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+      P[i * 3] = wx; P[i * 3 + 1] = wy; P[i * 3 + 2] = wz;
+      if (wx < x0) x0 = wx; if (wx > x1) x1 = wx; if (wz < z0) z0 = wz; if (wz > z1) z1 = wz;
+    }
+    if (!Number.isFinite(x0 + x1 + z0 + z1)) return null;
+    let cs = 8;
+    while (((x1 - x0) / cs + 1) * ((z1 - z0) / cs + 1) > 40000) cs *= 2;
+    const nx = Math.floor((x1 - x0) / cs) + 1, nz = Math.floor((z1 - z0) / cs) + 1;
+    const lo = new Float32Array(nx * nz).fill(Infinity), hi = new Float32Array(nx * nz).fill(-Infinity);
+    for (let t = 0; t + 2 < n; t += 3) {
+      const a = (ix ? ix.getX(t) : t) * 3, b = (ix ? ix.getX(t + 1) : t + 1) * 3, c = (ix ? ix.getX(t + 2) : t + 2) * 3;
+      const ya = Math.min(P[a + 1], P[b + 1], P[c + 1]), yb = Math.max(P[a + 1], P[b + 1], P[c + 1]);
+      const i0 = Math.floor((Math.min(P[a], P[b], P[c]) - x0) / cs), i1 = Math.floor((Math.max(P[a], P[b], P[c]) - x0) / cs);
+      const j0 = Math.floor((Math.min(P[a + 2], P[b + 2], P[c + 2]) - z0) / cs), j1 = Math.floor((Math.max(P[a + 2], P[b + 2], P[c + 2]) - z0) / cs);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * nz + j; if (ya < lo[k]) lo[k] = ya; if (yb > hi[k]) hi[k] = yb; }
+    }
+    G = { pa, ver: pa.version, iv: ix ? ix.version : -1, e: Float64Array.from(e), x0, z0, cs, nx, nz, lo, hi };
+    ent_wgrid.set(o, G);
+    return G;
+  }
+  function ent_walkGridMeets(G, B) {   // has the mesh anything within B's heights over B's cells?
+    const i0 = Math.max(0, Math.floor((B.min.x - G.x0) / G.cs)), i1 = Math.min(G.nx - 1, Math.floor((B.max.x - G.x0) / G.cs));
+    const j0 = Math.max(0, Math.floor((B.min.z - G.z0) / G.cs)), j1 = Math.min(G.nz - 1, Math.floor((B.max.z - G.z0) / G.cs));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * G.nz + j; if (G.lo[k] <= B.max.y && G.hi[k] >= B.min.y) return true; }
+    return false;
+  }
+  function ent_walkNear(list, B) {   // the solids of the list that a ray inside the box B can meet
+    const out = typeof ent_intersect.near === "function" ? ent_intersect.near(list, B) : list.slice();
+    let k = 0;
+    for (let i = 0; i < out.length; i++) {
+      let G = null;
+      try { G = ent_walkGrid(out[i]); } catch (_) { G = null; }
+      if (!G || ent_walkGridMeets(G, B)) out[k++] = out[i];
+    }
+    out.length = k;
+    return out;
+  }
+  // the near solids around the walker (every ray below stays inside this box)
+  function ent_walkerNear(x, z, fy, len) {
+    const R = len + 2 * WALK_BODY + WALK_HOP_D + 2, B = ent_wb.B;
+    B.min.set(x - R, fy - WALK_UP - 0.6, z - R);
+    B.max.set(x + R, fy + WALK_HOP_H + 4.4, z + R);
+    ent_wb.list = ent_walkNear(ent_solids("floor"), B);
+  }
+  function ent_wbCast(ox, oy, oz, dx, dy, dz, far) {   // the first solid on the ray (the near list), or null
+    const ray = ent_wb.ray || (ent_wb.ray = new Raycaster());
+    ray.camera = camera;
+    ray.set(ent_wb.o.set(ox, oy, oz), ent_wb.u.set(dx, dy, dz));
+    ray.near = 0;
+    ray.far = far;
+    try { return ent_intersect.first(ray, ent_wb.list, ent_wbAccept); } catch (_) { return null; }
+  }
+  // the level face of a hit, toward him (an instance's own turn counted); out.y = 0, unit - or a zero vector for a flat face
+  function ent_walkerNormal(hit, ux, uz, out) {
+    if (hit && hit.face && hit.object) {
+      out.copy(hit.face.normal);
+      if (hit.object.isInstancedMesh && hit.instanceId != null) { hit.object.getMatrixAt(hit.instanceId, ent_wb.m); ent_wb.m.premultiply(hit.object.matrixWorld); out.transformDirection(ent_wb.m); }
+      else out.transformDirection(hit.object.matrixWorld);
+    } else out.set(-ux, 0, -uz);
+    out.y = 0;
+    const nl = out.length();
+    if (nl < 0.3) return out.set(0, 0, 0);
+    out.divideScalar(nl);
+    if (ux * out.x + uz * out.z > 0) out.negate();   // (a face seen from its back)
+    return out;
+  }
+  // is a face hit at (its point) a step - the floor before it within WALK_UP under it?
+  function ent_walkerStepFace(hit, fy, ux, uz) {
+    const y = hit.point.y, f = ent_wbCast(hit.point.x - ux * 0.05, y + 0.01, hit.point.z - uz * 0.05, 0, -1, 0, y - (fy - WALK_UP - 0.6));
+    return !!(f && y - f.point.y <= WALK_UP);
+  }
+  // (x, z) on his floor fy - is the space of his body clear there, from a step over the floor up to his head (his eye as it is now, and a
+  // little - a lower eye, a lower head)?
+  // (WALK_DOOR_480's low doorway: under the lintel by a door, where ent_walkWall lets him stoop through - ent_walkDuck - these rays let him too)
+  function ent_wbDuck(hit, fy) { return !!(hit && hit.point.y > fy + 1.3 && typeof ent_walkDuck === "function" && ent_walkDuck(hit.point)); }
+  function ent_walkerClearHit(x, z, fy) { const top = ent_wm.eye + 0.15, h = ent_wbCast(x, fy + top, z, 0, -1, 0, top - WALK_UP - 0.05); return ent_wbDuck(h, fy) ? null : h; }
+  function ent_walkerClear(x, z, fy) { return !ent_walkerClearHit(x, z, fy); }
+  // WALK_BIG_212: the faces ent_walkWall's middle rays do not meet, within l (and a third of an amah) along (ux, uz): { hit, d } or null.
+  // all: the middle rays too (a face anywhere across his width - the push's face, the way along a face)
+  function ent_walkerSide(x, z, fy, eyeH, ux, uz, l, all) {
+    const px = -uz, pz = ux, far = l + 0.33;
+    let best = null, bd = Infinity;
+    for (const h of [1.3, WALK_CHEST, Math.max(1.3, eyeH - 0.2)]) {
+      const mid = ent_wbCast(x, fy + h, z, ux, 0, uz, far);
+      const cand = all || h === WALK_CHEST ? [mid] : [];
+      for (const o of [-WALK_BODY, WALK_BODY]) {
+        const hit = ent_wbCast(x + px * o, fy + h, z + pz * o, ux, 0, uz, far);
+        if (!hit) continue;
+        if (!all && h !== WALK_CHEST && mid && mid.object === hit.object && Math.abs(mid.distance - hit.distance) < 0.5) continue;   // ent_walkWall's own face
+        hit.side = o;
+        cand.push(hit);
+      }
+      for (const hit of cand) {
+        if (!hit || hit.distance >= bd || ent_walkerStepFace(hit, fy, ux, uz) || ent_wbDuck(hit, fy)) continue;
+        best = hit; bd = hit.distance;
+      }
+      if (mid && mid === best) best.side = 0;
+    }
+    if (all && bd > l + 0.21) {   // a flat face in his body's space just before him (a table's top)
+      const s = l + 0.21, hit = ent_walkerClearHit(x + ux * s, z + uz * s, fy);
+      if (hit) { best = hit; bd = s; }
+    }
+    return best ? { hit: best, d: bd } : null;
+  }
+  // after ent_walkWall (ent_walkerMove): the step d against the faces only his body's width meets - turned along the face, or cut
+  function ent_walkerBody(d, eyeH) {
+    const W = ent_wm, len = d.length();
+    if (len < 1e-6) return;
+    const ux = d.x / len, uz = d.z / len, f = ent_walkerSide(W.x, W.z, W.fy, eyeH, ux, uz, len, false);
+    if (!f) return;
+    const n = ent_walkerNormal(f.hit, ux, uz, ent_wb.n);
+    d.set(0, 0, 0);
+    W.bodyStop = { x: f.hit.point.x, z: f.hit.point.z, y: f.hit.point.y, d: f.d };   // (for the push: a kerb met at his side is stepped over - ent_walkerHop)
+    if (n.lengthSq() < 0.5) return;
+    const dot = ux * n.x + uz * n.z, sx = (ux - n.x * dot) * len, sz = (uz - n.z * dot) * len, sl = Math.hypot(sx, sz);
+    if (sl >= len * 0.15) {
+      const g = ent_walkerSide(W.x, W.z, W.fy, eyeH, sx / sl, sz / sl, sl, true);
+      if (!g) { d.set(sx, 0, sz); return; }
+      W.bodyStop = { x: g.hit.point.x, z: g.hit.point.z, y: g.hit.point.y, d: g.d, ux: sx / sl, uz: sz / sl };   // (the way along is barred too: by a kerb?)
+    }
+    // a corner at one side only (the jamb of a door he is not quite in the middle of, the edge of a pillar): he slips aside, away from it
+    const o = f.hit.side || 0;
+    if (!o) return;
+    const qx = (uz * Math.sign(o)), qz = (-ux * Math.sign(o));   // (away from the side that met it)
+    if (!ent_walkerSide(W.x, W.z, W.fy, eyeH, qx, qz, len, true)) d.set(qx * len, 0, qz * len);
+  }
+  // the face ent_walkWall's middle rays meet on the way (ux, uz) within l (and a third of an amah) - at 1.3 and at the eye less 0.2,
+  // not a step: { hit, d } or null
+  function ent_walkerWallFace(x, z, fy, eyeH, ux, uz, l) {
+    let best = null;
+    for (const h of [1.3, Math.max(1.3, eyeH - 0.2)]) {
+      const hit = ent_wbCast(x, fy + h, z, ux, 0, uz, l + 0.33);
+      if (!hit || (best && hit.distance >= best.distance) || ent_walkerStepFace(hit, fy, ux, uz)) continue;
+      best = hit;
+    }
+    return best ? { hit: best, d: best.distance } : null;
+  }
+  // WALK_HOP_212: held against a face on the way (ux, uz) - the push of ent_walkerStep, after ent_walkerClimb found no ledge to stand on:
+  // only a face that ent_walkWall itself stopped him at (W.wallStop, ent_walkerMove - never a door: its leaves are not in the wall test,
+  // and a low lintel is ducked under there) is measured; a small object there is hopped over (the hop begins; true); a very large one,
+  // or none, false - he stays where he is, as at a wall
+  function ent_walkerHop(ux, uz) {
+    const W = ent_wm;
+    if (W.hop) return true;
+    if (!W.wallStop && !W.floorStop && !W.bodyStop) return false;
+    ent_walkerNear(W.x, W.z, W.fy, 0.4);
+    let f = W.wallStop ? ent_walkerWallFace(W.x, W.z, W.fy, W.eye, ux, uz, 0.4) : null;
+    // WALK_RIM_212: stopped by his body's rays or by the floor loop, not by the wall test - only a rim just over a step (a walk's kerb) is
+    // stepped over from there (ent_walkerHopPlan1, rimOnly); anything else is not measured (so a door is never hopped)
+    const F = f ? null : W.floorStop || W.bodyStop;
+    if (F) f = { hit: { point: new Vector3(F.x, F.y, F.z), object: null, face: null }, d: Math.max(0.05, (F.d != null ? F.d : Math.hypot(F.x - W.x, F.z - W.z)) - 0.33), floor: true };
+    if (!f) return false;
+    if (F && F.ux != null) { ux = F.ux; uz = F.uz; }   // (a kerb across the way along a face: over it, that way)
+    const n = ent_walkerNormal(f.hit, ux, uz, ent_wb.n);
+    if (n.lengthSq() > 0.5 && -(ux * n.x + uz * n.z) < WALK_HOP_ANG) return false;   // not head on: along it, not over it
+    const hop = ent_walkerHopPlan(W.x, W.z, W.fy, ux, uz, f);
+    if (!hop) return false;
+    hop.px = W.x; hop.pz = W.z;
+    W.hop = hop;
+    return true;
+  }
+  // WALK_LONG_212 (the user, 2.12.2026: a long, low barrier like the soreg counts as very large - one passes only through its openings):
+  // the barrier he is held at, followed along its face at its own height (rays down, a quarter of an amah apart, from the highest hop to a
+  // step over his floor; a gap of up to half an amah - a lattice - does not end it): if it goes on WALK_HOP_W or more to one of his sides,
+  // it is long - very large, no hop. A rim just over a step (no higher than WALK_RIM over his floor, no deeper than half an amah - the
+  // kerb of the walk to the yesod) is not a barrier: he steps over it. Both lengths - model choices
+  var WALK_HOP_W = 4.5, WALK_RIM = 1.55;
+  function ent_walkerLong(fy, hit, ux, uz, depth, top0) {
+    const n = ent_walkerNormal(hit, ux, uz, ent_wb.n2 || (ent_wb.n2 = new Vector3()));
+    const nx = n.lengthSq() > 0.5 ? n.x : -ux, nz = n.lengthSq() > 0.5 ? n.z : -uz, tx = -nz, tz = nx, h = Math.max(0.05, depth / 2);
+    const cx = hit.point.x - nx * h, cz = hit.point.z - nz * h;
+    for (const sg of [1, -1]) {
+      let run = 0, gap = 0;
+      for (let k = 0.25; k <= WALK_HOP_W + 1e-6; k += 0.25) {
+        if (ent_wbCast(cx + tx * k * sg, top0 + 0.05, cz + tz * k * sg, 0, -1, 0, top0 + 0.05 - (fy + WALK_UP))) { run = k; gap = 0; }
+        else if ((gap += 0.25) > 0.5) break;
+      }
+      if (run >= WALK_HOP_W - 0.01) return true;
+    }
+    return false;
+  }
+  // is what stands at f (its face f.d before him) a small object to hop over? the hop, or null (very large)
+  function ent_walkerHopPlan(x, z, fy, ux, uz, f) {
+    const now = performance.now(), h0 = f.hit;
+    const key = (h0.object ? h0.object.id : 0) + ":" + (h0.faceIndex == null ? -1 : h0.faceIndex) + ":" + (h0.instanceId == null ? -1 : h0.instanceId) + ":" +
+      Math.round(x * 4) + ":" + Math.round(z * 4) + ":" + Math.round(fy * 4) + ":" + Math.round(Math.atan2(ux, uz) * 8);
+    if (ent_wb.no.key === key && now < ent_wb.no.until) return null;   // (the same face, the same place: "no" a moment ago)
+    const plan = ent_walkerHopPlan1(x, z, fy, ux, uz, f);
+    if (!plan) { ent_wb.no.key = key; ent_wb.no.until = now + 300; }
+    return plan;
+  }
+  function ent_walkerHopPlan1(x, z, fy, ux, uz, f) {
+    const px = -uz, pz = ux, top0 = fy + WALK_HOP_H, SIDES = [0, -WALK_BODY, WALK_BODY];
+    let s0 = f.d;
+    // taller than the highest hop: the face goes on over it (one level ray a side - the usual answer at a wall)
+    for (const o of SIDES) if (ent_wbCast(x + px * o, top0 + 0.1, z + pz * o, ux, 0, uz, s0 + 0.6)) return null;
+    // beyond the face, every sixth of an amah across his width: the highest surface down from top0 - its top, and his floor again
+    const down = (s) => {
+      let y = -Infinity;
+      for (const o of SIDES) {
+        const h = ent_wbCast(x + ux * s + px * o, top0 + 0.05, z + uz * s + pz * o, 0, -1, 0, WALK_HOP_H + WALK_UP + 0.25);
+        if (!h) return NaN;   // nothing within a step under his floor: a drop
+        if (h.point.y > y) y = h.point.y;
+      }
+      return y;
+    };
+    const floorish = (y) => Number.isFinite(y) && y <= fy + WALK_UP && y >= fy - WALK_UP;
+    let top = Math.min(f.hit.point.y, top0), edge = -1, ly = NaN, seen = !f.floor;   // (the face's own height: the object is at least that high)
+    for (let s = s0 + 0.02; s <= s0 + WALK_HOP_D + 0.33; s += 1 / 6) {
+      const y = down(s);
+      if (!Number.isFinite(y) || y < fy - WALK_UP) return null;   // a drop or a pit inside it: no hop over the edge
+      if (floorish(y) && seen) {   // his floor again - and on for his body's length (to where he comes down, and his body's front there)
+        const y1 = down(s + 0.33), y2 = down(s + 0.66), y3 = down(s + 1);
+        if (floorish(y1) && floorish(y2) && floorish(y3) && Math.abs(y1 - y) <= WALK_UP && Math.abs(y2 - y1) <= WALK_UP && Math.abs(y3 - y2) <= WALK_UP) { edge = s; ly = y2; break; }
+        continue;
+      }
+      if (floorish(y)) continue;   // (his floor still, before the rim that stopped him)
+      if (!seen) { seen = true; s0 = s - 0.02; }
+      if (y > top) top = y;
+    }
+    if (edge < 0 || !(top > fy + WALK_UP) || top > top0 + 0.06 || edge - s0 > WALK_HOP_D + 0.12) return null;   // deeper than WALK_HOP_D (or nothing to hop over)
+    // its own parts over the top the rays down found (a post at a corner, a rim at its very face): level rays across his width, a quarter
+    // of an amah higher each time, to the first height clear over all of it
+    for (let k = 0; k < 20; k++) {
+      let met = false;
+      for (const o of SIDES) if (ent_wbCast(x + px * o, top + 0.1, z + pz * o, ux, 0, uz, edge + 0.1)) { met = true; break; }
+      if (!met) break;
+      top += 0.25;
+      if (top > top0 + 0.06) return null;   // taller than the highest hop
+    }
+    // WALK_LONG_212: a long barrier is very large, however low - except a rim just over a step (a walk's kerb), which he steps over
+    const rim = top <= fy + WALK_RIM && edge - s0 <= 0.5;
+    if (!rim && (f.floor || ent_walkerLong(fy, f.hit, ux, uz, edge - s0, top0))) return null;
+    const A = top + WALK_HOP_CLR, sL = edge + 0.66, lx = x + ux * sL, lz = z + uz * sL;
+    // room for his body: over his head as he rises and where he comes down, over the object, and before him where he lands
+    if (ent_wbCast(x, fy + 3.4, z, 0, 1, 0, A - fy + 0.25)) return null;
+    if (ent_wbCast(lx, ly + 3.4, lz, 0, 1, 0, A - ly + 0.25)) return null;
+    for (const h of [0.1, 1.2, 2.4, 3.5]) if (ent_wbCast(x, A + h, z, ux, 0, uz, sL + WALK_BODY)) return null;
+    for (const o of [-WALK_BODY, WALK_BODY]) if (ent_wbCast(x + px * o, A + 0.1, z + pz * o, ux, 0, uz, sL + WALK_BODY)) return null;
+    for (const h of [1.3, 2.4, 3.45]) if (ent_wbCast(lx, ly + h, lz, ux, 0, uz, WALK_BODY + 0.05)) return null;
+    if (!ent_walkerClear(lx, lz, ly)) return null;
+    const a = Math.max(0.12, s0 - WALK_BODY * 0.6), b = Math.max(a + 0.05, edge + WALK_BODY * 0.6);
+    return { x0: x, z0: z, y0: fy, ux, uz, a, b, D: sL, y1: ly, A, t: 0, T: 0.45 + sL / 8 + 0.05 * (A - Math.min(fy, ly)) };
+  }
+  // WALK_RIM_212 (the user's report: stuck by the walk to the yesod in the azara - its kerbs stand a hair over a step, 1.25 - 1.35 amot
+  // over the court): a thin rim a little over a step (up to WALK_RIM over his floor) is stepped over at once, as a kerb is, when his floor
+  // (a step from his own) goes on within half an amah beyond it and his body has room there; anything wider or higher stays as it was
+  function ent_walkerRim(sx, sz, fy, d) {
+    const L = d.length();
+    if (!(L > 1e-6)) return null;
+    for (const e of [0.17, 0.34, 0.5]) {
+      const rx = sx + (d.x / L) * e, rz = sz + (d.z / L) * e, ry = ent_walkerFloor(rx, rz, fy + WALK_UP);
+      if (Number.isFinite(ry) && ry <= fy + WALK_UP + 0.05 && ry >= fy - WALK_UP && ent_walkerClear(rx, rz, ry)) return { x: rx, z: rz, y: ry };
+    }
+    return null;
+  }
+  // WALK_HOP_212: the hop under way, dt seconds on - level along the way (slow, fast, slow), the feet up to A over the object and down on
+  // the floor beyond; the eye with them. A hop whose walker was put elsewhere meanwhile (walk mode begun anew, a flight's walk) is
+  // dropped. Returns the level way moved
+  function ent_walkerHopStep(dt) {
+    const W = ent_wm, H = W.hop;
+    if (!H) return 0;
+    if (Math.hypot(W.x - H.px, W.z - H.pz) > 0.01) { W.hop = null; return 0; }
+    H.t = Math.min(H.T, H.t + Math.max(0, dt));
+    const k = H.t / H.T, s = H.D * (k - Math.sin(2 * Math.PI * k) / (2 * Math.PI));
+    let y;
+    if (s <= H.a) y = H.y0 + (H.A - H.y0) * Math.sin((Math.PI / 2) * (s / H.a));
+    else if (s <= H.b) y = H.A + 0.12 * Math.sin((Math.PI * (s - H.a)) / (H.b - H.a));
+    else y = H.A + (H.y1 - H.A) * (1 - Math.cos((Math.PI / 2) * Math.min(1, (s - H.b) / Math.max(1e-3, H.D - H.b))));
+    const nx = H.x0 + H.ux * s, nz = H.z0 + H.uz * s, moved = Math.hypot(nx - W.x, nz - W.z);
+    W.x = H.px = nx; W.z = H.pz = nz;
+    if (k >= 1) { y = H.y1; W.hop = null; W.floorAt = performance.now(); }
+    W.fy = y;
+    W.ey = y + W.eye;
+    return moved;
+  }
   // the walker's step d (a level displacement, changed here): the walls (a face higher than WALK_UP over the floor before it) turn it
   // along them or stop it (WALK_WALL_441); then the floor, a third of an amah at a time - a step up to WALK_UP is climbed, any drop is
   // gone down, no floor (the void) stops him. Returns the way walked (walk mode and VR)
   function ent_walkerMove(d) {
     const W = ent_wm;
     cam_wf.fy = W.fy;
+    const dx0 = d.x, dz0 = d.z;
     ent_walkWall(ent_wv.d.set(W.x, W.fy + W.eye, W.z), d);
+    W.wallStop = (dx0 !== 0 || dz0 !== 0) && (d.x !== dx0 || d.z !== dz0);   // WALK_HOP_212: the wall test stopped or turned this step
+    W.bodyStop = null;
+    ent_walkerNear(W.x, W.z, W.fy, d.length());   // WALK_BIG_212: the rays of his body's width - after the wall test
+    ent_walkerBody(d, W.eye);
     const n = Math.max(1, Math.ceil(d.length() / 0.33));
     let x = W.x, z = W.z, fy = W.fy, moved = 0;
+    W.floorStop = null;   // WALK_HOP_212: what stopped him in the floor (a kerb, a rim) - for the push's measuring (ent_walkerHop)
     for (let i = 1; i <= n; i++) {
-      const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n, y = ent_walkerFloor(sx, sz, fy + WALK_UP);
-      if (!Number.isFinite(y) || y > fy + WALK_UP + 0.05) break;
+      const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n;
+      // WALK_BIG_212: a table's top or a rim in his body's space there (where he already stands in one - a start inside a stair - he may walk out)
+      let ch = ent_walkerClearHit(sx, sz, fy);
+      if (ch && !ent_walkerClear(x, z, fy)) ch = null;
+      const y = ent_walkerFloor(sx, sz, fy + WALK_UP);
+      if (ch || (Number.isFinite(y) && y > fy + WALK_UP + 0.05)) {
+        const ry = ch ? ch.point.y : y, r = ry <= fy + WALK_RIM ? ent_walkerRim(sx, sz, fy, d) : null;
+        if (r) { moved += Math.hypot(r.x - x, r.z - z); x = r.x; z = r.z; fy = r.y; break; }   // WALK_RIM_212: over a kerb
+        W.floorStop = { x: sx, z: sz, y: ry };   // (for the push's measuring, ent_walkerHop)
+        break;
+      }
+      if (!Number.isFinite(y)) break;
       moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
     }
     W.x = x; W.z = z; W.fy = fy;
@@ -1213,7 +1554,8 @@
     const pace = W.run ? WALK_RUN : WALK_PACE;
     let moved = 0;
     if (!(fwd || side)) W.pushT = 0;   // WALK_CLIMB_472
-    if (fwd || side) {
+    if (W.hop) moved = ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way carries him (the keys wait)
+    else if (fwd || side) {
       const f = ent_walkerDir(ent_wv.a, 0), r = ent_wv.b.set(-f.z, 0, f.x);
       const d = ent_wv.c.set(f.x * fwd + r.x * side, 0, f.z * fwd + r.z * side);
       const L = d.length();
@@ -1222,7 +1564,7 @@
         moved = ent_walkerMove(d.multiplyScalar(want / L));
         if (moved < want * 0.2) {   // held against a face
           W.pushT = (W.pushT || 0) + dt * 1000;
-          if (W.pushT >= 330 && ent_walkerClimb(ux, uz)) { W.pushT = 0; moved = 0.45; }
+          if (W.pushT >= 330 && (ent_walkerClimb(ux, uz) || ent_walkerHop(ux, uz))) { W.pushT = 0; moved = 0.45; }   // WALK_HOP_212: no ledge to climb - a small object is hopped over
         } else W.pushT = 0;
       }
     } else if (now - (W.floorAt || 0) > 400) {   // standing: the floor under him taken again now and then (a door opened, a floor shown)
@@ -1433,7 +1775,8 @@
     }
     const now = performance.now(), dt = Math.min(50, ent_view.dt) / 1000;
     if (Math.abs(turn) > 0.7 && now - ent_xr.snapT > 350) { ent_xr.snapT = now; ent_wm.yaw -= Math.sign(turn) * (Math.PI / 6); }
-    if (Math.hypot(mx, mz) > 0.15) {
+    if (ent_wm.hop) ent_walkerHopStep(dt);   // WALK_HOP_212: a hop under way ends in VR too
+    else if (Math.hypot(mx, mz) > 0.15) {
       const head = renderer.xr.getCamera(), f = ent_wv.a;
       head.getWorldDirection(f); f.y = 0;
       if (f.lengthSq() > 1e-6) {
@@ -3279,6 +3622,7 @@
   window.__ctx = ctx;
   window.__ent360 = { idle: ent_idle, cam, decide: cam_decide, roofed: ent_roofed, solids: ent_solids, floorY: cam_floorY, lift: ent_lift, lookEnd: cam_lookEnd,
     wm: ent_wm, sol: ent_sol, walkerFloor: ent_walkerFloor, walkerStep: ent_walkerStep, view: ent_view };   // 1.2.0: for the headless tests (WALK_DOOR_480: the walker, his lists, his frame's step)
+  window.__ent360.walkHop = () => ({ x: ent_wm.x, z: ent_wm.z, fy: ent_wm.fy, hop: !!ent_wm.hop, wallStop: !!ent_wm.wallStop });   // WALK_HOP_212: for the headless tests
   window.__renderer = renderer;
   window.__shc = shc;   // SHADOW_CACHE_302: QA (frames walked, maps drawn)
   window.__hq = ent_hq;   // HQ_302: QA
