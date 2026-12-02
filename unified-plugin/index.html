@@ -7,46 +7,55 @@
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --color-primary:#c9a84c;--color-on-primary:#1a1200;
-    --color-surface-container-high:#171f37;--color-surface-container-highest:#1a1e30;
-    --color-surface:#0a0e1a;--color-on-surface:#e8e8e8;--color-on-surface-variant:#b8b4a6;
-    --color-surface-container:#121826;--color-outline:#2a2a3a;
-    --color-primary-subtle:rgba(201,168,76,.12);
+    /* PALETTE_B_472 (the user, 1.12.2026 20:23: "הכל עובר לדוגמא ב" - warm dark stone-brown with gold, "like a museum hall in the
+       evening"): the plugin's own colours, the same in every theme of Otzaria - the two bars too (until 4.7.1 they took the theme's
+       colours, and the boxes were navy). The theme's typography still applies (applyTheme, below: its fonts and its reading size).
+       Otzaria's names (--color-*) hold the same palette: the store's design check asks for them, and a house's code that uses them
+       (90-entry.js: the demonstration's buttons in the top bar) gets the bar's colours. */
+    --tm-bar:#2f241a;--tm-bar-ink:#f0e4c8;--tm-bar-dim:#c4b28c;--tm-bar-line:#4a3a29;--tm-bar-btn:rgba(201,168,76,.14);
+    --tm-bar-gold:#c9a84c;--tm-bar-on-gold:#1a1200;--tm-bar-edge:rgba(201,168,76,.7);--tm-bar-knob:#5a4733;--tm-body:#1c150f;
+    --color-primary:var(--tm-bar-gold);--color-on-primary:var(--tm-bar-on-gold);
+    --color-surface-container-high:var(--tm-bar);--color-surface-container-highest:#3a2c1f;
+    --color-surface:var(--tm-body);--color-on-surface:var(--tm-bar-ink);--color-on-surface-variant:var(--tm-bar-dim);
+    --color-surface-container:#251c14;--color-outline:var(--tm-bar-line);
+    --color-primary-subtle:var(--tm-bar-btn);
     --font-main:'Frank Ruhl Libre','David',serif;--font-ui:'Segoe UI',Arial,sans-serif;--font-size-base:18px;--line-height:1.5;
     --radius-md:12px;--radius-lg:16px;--radius-pill:999px;
     --topbar-h:56px;
-    /* the choice screen's own colours: it is a night picture, and what stands on it keeps its colours in every theme of Otzaria (the
-       bar above it follows the theme). They are variables, as the store's design check asks (DESIGN_GUIDE.md: no literal colours in
-       the rules; 11.11.2026 - the store refused the update because of them). */
-    --tm-night:#0a0e1a;--tm-title:#f6e7bf;--tm-gold:#f6d77f;
-    --tm-ink:#f3ead2;--tm-ink-soft:#e6dcc0;--tm-ink-dim:#cbbf9c;--tm-ink-note:#efe6cc;
-    --tm-card:rgba(12,16,32,.78);--tm-card-note:rgba(12,16,32,.94);--tm-card-msg:rgba(12,16,32,.95);--tm-card-hover:rgba(201,168,76,.24);
-    --tm-shade-title:rgba(0,0,0,.85);--tm-shade-card:rgba(0,0,0,.45);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(0,0,0,.6);
+    /* the choice screen's own colours: an evening picture (palette ב), and what stands on it. They are variables, as the store's design
+       check asks (DESIGN_GUIDE.md: no literal colours in the rules; 11.11.2026 - the store refused the update because of them). */
+    --tm-night:#160f0a;--tm-title:#f8e6bc;--tm-gold:#f2d48a;
+    --tm-ink:#f0e4c8;--tm-ink-soft:#e0d0ae;--tm-ink-dim:#c4b28c;--tm-ink-note:#f0e4c8;
+    --tm-card:rgba(42,32,22,.80);--tm-card-note:rgba(42,32,22,.95);--tm-card-msg:rgba(42,32,22,.95);--tm-card-hover:rgba(201,168,76,.26);
+    --tm-shade-title:rgba(0,0,0,.8);--tm-shade-card:rgba(8,5,2,.5);--tm-shade-hover:rgba(0,0,0,.55);--tm-shade-note:rgba(8,5,2,.5);
   }
   @media(max-width:600px){:root{--topbar-h:44px}}
   html,body{width:100%;height:100%;overflow:hidden;font-family:var(--font-main);font-size:var(--font-size-base);line-height:var(--line-height);direction:rtl}
-  html,body{background:var(--color-surface);color:var(--color-on-surface)}
+  html,body{background:var(--tm-body);color:var(--tm-bar-ink)}
 
   /* the choice screen: its own bar (as the houses' bar), the picture of the house, two big buttons */
   #home{position:fixed;inset:0;z-index:2;transition:opacity .25s}
   #home.off{opacity:0;pointer-events:none}
   header.topbar{
     position:absolute;top:0;left:0;right:0;z-index:3;height:var(--topbar-h);
-    background:var(--color-surface-container-high);border-bottom:1px solid var(--color-outline);
-    box-shadow:0 1px 0 var(--color-primary-subtle);
+    background:var(--tm-bar);border-bottom:1px solid var(--tm-bar-line);
+    box-shadow:0 1px 0 var(--tm-bar-btn);
     padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
     font-family:var(--font-ui);user-select:none
   }
-  header.topbar .title{font-size:16px;font-weight:600;color:var(--color-on-surface);white-space:nowrap}
-  header.topbar #version{font-size:12px;color:var(--color-on-surface-variant);white-space:nowrap;opacity:.9}
+  header.topbar .title{min-width:0;font-size:16px;font-weight:600;color:var(--tm-bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.topbar #version{font-size:12px;color:var(--tm-bar-dim);white-space:nowrap;opacity:.9}
   #scene{position:absolute;top:var(--topbar-h);left:0;right:0;bottom:0;overflow:hidden;background:var(--tm-night)}
   #scene > svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   #pick{
     position:absolute;left:0;right:0;bottom:6%;z-index:2;
     display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 16px
   }
+  /* PICK_FIT_472 (the scan of 4.7.1: in a window of 800 x 600 with Otzaria's reading size 36 the heading "בית המקדש" rose under the top
+     bar - the block grows upward from its foot): its letters follow the reading size, but none is larger than a share of the window's
+     height (vh) - at the usual sizes nothing changes, in a short window with big letters the block fits under the bar */
   #pick h1{
-    font-family:var(--font-main);font-weight:700;font-size:2.1rem;line-height:1.2;color:var(--tm-title);
+    font-family:var(--font-main);font-weight:700;font-size:min(2.1rem,7vh);line-height:1.2;color:var(--tm-title);
     text-shadow:0 2px 14px var(--tm-shade-title)
   }
   #pick .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
@@ -58,20 +67,74 @@
     font-family:var(--font-main);transition:background .15s,transform .15s,box-shadow .15s
   }
   .house:hover,.house:focus-visible{background:var(--tm-card-hover);transform:translateY(-2px);box-shadow:0 14px 34px var(--tm-shade-hover);outline:none}
-  .house .name{font-size:1.65rem;font-weight:700;color:var(--tm-gold);line-height:1.15}
-  .house .sub{font-size:1rem;color:var(--tm-ink-soft);line-height:1.35}
-  .house .back{font-family:var(--font-ui);font-size:0.78rem;color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
+  .house .name{font-size:min(1.65rem,5.2vh);font-weight:700;color:var(--tm-gold);line-height:1.15}
+  .house .sub{font-size:min(1rem,3.4vh);color:var(--tm-ink-soft);line-height:1.35}
+  .house .back{font-family:var(--font-ui);font-size:min(0.78rem,2.6vh);color:var(--tm-ink-dim);opacity:0;transition:opacity .2s}
   .house.visited .back{opacity:1}
-  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:1.12rem;line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
-  #rights b{font-size:1.45rem;font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
-  @media(max-width:640px){#rights{font-size:.98rem}#rights b{font-size:1.2rem}}
+  #rights{margin:2px 0 0;padding:8px 18px;border-radius:var(--radius-lg);font-family:var(--font-main);font-size:min(1.12rem,3.6vh);line-height:1.4;color:var(--tm-ink);background:var(--tm-card);border:1.5px solid var(--color-primary);text-align:center;box-shadow:0 6px 20px var(--tm-shade-card)}
+  #rights b{font-size:min(1.45rem,4.6vh);font-weight:800;color:var(--tm-gold);margin-inline-end:6px}
+  @media(max-width:640px){#rights{font-size:min(.98rem,3.6vh)}#rights b{font-size:min(1.2rem,4.6vh)}}
   #rights{cursor:pointer}
   #rights:hover,#rights:focus-visible{background:var(--tm-card-hover);outline:none}
   #lic{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-main);font-size:min(0.95rem,3.2vh,4vw);line-height:1.65}
   #lic[hidden]{display:none}
-  header.topbar .tb-l{display:flex;align-items:center;gap:10px}
-  #news-btn{font-family:var(--font-ui);font-size:0.82rem;font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
-  #news-btn:hover,#news-btn:focus-visible{filter:brightness(1.12);outline:none}
+  /* BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the switch of the VR and, in the one-file
+     HTML, the update check stand in this bar, at its left beside "מה חדש" and the version - always in sight (until 4.7.1: in the bar at
+     the foot of the screen). The bar keeps one line of a fixed size, as the houses' bar (DESIGN_GUIDE.md: px only in a top bar's
+     selector): Otzaria's reading size does not grow it (the button "מה חדש" grows with it up to 15 px). A narrower window gets shorter
+     labels, then signs only (their full names stay in their titles). */
+  header.topbar .tb-l{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  header.topbar .tb-l .grp{display:flex;align-items:center}
+  header.topbar .tb-l .grp[hidden]{display:none}
+  header.topbar #news-btn{font-family:var(--font-ui);font-size:min(0.82rem,15px);font-weight:600;padding:4px 14px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
+  header.topbar #news-btn:hover,header.topbar #news-btn:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar .ls,header.topbar .lm{display:none}
+  /* the two are pills, as the houses' bar buttons (index.html header.topbar .tm-topbtn) */
+  header.topbar label.sw,header.topbar #tm-upd{
+    display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:var(--radius-pill);box-sizing:border-box;margin:0;
+    background:var(--tm-bar-btn);border:1px solid var(--tm-bar-edge);color:var(--tm-bar-ink);
+    font:600 12.5px var(--font-ui);line-height:1;cursor:pointer;white-space:nowrap;transition:background .15s
+  }
+  header.topbar label.sw{position:relative;padding:0 12px 0 10px}
+  header.topbar label.sw:hover{background:var(--tm-card-hover)}
+  header.topbar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  header.topbar label.sw .knob{position:relative;flex:0 0 auto;width:30px;height:17px;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
+  header.topbar label.sw .knob::after{content:"";position:absolute;top:2.5px;inset-inline-start:2.5px;width:12px;height:12px;border-radius:50%;
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
+  header.topbar label.sw input:checked + .knob{background:var(--color-primary)}
+  header.topbar label.sw input:checked + .knob::after{inset-inline-start:15.5px;background:var(--color-on-primary)}
+  header.topbar label.sw input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
+  header.topbar label.sw small{font-size:11px;font-weight:400;color:var(--tm-bar-dim)}
+  header.topbar label.sw.na{cursor:default;opacity:0.55}
+  header.topbar label.sw.na:hover{background:var(--tm-bar-btn)}
+  header.topbar #tm-upd:hover,header.topbar #tm-upd:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd[disabled]{opacity:0.6;cursor:default}
+  header.topbar #tm-upd svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  /* the update check's answer (unified/update-check.js): a small window under the bar, at its left end - the bar keeps its one line */
+  header.topbar #tm-upd-pop{position:absolute;top:calc(100% + 6px);left:8px;z-index:7;width:max-content;max-width:min(30em,calc(100vw - 16px));
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 14px 10px 40px;box-sizing:border-box;
+    background:var(--tm-card-note);border:1px solid var(--color-primary);border-radius:var(--radius-md);box-shadow:0 10px 28px var(--tm-shade-note);
+    color:var(--tm-ink-note);font:12.5px/1.55 var(--font-ui);white-space:normal;cursor:default;user-select:text}
+  header.topbar #tm-upd-pop[hidden]{display:none}
+  header.topbar #tm-upd-pop .out a{color:var(--tm-gold)}
+  header.topbar #tm-upd-pop .x{position:absolute;top:7px;left:9px;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--color-primary);
+    background:var(--tm-bar-btn);color:var(--tm-bar-ink);font:11px var(--font-ui);line-height:1;cursor:pointer}
+  header.topbar #tm-upd-pop .x:hover,header.topbar #tm-upd-pop .x:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
+  header.topbar #tm-upd-get{height:28px;padding:0 14px;border-radius:var(--radius-pill);border:0;background:var(--color-primary);color:var(--color-on-primary);
+    font:600 12.5px var(--font-ui);cursor:pointer;white-space:nowrap}
+  header.topbar #tm-upd-get:hover,header.topbar #tm-upd-get:focus-visible{filter:brightness(1.12);outline:none}
+  header.topbar #tm-upd-get[disabled]{opacity:0.6;cursor:default}
+  @media(max-width:900px){header.topbar label.sw .lf{display:none}header.topbar label.sw .lm{display:inline}}
+  @media(max-width:720px){header.topbar label.sw small{display:none}header.topbar #tm-upd .lbl{display:none}header.topbar #tm-upd{padding:0 9px}}
+  @media(max-width:600px){
+    header.topbar{padding:0 10px;gap:8px}
+    header.topbar .title{font-size:14px}
+    header.topbar .tb-l{gap:7px}
+    header.topbar #news-btn{padding:4px 11px}
+    header.topbar #news-btn .lf{display:none}
+    header.topbar #news-btn .ls{display:inline}
+    header.topbar label.sw,header.topbar #tm-upd{height:30px}
+  }
   #news{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:min(52em,calc(100% - 28px));max-height:calc(100% - 36px);display:flex;flex-direction:column;overflow:hidden;background:var(--tm-card-note);border:1.5px solid var(--color-primary);border-radius:var(--radius-lg);box-shadow:0 14px 40px var(--tm-shade-note);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 22px 14px;color:var(--tm-ink-note);font-family:var(--font-ui);font-size:min(0.9rem,3.1vh,3.9vw);line-height:1.6}
   #news[hidden]{display:none}
   #news > h2{flex:0 0 auto;font-family:var(--font-main);font-size:1.55em;line-height:1.3;color:var(--tm-gold);margin:0 0 8px}
@@ -98,12 +161,12 @@
   #lic button{font-family:var(--font-ui);font-size:0.9em;font-weight:600;padding:7px 22px;border-radius:var(--radius-pill);cursor:pointer;background:var(--color-primary);color:var(--color-on-primary);border:0;white-space:nowrap}
   #lic button:hover,#lic button:focus-visible{filter:brightness(1.12);outline:none}
   @media(max-width:640px){
-    #pick h1{font-size:1.6rem}
+    #pick h1{font-size:min(1.6rem,7vh)}
     #pick .row{flex-direction:column;align-items:center;gap:12px}
     .house{width:min(320px,86vw);max-width:none;min-height:92px;padding:12px 16px}
-    .house .name{font-size:1.35rem}
+    .house .name{font-size:min(1.35rem,5.2vh)}
   }
-  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:1.4rem}.house{min-height:80px;padding:10px 14px}}
+  @media(max-height:520px){#pick{bottom:3%;gap:10px}#pick h1{font-size:min(1.4rem,7vh)}.house{min-height:80px;padding:10px 14px}}
 
   /* 2.0.2: the one-time note about the unified plugin (the user: "במסך הבחירה באופן חד פעמי! הסבר על האיחוד של התוסף").
      Its text follows the reader's font size (--font-size-base: Otzaria hands 16-36, 25 by default; DESIGN_GUIDE.md), but never grows
@@ -143,29 +206,25 @@
      the plugin open or not - no permission is touched). In the one-file HTML - "בדיקת עדכונים" (unified/update-check.js; until 2.0.17 at
      the end of each house's menu). Elsewhere (the plugin's page in a browser) - no bar. */
   :root{--uni-bar-h:2.05rem}   /* BAR_NARROW_460 (the user 26.11.2026: "תצר קצת את הסרגל - לא נשאר מקום לסרגל הבחירה"): was 2.9rem */
+  /* BAR_TOP_472: the VR's switch and the update check went up to the top bar; this bar holds "כפתורים באוצריא" (in Otzaria only), and
+     hides where it is empty (the script below) */
   #uni-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;min-height:var(--uni-bar-h);
-    background:var(--color-surface-container-high);border-top:1px solid var(--color-outline);box-shadow:0 -1px 0 var(--color-primary-subtle);
-    color:var(--color-on-surface);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
+    background:var(--tm-bar);border-top:1px solid var(--tm-bar-line);box-shadow:0 -1px 0 var(--tm-bar-btn);
+    color:var(--tm-bar-ink);font-family:var(--font-ui);font-size:min(0.64rem,2.1vh,2.7vw);line-height:1.25;
     display:flex;align-items:center;justify-content:center;gap:0.5em 1.4em;flex-wrap:wrap;padding:0.18em 0.8em;user-select:none}
   #uni-bar[hidden],#uni-bar .grp[hidden]{display:none}
   #uni-bar .grp{display:flex;align-items:center;gap:0.4em 1.2em;flex-wrap:wrap;justify-content:center}
-  #uni-bar .lbl{font-weight:600;color:var(--color-on-surface-variant)}
+  #uni-bar .lbl{font-weight:600;color:var(--tm-bar-dim)}
   #uni-bar label.sw{position:relative;display:inline-flex;align-items:center;gap:0.5em;cursor:pointer}
   #uni-bar label.sw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--color-outline);transition:background .15s}
+  #uni-bar .knob{position:relative;flex:0 0 auto;width:2.3em;height:1.25em;border-radius:var(--radius-pill);background:var(--tm-bar-knob);transition:background .15s}
   #uni-bar .knob::after{content:"";position:absolute;top:0.17em;inset-inline-start:0.17em;width:0.91em;height:0.91em;border-radius:50%;
-    background:var(--color-on-surface);transition:inset-inline-start .15s,background .15s}
+    background:var(--tm-bar-ink);transition:inset-inline-start .15s,background .15s}
   #uni-bar input:checked + .knob{background:var(--color-primary)}
   #uni-bar input:checked + .knob::after{inset-inline-start:1.22em;background:var(--color-on-primary)}
   #uni-bar input:focus-visible + .knob{outline:2px solid var(--color-primary);outline-offset:2px}
   #uni-bar label.sw.na{cursor:default;opacity:0.55}
-  #uni-bar small{font-size:0.9em;color:var(--color-on-surface-variant)}
-  #uni-bar button{font-family:var(--font-ui);font-size:1em;padding:0.3em 1.1em;border-radius:var(--radius-pill);cursor:pointer;
-    background:var(--color-primary-subtle);color:var(--color-on-surface);border:1px solid var(--color-primary);white-space:nowrap}
-  #uni-bar button:hover,#uni-bar button:focus-visible{background:var(--color-primary);color:var(--color-on-primary);outline:none}
-  #uni-bar button[disabled]{opacity:0.6;cursor:default}
-  #uni-bar .out{color:var(--color-on-surface-variant)}
-  #uni-bar .out a{color:var(--color-primary)}
+  #uni-bar small{font-size:0.9em;color:var(--tm-bar-dim)}
   html.uni-bar-on #pick{bottom:calc(6% + var(--uni-bar-h))}
   html.uni-bar-on #uni-msg{bottom:calc(14px + var(--uni-bar-h))}
   html.uni-bar-on #uni-note{max-height:calc(100% - 36px - var(--uni-bar-h))}
@@ -174,24 +233,18 @@
 
   /* the houses: each in its own frame, both kept alive while the plugin is open */
   iframe.house-frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:1;
-    background:var(--color-surface);visibility:hidden;opacity:0;transition:opacity .25s}
+    background:var(--tm-body);visibility:hidden;opacity:0;transition:opacity .25s}
   iframe.house-frame.on{visibility:visible;opacity:1;z-index:4}
 </style>
 <script>
 // the theme before the first paint (the same cache the houses use), then the real one from plugin.boot / theme.changed
+// PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): of the theme only its typography is applied - the fonts and the reading size;
+// the colours are the plugin's own (palette ב, :root above), the same in every theme of Otzaria
 (function(){
   var KEY='tm-theme-v1';
   function applyTheme(theme){
-    if(!theme||!theme.colorScheme)return false;
-    var cs=theme.colorScheme,r=document.documentElement;
-    var set=function(n,v){if(v)r.style.setProperty(n,v)};
-    set('--color-primary',cs.primary);set('--color-on-primary',cs.onPrimary);
-    set('--color-surface',cs.surface);set('--color-on-surface',cs.onSurface);
-    set('--color-on-surface-variant',cs.onSurfaceVariant||cs.secondary);
-    set('--color-surface-container',cs.surfaceContainer||cs.surface);
-    set('--color-surface-container-high',cs.surfaceContainerHigh||cs.surface);
-    set('--color-surface-container-highest',cs.surfaceContainerHighest||cs.surface);
-    set('--color-outline',cs.outline);
+    if(!theme||typeof theme!=='object')return false;
+    var r=document.documentElement;
     if(theme.typography){
       var t=theme.typography;
       if(t.fontFamily)r.style.setProperty('--font-main','\''+t.fontFamily+'\',\'David\',serif');
@@ -207,15 +260,22 @@
 </head>
 <body>
 <div id="home">
-  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l"><button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news">מה חדש בגרסה 4.7.1</button><span id="version">v4.7.1</span></div></header>
+  <header class="topbar"><div class="title">בית המקדש</div><div class="tb-l">
+    <div class="grp" id="uni-bar-vr" hidden>
+      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בסרגל הכלים שבתחתית כל בית הכפתור ״משקפת״. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr" aria-label="מציאות מדומה — VR (ניסיוני)"><span class="knob" aria-hidden="true"></span><span><span class="lf">מציאות מדומה — VR</span><span class="lm">VR</span> <small>(ניסיוני)</small></span></label>
+    </div>
+    <div class="grp" id="uni-bar-web" hidden></div>
+    <button type="button" id="news-btn" aria-haspopup="dialog" aria-controls="news"><span class="lf">מה חדש בגרסה 4.8.0</span><span class="ls">מה חדש</span></button><span id="version">v4.8.0</span>
+  </div></header>
   <div id="scene">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- PALETTE_B_472 (the user, 1.12.2026: "הכל עובר לדוגמא ב"): an evening sky in warm browns over the Mount (until 4.7.1: a blue night) -->
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#070b18"/>
-      <stop offset=".55" stop-color="#16203d"/>
-      <stop offset=".8" stop-color="#3b3352"/>
-      <stop offset="1" stop-color="#7a5a45"/>
+      <stop offset="0" stop-color="#140d08"/>
+      <stop offset=".55" stop-color="#4a3222"/>
+      <stop offset=".8" stop-color="#8a5a36"/>
+      <stop offset="1" stop-color="#c99258"/>
     </linearGradient>
     <radialGradient id="glow" cx="800" cy="430" r="520" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f3c66b" stop-opacity=".42"/>
@@ -245,21 +305,21 @@
       <stop offset="1" stop-color="#9e8a63"/>
     </linearGradient>
     <linearGradient id="mountWall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8f7c5b"/>
-      <stop offset="1" stop-color="#3e3527"/>
+      <stop offset="0" stop-color="#9a8460"/>
+      <stop offset="1" stop-color="#3e3022"/>
     </linearGradient>
     <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#232a42"/>
-      <stop offset="1" stop-color="#151a2b"/>
+      <stop offset="0" stop-color="#3d2d20"/>
+      <stop offset="1" stop-color="#241a12"/>
     </linearGradient>
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#05070f" stop-opacity="0"/>
-      <stop offset=".55" stop-color="#05070f" stop-opacity=".15"/>
-      <stop offset="1" stop-color="#05070f" stop-opacity=".82"/>
+      <stop offset="0" stop-color="#0c0804" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#0c0804" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#0c0804" stop-opacity=".8"/>
     </linearGradient>
     <radialGradient id="vignette" cx="800" cy="450" r="980" gradientUnits="userSpaceOnUse">
       <stop offset=".55" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
     </radialGradient>
     <pattern id="ashlar" width="96" height="34" patternUnits="userSpaceOnUse">
       <rect width="96" height="34" fill="none"/>
@@ -273,7 +333,7 @@
 
   <!-- sky -->
   <rect width="1600" height="900" fill="url(#sky)"/>
-  <g fill="#fff3d6">
+  <g fill="#fff3d6" opacity=".7">
     <circle cx="140" cy="90" r="1.6" opacity=".8"/><circle cx="310" cy="160" r="1.1" opacity=".6"/>
     <circle cx="460" cy="70" r="1.3" opacity=".7"/><circle cx="620" cy="130" r="1" opacity=".5"/>
     <circle cx="1010" cy="60" r="1.4" opacity=".7"/><circle cx="1180" cy="140" r="1.1" opacity=".55"/>
@@ -294,7 +354,7 @@
   <rect x="0" y="632" width="1600" height="10" fill="#b29d74"/>
   <rect x="0" y="642" width="1600" height="4" fill="#2a2319" opacity=".5"/>
   <!-- gates in the wall -->
-  <g fill="#1a150f">
+  <g fill="#140e09">
     <path d="M300 900 V800 a34 34 0 0 1 68 0 V900Z"/>
     <path d="M392 900 V800 a34 34 0 0 1 68 0 V900Z"/>
     <path d="M1140 900 V805 a32 32 0 0 1 64 0 V900Z"/>
@@ -309,8 +369,8 @@
   <g>
     <rect x="0" y="588" width="470" height="12" fill="#b9a57d"/>
     <rect x="1130" y="588" width="470" height="12" fill="#b9a57d"/>
-    <rect x="0" y="600" width="470" height="32" fill="#2b2433"/>
-    <rect x="1130" y="600" width="470" height="32" fill="#2b2433"/>
+    <rect x="0" y="600" width="470" height="32" fill="#2a1e15"/>
+    <rect x="1130" y="600" width="470" height="32" fill="#2a1e15"/>
     <g fill="#cdb98f">
       <rect x="8" y="600" width="7" height="32"/><rect x="40" y="600" width="7" height="32"/><rect x="72" y="600" width="7" height="32"/>
       <rect x="104" y="600" width="7" height="32"/><rect x="136" y="600" width="7" height="32"/><rect x="168" y="600" width="7" height="32"/>
@@ -398,12 +458,50 @@
       </ul>
       <div class="foot"><span>ההודעה הזאת מוצגת פעם אחת.</span><button type="button" id="uni-note-ok">הבנתי</button></div>
     </div>
-    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה 4.7.1" hidden>
-      <h2>מה חדש בגרסה 4.7.1</h2>
+    <div id="news" role="dialog" aria-modal="true" aria-label="מה חדש בגרסה 4.8.0" hidden>
+      <h2>מה חדש בגרסה 4.8.0</h2>
       <div class="body"><h3>בשני הבתים</h3>
 <ul>
-<li><b>מצב הליכה — מעבר למקום</b> — לחיצה בזמן ההליכה על כפתור של מקום או של מבט מעבירה עכשיו את הדמות אל המקום, וממשיכים ללכת משם, על הרצפה שלפני המקום. עד עכשיו המבט עף אל המקום, וחזר מיד אל הדמות, במקום שבו עמדה.</li>
-<li><b>מציאות מדומה (VR) — הכפתור</b> — כשהמתג ״מציאות מדומה (ניסיוני)״ שבמסך הבחירה פתוח, הכפתור 🥽 מופיע תמיד בשורת הכפתורים של כל בית. אם אין משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו אומרת זאת, ומסבירה מה צריך לעשות.</li>
+<li><b>סרגל חדש בתחתית המסך — המצפן</b> — בפינה התחתונה עומד מצפן גדול. עליו כתובות הרוחות במילים: מזרח, מערב, צפון ודרום, וצפון באדום. באמצעו מצוירת תוכנית הבית בזהב, כפי שהבית עומד. מתחתיו כתוב לאן אתה מביט, למשל: ״מביט מערבה · אל קודש הקדשים״. לחיצה על מילה מפנה את המבט אל הרוח ההיא. משני צידי המצפן — כפתורי הסיבוב, ולידו — קירוב (+) והרחקה (−). עד עכשיו היה שם מצפן קטן, עם חץ אדום לצפון ואותיות.</li>
+<li><b>סרגל חדש בתחתית המסך — הכלים</b> — באמצע התחתית עומדים הכלים, כל אחד בתמונה ובשם: ״הליכה״ (בתמונה — הדמות עצמה), ״מד אמות״, ״לראות מבפנים״ ו״קירות שקופים״. כשמתג המציאות המדומה פתוח, נוסף שם גם ״משקפת״. כלי שפועל צבוע בזהב, או שנקודה זהובה עומדת בפינתו. הסרגל בא במקום שורת הכפתורים הקטנים שהייתה בתחתית המסך.</li>
+<li><b>לראות מבפנים</b> — פותח את הבניין בחתך, כדי לראות מה בפנים. בוחרים מאיזה צד: ״מהצד״, ״מהכניסה״ או ״מלמעלה״, ולכל אפשרות תמונה קטנה של הבית החתוך. החתך עובר במרכז המבט, והמבט עובר מעצמו אל הצד הפתוח. ״כמה עמוק לחתוך״ — כמה להסיר. ״סגור את הבניין״ — הבניין שוב שלם. עד עכשיו היה כאן הכפתור ״חתך״, עם פס שהזיז את מקום החתך.</li>
+<li><b>קירות שקופים</b> — קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין. ״עד איזה מרחק ממך״ — עד היכן קיר נעשה שקוף. ״גם קירות הבניין״ מרשה גם, בתוך בניין, לצאת במבט דרך קירות החדר כשמסתובבים סביב כלי. עד עכשיו היו כאן הכפתור ״טשטוש חומות״ והפס ״מרחק טשטוש״, ולמעבר דרך הקירות היה מתג נפרד בלוח: ״מעבר דרך קירות (שקופים)״.</li>
+<li><b>מד אמות</b> — לוחצים על נקודה אחת במודל, ואחר כך על נקודה שנייה. במקום הכלים מופיע המרחק ביניהן באמות, באותיות גדולות, ומתחתיו המרחק לרוחב והפרש הגובה. ״ביטול״ — לפני הנקודה השנייה, ״סיום״ — אחריה. עד עכשיו היה זה הכפתור 📏.</li>
+<li><b>↺ חזרה למצב רגיל</b> — מופיע ליד הכלים אחרי שפתחת משהו במודל: גג, קיר או חתך. לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה. עד עכשיו שמו היה ״↺ החזר הכל״.</li>
+<li><b>הכפתור ״משקפת״</b> — הכפתור של המציאות המדומה נקרא עכשיו ״משקפת״, ויש עליו ציור של משקפת. עד עכשיו הוא היה 🥽. כשמעבירים עליו את העכבר, הוא אומר היכן המתג שמפעיל אותו: בסרגל העליון של מסך הבחירה.</li>
+<li><b>סיבוב</b> — כפתור הסיבוב ימינה, וגם Ctrl עם חץ ימינה, מסובבים עכשיו ימינה. כפתור הסיבוב שמאלה, וגם Ctrl עם חץ שמאלה — שמאלה. עד עכשיו הם היו הפוכים. החצים בלי Ctrl לא השתנו: הם מזיזים את המבט הצידה.</li>
+<li><b>קירוב והרחקה</b> — לחיצה על + או על − מקרבת או מרחיקה צעד גדול, בתנועה רכה, ולחיצה ארוכה ממשיכה. כך גם המקשים + ו־−. עד עכשיו כל לחיצה קירבה או הרחיקה מעט מאוד. גם הגלגלת של העכבר מקרבת עכשיו מהר מעט יותר.</li>
+<li><b>צביטה במשטח מגע או במסך מגע</b> — פתיחת האצבעות מקרבת, וסגירתן מרחיקה, בשני הבתים, ובכל מקום במסך: גם מעל התפריט, המצפן והכלים. עד עכשיו הצביטה הייתה הפוכה, ובבית ראשון היא לא עבדה.</li>
+<li><b>צבעים חדשים — חום ואבן עם זהב</b> — כל התוסף צבוע עכשיו בחום כהה כצבע אבן, עם זהב ואותיות בצבע שמנת, במקום הכחול הכהה שהיה עד עכשיו. צבעי המודל עצמו — הבניינים, הכלים והדמויות — לא השתנו.</li>
+<li><b>הצבעים — מסך הבחירה</b> — התמונה שמאחורי בית המקדש היא עכשיו שעת ערב: שמים, הרים וחומה בגוונים חמים, וכוכבים. הסרגל העליון, הסרגל התחתון, כרטיסי הבתים, ההודעות והחלונות — בחום ובזהב.</li>
+<li><b>הצבעים — בתוך כל בית</b> — הסרגל העליון וכפתוריו, התפריט, הכרטיסים, הסרגל התחתון (המצפן והכלים), הכותרות שעל המודל, החלונות (עזרה, ״מה חדש״, הדפסה, דיווח ואישור), שדה החיפוש וטבלת המילים, המצגת (התיבה, התפריט והבועה), פס ההדגמות והכתוביות של ההדגמות, ומצב ההליכה (הלחצנים שעל המסך ומסגרת התמונה הקטנה).</li>
+<li><b>כפתור פעיל — בזהב מלא</b> — כפתור או בחירה שפעילים עכשיו — מקום שנבחר בתפריט, שיטה שנבחרה במתג, כפתור ההליכה — צבועים בזהב מלא, באותיות כהות. כך רואים מיד מה נבחר. גם מסגרות הזהב של הכפתורים בולטות יותר.</li>
+<li><b>הצבעים — בכל ערכה של אוצריא</b> — התוסף שומר על הצבעים שלו בכל ערכת צבעים של אוצריא, בהירה או כהה. הגופן וגודל האותיות — עדיין לפי ההגדרות של אוצריא.</li>
+<li><b>מסך הבחירה — המתג ״מציאות מדומה (VR)״</b> — המתג עבר מן הסרגל התחתון אל הסרגל העליון, ליד ״מה חדש״ ומספר הגרסה, וכך הוא נראה תמיד. בחלון צר הכיתוב שלו מתקצר: ״VR (ניסיוני)״, ואחר כך ״VR״. בסרגל התחתון נשארו המתגים ״כפתורים באוצריא״.</li>
+<li><b>מסך הבחירה — ״בדיקת עדכונים״</b> — בקובץ ״לצפייה בלי אוצריא״ גם הכפתור ״בדיקת עדכונים״ עבר לסרגל העליון. התשובה — האם יש גרסה חדשה, וכפתור להורדתה — נפתחת בחלון קטן מתחת לסרגל, ונסגרת ב־✕ או במקש Esc. באוצריא אין כפתור כזה: החנות מעדכנת את התוסף.</li>
+<li><b>מסך הבחירה — בחלון קטן</b> — בחלון קטן, כשגודל האותיות באוצריא גדול, הכותרת ״בית המקדש״, כרטיסי הבתים והודעת הזכויות קטנים מעט, ונכנסים כולם מתחת לסרגל העליון. עד עכשיו הכותרת נכנסה מתחת לסרגל, והוסתרה בחלקה.</li>
+<li><b>מצב הליכה — מהירות</b> — הדמות הולכת במהירות הרגילה גם כשהמחשב מצייר את המודל לאט, אפילו כשש תמונות בשנייה. עד עכשיו, כשהתמונה התעדכנה לאט, גם ההליכה הואטה. גם המבט שמאחורי הדמות עוקב אחריה באותו קצב.</li>
+<li><b>מצב הליכה — כבד פחות על המחשב</b> — התמונה הקטנה שבפינה, של מה שהדמות רואה, מצוירת עכשיו בלי לחשב שוב את הצללים ואת מקומם של כל חלקי המודל. כך מצב ההליכה מהיר יותר במחשב איטי.</li>
+<li><b>מצב הליכה — טיפוס</b> — במדרגה רגילה הדמות עולה מעצמה, כמו עד עכשיו. מול שפה גבוהה יותר, עד שתי אמות, ממשיכים ללחוץ לעברה כשליש שנייה, והדמות עולה עליה — כשיש למעלה מקום לעמוד. גבוה משתי אמות — קיר. כך אפשר לצאת ממקום צר שהדמות נתקעה בו. על מעקה שמעבר לו תהום היא אינה מטפסת.</li>
+<li><b>מצב הליכה — דרך כל דלת</b> — הדמות עוברת עכשיו בכל דלת, פתוחה או סגורה: בלשכות, בשערים, בהיכל ובאולם. הקירות שסביב הפתח והמשקוף עוצרים אותה כמו קודם. כך יוצאים מכל לשכה בדרך שנכנסו אליה. בפתח נמוך ממנה, היא מתכופפת ועוברת.</li>
+<li><b>מצב הליכה — ישור המבט</b> — כפתור חדש בלחצני ההליכה שעל המסך: עין מעל חץ ישר. לחיצה עליו, או המקש Home, מחזירה את המבט למקומו: מאחורי הדמות, ישר לפנים. הדמות אינה זזה.</li>
+<li><b>מצב הליכה — חפץ גדול עוצר</b> — חפץ גדול מאוד, כמו המזבח, הים, המכונות, הכיור, העמודים והכתלים, עוצר את הדמות. היא אינה עוברת דרכו, ואינה קופצת מעליו. עד עכשיו היא עברה דרך חלק מהם, כמו הים והמכונה. גם מחסום ארוך, כמו הסורג, עוצר אותה, ועוברים בו רק בפתחיו.</li>
+<li><b>מצב הליכה — חפץ קטן אינו תוקע</b> — מעל חפץ נמוך, עד שלוש אמות, כמו מזבח הזהב, הדמות קופצת. על שולחן נמוך היא עולה, ויורדת מעברו. גם שוליים נמוכים של שביל, כמו ליד הכבש ליסוד, אינם עוצרים אותה עוד. עד עכשיו חפץ קטן עצר אותה כמו קיר.</li>
+<li><b>הדפסה ושמירה כ־PDF</b> — באוצריא ההדפסה והשמירה כ־PDF מסודרות עכשיו בעמודים. בעמוד הראשון — שם המקום והתמונה לבד, ברוחב העמוד. מן העמוד השני — כל ההסבר עד סופו, עם המקורות. בסוף ההסבר — קישור לפתיחת התוסף באוצריא, וכתובת דף התוסף בגיטהאב, להורדתו. עד עכשיו התמונה וההסבר נחתכו, ההסבר נדחס אל עמוד התמונה, והופיע פס גלילה.</li>
+<li><b>דיווח</b> — בטופס ״דיווח״ נשלחות עכשיו רק השיטות ששינית מברירת המחדל, תחת הכותרת ״שיטות ששונו מברירת המחדל״. אם לא שינית שיטה, לא נשלחת שורת שיטות כלל. עד עכשיו נשלחו כל השיטות, עשרות שורות, גם עם הודעה של שורה אחת.</li>
+</ul>
+<h3>בקצרה — מה היה חדש בגרסאות 4.7.0 ו־4.7.1</h3>
+<ul>
+<li><b>מצב הליכה</b> (4.7.0) — דמות שהולכת על הרצפה בגובה עיני אדם, ובפינה תמונה קטנה של מה שהיא רואה. החצים — הליכה, Shift — ריצה, Esc — יציאה. היא עולה במדרגות, וקיר עוצר אותה.</li>
+<li><b>מעבר למקום בזמן ההליכה</b> (4.7.1) — לחיצה על כפתור של מקום או של מבט מעבירה את הדמות לשם, וממשיכים ללכת משם.</li>
+<li><b>מציאות מדומה (VR) — ניסיוני</b> (4.7.0, 4.7.1) — מתג במסך הבחירה, וכפתור בכל בית — היום ״משקפת״, בסרגל הכלים. בלי משקפת מחוברת, הכפתור מסביר מה צריך לעשות.</li>
+<li><b>כפתור ״כניסה לאולם״</b> (4.7.0) — מבט מתוך האולם, בגובה אדם.</li>
+<li><b>הכותרות שעל המודל</b> (4.7.0) — בלי סוגריים של מקורות. המקורות — בכרטיס.</li>
+<li><b>השם המפורש</b> (4.7.0) — אינו כתוב ככתבו בשום מקום. במקומו — ה׳.</li>
+<li><b>מידות המזבח</b> (4.7.0) — נראות רק כשמסתכלים על המזבח מצפון, הצד שאין בו כבש.</li>
+<li><b>המרכאות והגרשיים</b> (4.7.0) — בסימנים העבריים: ״ ו־׳.</li>
+<li><b>כפתורי ההדגמה</b> (4.7.0) — ״עצור את ההדגמה״ עוצר את ההדגמה. הכפתורים שבסרגל אינם מכסים את שם הבית.</li>
+<li><b>המצגות</b> (4.7.0) — ״▶ התחל שוב״ נראה במלואו. שקופית הערבה ממשיכה אחרי הקפה אחת.</li>
 </ul></div>
       <div class="foot"><span>אפשר לפתוח שוב בכפתור ״מה חדש״ שבסרגל העליון.</span><button type="button" id="news-close">סגירה</button></div>
     </div>
@@ -478,10 +576,6 @@
       <span class="lbl">כפתורים באוצריא:</span>
       <label class="sw" title="״פתח בתוסף בית המקדש״: הכפתור שבסרגל העליון של ספר — במלכים, בדברי הימים, במידות, ברמב״ם ובעוד ספרים — שפותח את התוסף במקום שבו לומדים"><input type="checkbox" id="set-reader" checked><span class="knob" aria-hidden="true"></span><span>בסרגל הספר</span></label>
       <label class="sw na" title="״בית המקדש — המקום במודל״, הכפתור שבשדה החיפוש. אוצריא מאפשרת לתוסף להסתיר את הכפתור הזה רק מגרסה 0.9.99 שלה. המתג יופעל בעדכון של התוסף שאחריה."><input type="checkbox" id="set-search" checked disabled><span class="knob" aria-hidden="true"></span><span>בשדה החיפוש <small>(מאוצריא 0.9.99)</small></span></label>
-    </div>
-    <div class="grp" id="uni-bar-web" hidden></div>
-    <div class="grp" id="uni-bar-vr" hidden>
-      <label class="sw" id="set-vr-l" title="מציאות מדומה (ניסיוני): כשהמתג פתוח, מופיע בשורת הכפתורים של כל בית הכפתור 🥽. עם משקפת מציאות מדומה מחוברת למחשב, לחיצה עליו מעמידה אותך בתוך המודל, במקום שבו עומדת דמות ההליכה; בלי משקפת — היא אומרת שלא נמצאה משקפת. ברירת המחדל — סגור."><input type="checkbox" id="set-vr"><span class="knob" aria-hidden="true"></span><span>מציאות מדומה — VR <small>(ניסיוני)</small></span></label>
     </div>
   </footer>
 </div>
@@ -590,7 +684,7 @@
 (function () {
   "use strict";
   // ---------- configuration (written by tools/build-unified.mjs) ----------
-  var CFG = {"standalone":false,"houses":{"rishon":{"name":"בית ראשון","version":"2.5.1","page":"rishon/index.html","items":["open-beit-rishon"],"books":[10,39,3345,3673,3540,3206,3394,3645,3449,3574,3662,3318,6049,3232,3522,3737,3364,3025,244,3441,3560,6050,3875,3619,3639,275,3509,240,3248,3396,282,247,7715,276,259,3770,5851,3627,268,7558,3295,3705,3406,3058,7556,262,7910,7915,5994,3084,7914,3900,124,257,3698,3023,265,7553,7909,3119,3260,697,3432,3510,285,5850],"base":[{"id":10,"t":"מלכים א","w":[[186,377],[388,393]]},{"id":39,"t":"דברי הימים ב","w":[[39,198],[418,515],[633,633]]}]},"sheni":{"name":"בית שני","version":"3.7.1","page":"sheni/index.html","items":["open-beit-sheni"],"books":[89,337,5474,4260,4304,819,5308,4095,643,948,1210,645,7163,5029,7001,1074,3167,750,130,4606,1145,2,3886,5069,1342,138,4466,573,7007,7027,3,4305,3263,340,1329,7165,341,5252,3877,7079,338,7100,2982,3797,4303,1268,3891,4173,344,6797,2988,5664,4,5,1202,5822,7021,2985,7178,944,4767,4531,8404,127,106,7225,6029,3791,8423,6030,154,7040,2494,2885,7554,156,2989],"base":[{"id":89,"t":"משנה מדות","w":[[2,39]]},{"id":337,"t":"משנה תורה, הלכות בית הבחירה","w":[[3,146]]}]}},"common":{"107":"sheni","131":"sheni","155":"sheni","3190":"sheni","3258":"rishon","3684":"sheni","7414":"sheni","7549":"sheni","7576":"sheni","7577":"sheni","7582":"sheni"}};
+  var CFG = {"standalone":false,"houses":{"rishon":{"name":"בית ראשון","version":"2.6.0","page":"rishon/index.html","items":["open-beit-rishon"],"books":[10,39,3345,3673,3540,3206,3394,3645,3449,3574,3662,3318,6049,3232,3522,3737,3364,3025,244,3441,3560,6050,3875,3619,3639,275,3509,240,3248,3396,282,247,7715,276,259,3770,5851,3627,268,7558,3295,3705,3406,3058,7556,262,7910,7915,5994,3084,7914,3900,124,257,3698,3023,265,7553,7909,3119,3260,697,3432,3510,285,5850],"base":[{"id":10,"t":"מלכים א","w":[[186,377],[388,393]]},{"id":39,"t":"דברי הימים ב","w":[[39,198],[418,515],[633,633]]}]},"sheni":{"name":"בית שני","version":"3.8.0","page":"sheni/index.html","items":["open-beit-sheni"],"books":[89,337,5474,4260,4304,819,5308,4095,643,948,1210,645,7163,5029,7001,1074,3167,750,130,4606,1145,2,3886,5069,1342,138,4466,573,7007,7027,3,4305,3263,340,1329,7165,341,5252,3877,7079,338,7100,2982,3797,4303,1268,3891,4173,344,6797,2988,5664,4,5,1202,5822,7021,2985,7178,944,4767,4531,8404,127,106,7225,6029,3791,8423,6030,154,7040,2494,2885,7554,156,2989],"base":[{"id":89,"t":"משנה מדות","w":[[2,39]]},{"id":337,"t":"משנה תורה, הלכות בית הבחירה","w":[[3,146]]}]}},"common":{"107":"sheni","131":"sheni","155":"sheni","3190":"sheni","3258":"rishon","3684":"sheni","7414":"sheni","7549":"sheni","7576":"sheni","7577":"sheni","7582":"sheni"}};
   var HOUSES = ["rishon", "sheni"];
   var OTZ = typeof window.Otzaria !== "undefined" && !!window.Otzaria && typeof window.Otzaria.on === "function";
   var ROUTED = { "reader.toolbar_item_clicked": 1, "plugin.page_opened": 1 };
@@ -874,15 +968,70 @@
     try { window.Otzaria.on("search.fieldAction.invoked", onFieldAction); } catch (_) {}
   }
 
+  // PRINT_TOP_480 (the user, 1.12.2026 23:25, with two PDFs: the print cut the picture in the middle; the PDF put the explanation under
+  // the picture and cut it at the page's foot; both showed a scroll bar): Otzaria prints and saves THIS page - the shell - so a house's
+  // print page (its own document, its @media print) came out as the iframe's box: the screen's size, the frame's scroll bar, one page.
+  // Now the house hands its print page with the call (house-bridge.js), and it is printed here, in the shell's own document: everything
+  // else hidden, the name and the picture on the first page, the explanation from the second (70-ui.js .pg2), no scroll bar. The rules
+  // are put in by this script (a print page with ink on white), as the house's own print rules are (70-ui.js ui_CSS).
+  var PRINT_CSS = "#tm-pshell{display:none}\n@media print{\n" +
+    "html.tm-printing,html.tm-printing body{background:#fff !important;color:#000 !important;width:auto !important;height:auto !important;min-height:0 !important;overflow:visible !important;position:static !important}\n" +
+    "html.tm-printing body>*:not(#tm-pshell){display:none !important}\n" +
+    "html.tm-printing *::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important}\n" +
+    "html.tm-printing #tm-pshell{display:block !important;position:static !important}\n" +
+    "#tm-pshell #tm-print{display:block !important;direction:rtl;text-align:right;color:#000;font:11pt/1.5 'Segoe UI',Arial,sans-serif}\n" +
+    "#tm-pshell #tm-print h1{font-size:15pt;font-weight:700;margin:0 0 3mm}\n" +
+    "#tm-pshell #tm-print img{display:block;max-width:100%;max-height:170mm;margin:0 auto;object-fit:contain;break-inside:avoid}\n" +
+    "#tm-pshell #tm-print .h2{font-size:13pt;font-weight:700;margin:0 0 2mm}\n" +
+    "#tm-pshell #tm-print .tt{font-size:12pt;font-weight:700;margin:0 0 1mm}\n" +
+    "#tm-pshell #tm-print .tx{white-space:pre-line}\n" +
+    "#tm-pshell #tm-print .tx .p{display:block;margin-top:1.4mm}\n" +
+    "#tm-pshell #tm-print .tx .p:first-child{margin-top:0}\n" +
+    "#tm-pshell #tm-print .tm-src{font-size:.8em;opacity:1}\n" +
+    "#tm-pshell #tm-print .cr{font-size:9pt;color:#555;margin:3mm 0 0}\n" +
+    "#tm-pshell #tm-print .cr a,#tm-pshell #tm-print .rs a{color:#000}\n" +
+    "#tm-pshell #tm-print .pg2{break-before:page;page-break-before:always}\n" +
+    "#tm-pshell #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}\n}\n";
+  function printPage(html) {
+    var old = document.getElementById("tm-pshell");
+    if (old) old.remove();
+    var st = document.getElementById("tm-pshell-css");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "tm-pshell-css";
+      st.textContent = PRINT_CSS;
+      document.head.appendChild(st);
+    }
+    var box = document.createElement("div");
+    box.id = "tm-pshell";
+    box.innerHTML = html;   // the house's own page: built by 70-ui.js from its texts (textContent) and the view's picture
+    document.body.appendChild(box);
+    document.documentElement.classList.add("tm-printing");
+    var img = box.querySelector("img");
+    var dec = img && typeof img.decode === "function" ? img.decode().catch(function () {}) : Promise.resolve();
+    return {
+      ready: Promise.race([dec, new Promise(function (r) { setTimeout(r, 1500); })]),
+      drop: function () {
+        if (box.parentNode) box.remove();
+        document.documentElement.classList.remove("tm-printing");
+      }
+    };
+  }
   function callFor(h, d) {
     var method = d.method, params = d.params;
     // a report says which house it came from
     if (method === "feedback.report" && params && typeof params.details === "string") {
       params.details = "[" + CFG.houses[h].name + " " + CFG.houses[h].version + "] " + params.details;
     }
+    var pr = (method === "ui.print" || method === "ui.exportPdf") && typeof d.printHtml === "string" && d.printHtml ? printPage(d.printHtml) : null;
+    if (pr) { pr.ready.then(function () { callNow(h, d, method, params, pr); }); return; }
+    callNow(h, d, method, params, null);
+  }
+  function callNow(h, d, method, params, pr) {
     var p;
     try { p = Promise.resolve(window.Otzaria.call(method, params)); }
     catch (e) { p = Promise.reject(e); }
+    if (pr) p.then(pr.drop, pr.drop);
     p.then(function (value) {
       send(h, { tm: "result", id: d.id, ok: true, value: value === undefined ? null : value });
     }, function (err) {
@@ -989,7 +1138,7 @@
   // Opened by the top bar's button; and once per version by itself, on the choice screen, when the one-time note is not showing.
   var newsMaybe = null;
   (function () {
-    var KEY = "tm.unified.news.seen", VER = "4.7.1";
+    var KEY = "tm.unified.news.seen", VER = "4.8.0";
     var dlg = document.getElementById("news"), btn = document.getElementById("news-btn"), x = document.getElementById("news-close");
     if (!dlg || !btn || !x) return;
     var seenLs = function () { try { return localStorage.getItem(KEY) === VER; } catch (_) { return false; } };
@@ -1070,6 +1219,9 @@
   // carry `when` only from Otzaria 0.9.99 (docs/plugin-sdk/API_REFERENCE.md, "when — תרומה תלוית-הגדרה"): its switch is shown, off limits,
   // until then (the user, 17.11.2026: "להוסיף כשתצא 0.9.99"). In the one-file HTML - the update check (unified/update-check.js fills
   // #uni-bar-web; the user: "רק בקובץ ה-HTML").
+  // BAR_TOP_472 (the user, 1.12.2026: "תעביר אותו ואת בדיקת העדכונים לסרגל הקשיח במסך הבחירה"): the update check (#uni-bar-web) and the
+  // VR's switch (#uni-bar-vr) stand in the TOP bar now, beside "מה חדש" and the version; this bar keeps "כפתורים באוצריא" alone, and
+  // it hides where none of its groups shows (the one-file HTML, the page in a browser)
   var BAR_KEYS = { reader: "tm.ui.readerButton" };
   (function () {
     var bar = document.getElementById("uni-bar"), otz = document.getElementById("uni-bar-otz"), web = document.getElementById("uni-bar-web");
@@ -1091,7 +1243,7 @@
       }
       vrCb.addEventListener("change", function () { try { localStorage.setItem("tm.vr.allow", vrCb.checked ? "1" : "0"); } catch (_) {} });
     }
-    bar.hidden = otz.hidden && web.hidden && (!vrG || vrG.hidden);
+    bar.hidden = !Array.prototype.some.call(bar.querySelectorAll(".grp"), function (g) { return !g.hidden; });
     var root = document.documentElement;
     root.classList.toggle("uni-bar-on", !bar.hidden);
     var fit = function () { if (!bar.hidden && bar.offsetHeight) root.style.setProperty("--uni-bar-h", bar.offsetHeight + "px"); };
