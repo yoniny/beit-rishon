@@ -3480,7 +3480,7 @@
           const q = seen(document.querySelector(sel));
           if (q && q.bottom < r.top + r.height * 0.3) y1 = Math.min(y1, ny(q.bottom));
         }
-        for (const id of ["tm-nav", "tm-compass", "tm-kidd-cap"]) {
+        for (const id of ["tm-nav", "tm-compass", "tm-kidd-cap", "tm-reset-all"]) {   // RESET_FOOT_480
           const q = seen(document.getElementById(id));
           if (q && q.top > r.top + r.height * 0.5) y0 = Math.max(y0, ny(q.top));
         }

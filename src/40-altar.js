@@ -1313,7 +1313,7 @@
             }
             const top = seen(document.querySelector("header.topbar"));
             if (top) y1 = Math.min(y1, ny(top.bottom));
-            for (const id of ["tm-nav", "tm-compass", "tm-measure-out"]) {   // the foot
+            for (const id of ["tm-nav", "tm-compass", "tm-measure-out", "tm-reset-all"]) {   // the foot (RESET_FOOT_480: and "↺ חזרה למצב רגיל")
               const q = seen(document.getElementById(id));
               if (q && q.top > r.top + r.height * 0.5) y0 = Math.max(y0, ny(q.top));
             }

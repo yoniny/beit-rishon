@@ -1807,7 +1807,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           xcard.style.width = "";
           xcard.style.maxHeight = "";   // (DEMO_BAR_CARD_470 sets it in a wide window)
           let edge = H - 70;
-          for (const id of ["tm-nav", "tm-compass"].concat(ctx.shared.walkMode && ctx.shared.walkMode.on ? ["tm-walk-pad"] : [])) {   // WALK_CARD_470: in walk mode above the walker's pad too
+          for (const id of ["tm-nav", "tm-compass", "tm-reset-all"].concat(ctx.shared.walkMode && ctx.shared.walkMode.on ? ["tm-walk-pad"] : [])) {   // RESET_FOOT_480: and "↺ חזרה למצב רגיל" (absolute since BAR_480: on a phone it stands over the stacked tools)   // WALK_CARD_470: in walk mode above the walker's pad too
             const el = document.getElementById(id);
             const r = el && typeof el.getBoundingClientRect === "function" && el.style.display !== "none" ? el.getBoundingClientRect() : null;
             if (r && r.height && r.top < edge) edge = r.top;
@@ -1844,7 +1844,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         // NAV_ROW_470: the card's foot above the nav row's real top (it wraps to two rows in a narrow window; until now 64 px over the
         // window's foot were kept, and the card beside the panel reached the row's upper line) - and, for a card at the left, the compass's
         let foot = H - 64;
-        for (const id of atLeft ? ["tm-nav", "tm-compass"] : ["tm-nav"]) {
+        for (const id of atLeft ? ["tm-nav", "tm-compass", "tm-reset-all"] : ["tm-nav", "tm-reset-all"]) {   // RESET_FOOT_480
           const el = document.getElementById(id), r = el && typeof el.getBoundingClientRect === "function" ? el.getBoundingClientRect() : null;
           if (r && r.height && r.top > H / 2) foot = Math.min(foot, r.top - 6);
         }
@@ -4007,7 +4007,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ta.setAttribute("aria-label", "תוכן הדיווח");
         const note = document.createElement("div");
         note.className = "n";
-        note.textContent = "יצורפו: גרסת התוסף, המבט או ההסבר הפתוח, והשיטות שנבחרו.";
+        note.textContent = "יצורפו: גרסת התוסף, המבט או ההסבר הפתוח, והשיטות ששינית מברירת המחדל.";   // (REPORT_CHANGED_2612; until 4.8.0 "והשיטות שנבחרו")
         const bb = document.createElement("div");
         bb.className = "b";
         const send = document.createElement("button");

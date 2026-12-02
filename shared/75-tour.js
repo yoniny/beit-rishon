@@ -999,7 +999,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
       const fitBox = () => {
         const H = window.innerHeight || 0;
         let top = Infinity;
-        for (const id of ["tm-nav", "tm-compass"]) {
+        for (const id of ["tm-nav", "tm-compass", "tm-reset-all"]) {   // RESET_FOOT_480: and "↺ חזרה למצב רגיל" (70-ui.js; absolute since BAR_480)
           const e = document.getElementById(id);
           const r = e && fnc(e.getBoundingClientRect) ? e.getBoundingClientRect() : null;
           if (r && r.height > 0 && r.top > H / 2 && r.top < top) top = r.top;   // (only a row at the bottom counts)
