@@ -4128,17 +4128,25 @@ body.tm-measuring canvas{cursor:crosshair}
       // the tilt step 0.035 -> 0.02 rad and the hold's repeat of the two turn buttons 40 -> 50 ms: 64 -> 29 degrees a second while held (a drag:
       // rotateSpeed 0.9 -> 0.5, 90-entry.js); "סיבוב איטי" (autoRotateSpeed 0.4) is unchanged
       // 1.0.1-L (Part 7, U1): indoors (ctx.camIndoors, 90-entry.js) the buttons and the keys turn the view round the camera's own place, as the drag does
+      // TURN_DIR_NZR (nav-zoom-rotate, 2.12.2026; the user's recording: "⟳ מסובב שמאלה ו־⟲ ימינה", and the keys the same): dir 1 (⟳, Ctrl + →)
+      // turns the view to the RIGHT - its heading clockwise seen from above, north -> east (the compass's north swings to the left), as a
+      // drag to the right, the walker's ⟳ / E and the look drag do; dir -1 (⟲, Ctrl + ←) to the left. Until now the angle went the other way
+      // (the eye moved round the target from south to east, the heading north -> west) - in "orbit" and in "look" alike. In walk mode the walker
+      // turns (ctx.shared.walkMode.turnPulse, 90-entry.js; until now the eye was turned and the walker took it back the next frame)
       const orbitBy = (dir) => {
         ctx.camFlyStop && ctx.camFlyStop();   // CAM_219 (2): a nav button or key in a flight ends it, and acts at once
+        turnAnim = null;   // TURN_DIR_NZR: and a compass turn under way gives way to it
+        const wmo = ctx.shared && ctx.shared.walkMode;
+        if (wmo && wmo.on && typeof wmo.turnPulse === "function") { wmo.turnPulse(dir); return; }
         const cam = ctx.camera, tg = ctx.controls.target;
         if (ctx.camIndoors && ctx.camIndoors()) {
-          const dx = tg.x - cam.position.x, dz = tg.z - cam.position.z, a = dir * 0.025, c = Math.cos(a), s2 = Math.sin(a);
+          const dx = tg.x - cam.position.x, dz = tg.z - cam.position.z, a = -dir * 0.025, c = Math.cos(a), s2 = Math.sin(a);
           tg.x = cam.position.x + dx * c + dz * s2;
           tg.z = cam.position.z - dx * s2 + dz * c;
           ctx.controls.update();
           return;
         }
-        const ox = cam.position.x - tg.x, oz = cam.position.z - tg.z, a = dir * 0.025, c = Math.cos(a), s2 = Math.sin(a);
+        const ox = cam.position.x - tg.x, oz = cam.position.z - tg.z, a = -dir * 0.025, c = Math.cos(a), s2 = Math.sin(a);
         cam.position.x = tg.x + ox * c + oz * s2;
         cam.position.z = tg.z - ox * s2 + oz * c;
         ctx.controls.update();
@@ -4163,7 +4171,14 @@ body.tm-measuring canvas{cursor:crosshair}
         cam.position.copy(tg).add(off);
         c.update();
       };
+      // ZOOM_EASE_NZR (nav-zoom-rotate, 2.12.2026; the user's recording: "הזום בכפתורים איטי מאוד"): the + / − buttons and keys go through
+      // zoomHold(dir, on) - dir -1 closer, 1 farther; on = pressed / let go - to 90-entry.js's zoom drive (ctx.shared.zoomDrive, ent_zbPress):
+      // a press is an eased step of 30% of the distance, holding zooms on smoothly and a little faster the longer it is held; in walk mode
+      // the walker walks. Until now each press, and every 40 ms of holding, was one jump of 3% (zoomBy 0.97 / 1.03). zoomBy(f) - one eased
+      // step to f times the distance (ctx.ui.zoomBy; zoomDrive.step) - is kept for other callers, with the old jump where no drive is
       const zoomBy = (f) => {
+        const zds = ctx.shared && ctx.shared.zoomDrive;
+        if (zds && typeof zds.step === "function" && f > 0 && isFinite(f)) { zds.step(Math.log(f)); return; }
         // WALK_FLOOR_A2 (fix-a2): in walk mode + / − walk forward and back, climbing and descending with the floors (90-entry.js); until
         // now they moved the eye level toward the view's target, into the steps
         const wmz = ctx.shared && ctx.shared.walkMode;
@@ -4174,6 +4189,11 @@ body.tm-measuring canvas{cursor:crosshair}
         off.setLength(Math.min(ctx.controls.maxDistance || 2200, Math.max(ctx.controls.minDistance || 2, off.length() * f)));
         cam.position.copy(tg).add(off);
         ctx.controls.update();
+      };
+      const zoomHold = (dir, on) => {
+        const zdh = ctx.shared && ctx.shared.zoomDrive;
+        if (zdh && typeof zdh.press === "function") { if (on) zdh.press(dir); else zdh.release(); return; }
+        if (on) zoomBy(dir < 0 ? 0.7 : 1 / 0.7);
       };
       // 1.0.1-K: turn the view to a heading (the compass letters). az = atan2(camera - target) in x / z: 0 = the camera south of the
       // target, looking north (north up on the compass); -PI/2 looking east, PI looking south, PI/2 looking west. Eased over 0.65 s;
@@ -4269,8 +4289,33 @@ body.tm-measuring canvas{cursor:crosshair}
         };
         mk("⟲", "סובב את המבט שמאלה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ שמאלה, או גרירה במודל.", () => orbitBy(-1), 50);
         mk("⟳", "סובב את המבט ימינה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ ימינה, או גרירה במודל.", () => orbitBy(1), 50);
-        mk("+", "קרב את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש +.", () => zoomBy(0.97));
-        mk("−", "הרחק את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש −.", () => zoomBy(1.03));
+        // ZOOM_EASE_NZR: + / − - pressed and held (zoomHold), not a step repeated every 40 ms; the same buttons, words and places
+        const mkZoom = (txt, ttl, dir) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = txt;
+          tip(b, ttl);
+          let held = false;
+          const up = () => {
+            if (!held) return;
+            held = false;
+            zoomHold(dir, false);
+          };
+          b.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (e.button !== 0) return;   // the main button or a finger only (a right click's menu would keep it held)
+            if (held) zoomHold(dir, false);
+            held = true;
+            zoomHold(dir, true);
+          });
+          for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, up);
+          window.addEventListener("pointerup", up);
+          window.addEventListener("blur", up);
+          nav.appendChild(b);
+          return b;
+        };
+        mkZoom("+", "קרב את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש +.", -1);
+        mkZoom("−", "הרחק את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש −.", 1);
         const sp = document.createElement("span");
         sp.className = "sp";
         nav.appendChild(sp);
@@ -5047,12 +5092,25 @@ body.tm-measuring canvas{cursor:crosshair}
       // (the panel scrolls with them); nothing happens while the cloud dialog is open; Ctrl / Alt / Meta combinations are the browser's.
       // ARROWS_441 (the user 25.11.2026: "חץ ללא כטרל גורר עם כטרל מסובב (לכל הכיונים)"): Ctrl + arrows turn (left / right) and tilt
       // (up / down); the arrows alone move the view (90-entry.js: sideways, and forward / back), Shift + up / down lift it
+      // TURN_DIR_NZR: Ctrl + → turns right and Ctrl + ← left, as ⟳ / ⟲ (orbitBy). ZOOM_EASE_NZR: + / − as the buttons - the key pressed is
+      // the button pressed (zoomHold), its repeats are no more steps (until now each repeat was one jump of 6%, zoomBy 0.94 / 1.06), and the
+      // key let go (or the window left) ends the hold
+      const zoomKeyOf = (k) => (k === "+" || k === "=" ? -1 : k === "-" || k === "_" ? 1 : 0);
+      let zoomKeyHeld = 0;
+      const zoomKeyUp = () => {
+        if (!zoomKeyHeld) return;
+        zoomKeyHeld = 0;
+        zoomHold(0, false);
+      };
+      window.addEventListener("keyup", (e) => { if (zoomKeyOf(e.key)) zoomKeyUp(); });
+      window.addEventListener("blur", zoomKeyUp);
       window.addEventListener("keydown", (e) => {
         if (e.defaultPrevented || e.altKey || e.metaKey) return;
         const k = e.key, arrow = k.indexOf("Arrow") === 0;
         if (e.ctrlKey !== arrow) return;   // Ctrl only with the arrows (a Ctrl combination of another key is the browser's); an arrow only with Ctrl
+        const zk = zoomKeyOf(k);
         const act = k === "ArrowLeft" ? () => orbitBy(-1) : k === "ArrowRight" ? () => orbitBy(1) : k === "ArrowUp" ? () => tiltBy(1)
-          : k === "ArrowDown" ? () => tiltBy(-1) : k === "+" || k === "=" ? () => zoomBy(0.94) : k === "-" || k === "_" ? () => zoomBy(1.06) : null;
+          : k === "ArrowDown" ? () => tiltBy(-1) : zk ? () => { if (e.repeat && zoomKeyHeld === zk) return; zoomKeyHeld = zk; zoomHold(zk, true); } : null;
         if (!act) return;
         if (cf.style.display === "flex") return;
         const ae = document.activeElement;
@@ -5153,6 +5211,7 @@ body.tm-measuring canvas{cursor:crosshair}
         orbitBy,
         tiltBy,
         zoomBy,
+        zoomHold,   // ZOOM_EASE_NZR: (dir, on) - the + / − buttons' press and let-go (dir -1 closer, 1 farther)
         turnTo,
         // 1.0.1-K (K.9b): the info card next to a clicked label (the addendum C) - closed by the presentation's slides if it wants
         closeCard,   // (1.0.1-L: the label's card; the panel's explanation card is ctx.ui.card)

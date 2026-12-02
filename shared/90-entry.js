@@ -873,6 +873,7 @@
     F.y = p.y;
   }
   // WALK_FLOOR_A2 (4): a short walk forward (k > 0) or back - a wheel notch (amt by its size) or a press of + / − (70-ui.js zoomBy)
+  // (ZOOM_EASE_NZR: the + / − buttons and keys walk by ent_zbPress now - four amot a press, on while held; this is the wheel's)
   function ent_walkNudge(k, amt) {
     const W = ent_walk, now = performance.now(), a = k > 0 ? "fwdTo" : "backTo", b = k > 0 ? "backTo" : "fwdTo";
     W[b] = 0;
@@ -1685,7 +1686,7 @@
   // is kept out of these events by switching its enableZoom off during their dispatch only (restored in a window bubble listener and at
   // the next frame): its touch pinch, middle-button dolly and plain mouse wheel are unchanged; other listeners (the presentation pauses on
   // a wheel) still see the event.
-  var ent_zoom = { pending: 0, held: false, off: new Vector3(), anchor: null, aT: 0, ax: 0, ay: 0, P: new Vector3(), O: new Vector3(), cur: 0 };
+  var ent_zoom = { pending: 0, held: false, off: new Vector3(), anchor: null, aT: 0, ax: 0, ay: 0, P: new Vector3(), O: new Vector3(), cur: 0, notch: false };   // notch: WHEEL_9_NZR
   // CURSOR_211 (the user, 14.11.2026: "עוד לא הוספת לי סמן כפי שדיברנו"; 12.11.2026: "יהיה אפשר לעמוד עם סמן (בצורת זכוכית מגדלת)"):
   // the cursor over the model is a magnifying glass at all times - a style rule on the canvas; a label's hand ("pointer") still wins
   try {
@@ -1724,7 +1725,8 @@
         if (controls) controls.enableZoom = true;
       }
     };
-    el.addEventListener("wheel", (e) => {
+    // PINCH_ANY_NZR: the handler of the canvas's wheel - and, with ui true, of a pinch (Ctrl + wheel) over the house's own panels (below)
+    const onWheel = (e, ui) => {
       if (ent_load.loading || !controls) return;
       // WALK_FLOOR_A2 (4): in walk mode the wheel walks (forward when turned away from the user), and the eye climbs and descends with
       // the floors as with the keys; Shift + wheel still lifts (below). WHEEL_WALK_470 (the scan: the wheel did nothing in walk mode - the
@@ -1754,7 +1756,8 @@
       }
       // 1.0.1-L (L.87): a slide mostly sideways on a touchpad (or a tilted wheel) moves nothing: its small vertical part is not a zoom for
       // either handler, and the page does not take it (no sideways scroll or back-swipe)
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      // PINCH_ANY_NZR: not a pinch (Ctrl): its zoom is deltaY, whatever sideways part comes with it
+      if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         e.preventDefault();
         if (!ent_zoom.held) {
           ent_zoom.held = true;
@@ -1771,17 +1774,30 @@
       let k;
       // PINCH_FLIP_208 (the user, 12.11.2026 22:56: "בעכבר של מחשב נייד, הצביטה... הפוכה, כשפותחים את האצבעות התצוגה רחוקה יותר"): on his
       // laptop's touchpad the pinch came the other way round - so every Ctrl + wheel (his touchpad sends the pinch so) now zooms the other way
-      if (e.ctrlKey) k = small ? -dy / 100 : -Math.sign(dy) * 0.0513;   // pinch: follow the fingers; Ctrl + notch: 5% (= ln(1 / 0.95))
+      // PINCH_STD_NZR (nav-zoom-rotate, 2.12.2026; the user: the pinch is reversed - on the laptop's touchpad and on a touch screen, fingers
+      // apart take the view AWAY and fingers together bring it closer): back to the browsers' own rule. Chromium / Edge / WebView2 send a
+      // touchpad pinch as Ctrl + wheel with deltaY = -100 ln(scale): fingers apart (scale > 1) give deltaY < 0. The distance * exp(deltaY / 100)
+      // = the distance / scale: fingers 10% apart - the eye 9% closer, the picture 10% larger. A Ctrl + mouse notch zooms as the plain wheel
+      // (turned away from the user - closer; PINCH_FLIP_208 had made it the opposite of the plain wheel). A touch screen's pinch (two fingers,
+      // pointer events) is OrbitControls' own dolly - fingers apart, closer - and never came here; where a host hands it on as Ctrl + wheel,
+      // it is this rule too
+      if (e.ctrlKey) k = small ? dy / 100 : Math.sign(dy) * 0.0513;   // pinch: follow the fingers; Ctrl + notch: 5% (= ln(1 / 0.95))
       else if (small) k = dy * 0.001;                                   // two-finger slide on a touchpad
-      else k = Math.sign(dy) * 0.0513 * Math.max(0.3, Math.min(3, Math.abs(dy) / 100));   // a mouse notch: 5% as OrbitControls' (ZOOM_CURSOR_207: by this handler everywhere - to the cursor)
+      // WHEEL_9_NZR (2.12.2026; the user: "להאיץ במקצת שיהיה נורמלי ולא ירוץ"): a mouse notch 9% (= ln(1 / 0.91)) - it was 5%, as
+      // OrbitControls' own; the touchpad's pinch and slide, the Ctrl + notch (above) and walk mode's wheel are as they were
+      else k = Math.sign(dy) * 0.0943 * Math.max(0.3, Math.min(3, Math.abs(dy) / 100));   // a mouse notch (ZOOM_CURSOR_207: by this handler everywhere - to the cursor)
+      ent_zoom.notch = !e.ctrlKey && !small;   // WHEEL_9_NZR: a burst of notches is drawn out (ent_zoomStep)
       // ZOOM_CURSOR_207: the point under the cursor, once a burst (a new one after a quarter second, or when the cursor moved)
       const now = performance.now();
-      if (!ent_zoom.anchor || now - ent_zoom.aT > 250 || Math.abs(e.clientX - ent_zoom.ax) + Math.abs(e.clientY - ent_zoom.ay) > 6) {
+      if (ui) {   // PINCH_ANY_NZR: over a panel - toward the view's target, as the + / − buttons
+        ent_zoom.anchor = null;
+        ent_zoom.aT = 0;
+      } else if (!ent_zoom.anchor || now - ent_zoom.aT > 250 || Math.abs(e.clientX - ent_zoom.ax) + Math.abs(e.clientY - ent_zoom.ay) > 6) {
         ent_zoom.anchor = ent_zoomAnchor(el, e.clientX, e.clientY);
         ent_zoom.ax = e.clientX;
         ent_zoom.ay = e.clientY;
       }
-      ent_zoom.aT = now;
+      if (!ui) ent_zoom.aT = now;
       el.style.cursor = k < 0 ? "zoom-in" : "zoom-out";   // the magnifying glass while the wheel turns
 
       clearTimeout(ent_zoom.cur);
@@ -1802,7 +1818,8 @@
         ent_zoom.held = true;
         controls.enableZoom = false;
       }
-    }, { capture: true, passive: false });
+    };
+    el.addEventListener("wheel", (e) => onWheel(e, false), { capture: true, passive: false });
     // ENTER_ZOOM_211 (the user, 15.11.2026: "הסמן לא עושה כלום אמנם רואים אותו אבל הוא לא מגדיל את המקום (צריך שבלחיצה על אנטר יגדיל
     // את המקום שנמצא עליו)"; his recording: the magnifying glass went from place to place in the Holy and nothing grew): Enter brings
     // the eye half the way to the point of the model under the cursor - Shift + Enter takes it back, twice as far - and a double
@@ -1825,6 +1842,7 @@
       ent_zoom.ay = y;
       ent_zoom.aT = performance.now();
       ent_zoom.pending = out ? Math.log(2) : Math.log(Math.max(0.5, NEAR / Lp));
+      ent_zoom.notch = false;   // WHEEL_9_NZR
       return true;
     };
     window.__zoomQA.enter = (x, y, out) => zoomAtCursor(x, y, !!out);   // (tests)
@@ -1844,10 +1862,30 @@
     // the whole page - and a later pinch over the canvas could not undo it. This window listener (capture, non-passive) keeps EVERY
     // ctrl + wheel from zooming the page, during the load too; over the canvas the listener above still dollies the camera, and a plain
     // wheel (the panel's scrolling) is left alone.
+    // PINCH_ANY_NZR (nav-zoom-rotate, 2.12.2026; the user: in Beit Rishon the touchpad's pinch did nothing at all, in Beit Sheni it
+    // worked): a pinch zoomed only with the pointer over the picture itself - over the side panel, the nav row, the compass, an on-model
+    // pill, an open card or the top bar this listener took it from the page and nothing else did (the code of the two houses is one; in
+    // a probe of every view of both houses the pinch over the picture moved the eye everywhere). Now a pinch over the house's own panels
+    // zooms the view too, toward its target (the + / − buttons' way); not over a dialog (what's new, the help, the report, printing, the
+    // cloud's question) or the presentation's box and menu
+    const PINCH_SKIP = "#tm-news, #tm-help, #tm-report, #tm-printdlg, #tm-confirm, #tm-tour-box, #tm-tour-menu, dialog";
     window.addEventListener("wheel", (e) => {
-      if (e.ctrlKey) e.preventDefault();
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const t = e.target;
+      if (t === el || !t || t.nodeType !== 1 || (t.closest && t.closest(PINCH_SKIP))) return;
+      onWheel(e, true);
     }, { capture: true, passive: false });
   })(renderer.domElement);
+  // WHEEL_9_NZR: a burst of mouse notches (a wheel spun fast) is drawn out at 6 of the log-distance a second at most - 10% of the
+  // distance in a frame of 60 a second; a notch alone (9%, of which 35% goes in the first frame) is never held by it. The pinch, the
+  // touchpad's slide and Enter are not bound
+  var ENT_WHEEL_RATE = 6;
+  function ent_zoomBurst(step) {
+    if (!ent_zoom.notch) return step;
+    const lim = ENT_WHEEL_RATE * Math.min(250, Math.max(1, ent_view.dt || 16.7)) / 1000;
+    return Math.max(-lim, Math.min(lim, step));
+  }
   // one easing step of the pending zoom (called by the animation loop before controls.update)
   function ent_zoomStep() {
     if (ent_zoom.held) {
@@ -1867,7 +1905,7 @@
     // ZOOM_CURSOR_207: to the point under the cursor - the eye and the target scaled toward it by one ratio (it stays under the cursor)
     if (ent_zoom.anchor) {
       const P = ent_zoom.anchor;
-      let step = Math.abs(p) < 2e-3 ? p : p * Math.max(0.35, 1 - Math.exp(-ent_view.dt / 40));
+      let step = ent_zoomBurst(Math.abs(p) < 2e-3 ? p : p * Math.max(0.35, 1 - Math.exp(-ent_view.dt / 40)));
       const Lp = camera.position.distanceTo(P), L = camera.position.distanceTo(controls.target);
       if (!(Lp > 0) || !isFinite(Lp) || !(L > 0) || !isFinite(L)) {
         ent_zoom.pending = 0;
@@ -1892,7 +1930,7 @@
       return;
     }
     // 1.0.1-L (L.87): eased in time, not per frame (at a low frame rate 35% a frame ran on for a second after the fingers stopped)
-    let step = Math.abs(p) < 2e-3 ? p : p * Math.max(0.35, 1 - Math.exp(-ent_view.dt / 40));
+    let step = ent_zoomBurst(Math.abs(p) < 2e-3 ? p : p * Math.max(0.35, 1 - Math.exp(-ent_view.dt / 40)));
     const off = ent_zoom.off.copy(camera.position).sub(controls.target);
     const L = off.length();
     if (!(L > 0) || !isFinite(L)) {
@@ -1906,6 +1944,113 @@
     const L2 = Math.min(controls.maxDistance || 2200, Math.max(controls.minDistance || 2, L * Math.exp(step)));
     camera.position.copy(controls.target).add(off.setLength(L2));
     ent_zoom.pending = L2 === L * Math.exp(step) ? p - step : 0;   // at a limit: drop the rest
+  }
+  // ZOOM_EASE_NZR (nav-zoom-rotate, 2.12.2026; the user's recording: the + and − buttons zoom very slowly - a press was one jump of 3% of
+  // the distance (70-ui.js zoomBy 0.97 / 1.03), and holding repeated it every 40 ms: x 0.47 a second, in jumps): THE ZOOM DRIVE of the
+  // + / − buttons and keys (70-ui.js zoomHold -> ctx.shared.zoomDrive), as Google Earth's. A press is an eased step of 30% of the distance
+  // to the target - x 0.7 closer, x 1 / 0.7 farther (− undoes +) - drawn out over about a quarter of a second (an ease-out: the rest of
+  // the step shrinks by e every 65 ms, 97% of it done in 230 ms). Held past 0.2 s, the zoom goes on smoothly in every frame, at 0.75 of
+  // the log-distance a second rising to 1.1 at 1.4 s (the distance halves in 0.92 s at first and in 0.63 s from 1.4 s on; with the press's
+  // step: x 0.51 in 0.7 s, x 0.26 in 1.4 s, x 0.12 in 2.1 s - half the distance every 0.7 s). Let go - the zoom ends, smoothly (the rest
+  // of the step, 65 ms). Toward the target, as the buttons always were (the wheel goes to the point under the cursor). The limits are
+  // the wheel's: controls.minDistance and maxDistance (0.3 and 1400) - a step that meets one stops there; under a roof the eye goes 20
+  // amot a second at most (WHEEL_ROOFED_205 b: a hall's far target - the step longer, not a run through it). In "look" (a hall seen
+  // from within) it is the wheel's dolly too - the eye walks toward the target and back. After it the camera's mode is decided again,
+  // as after the wheel (cam_decideSoon: CAM_NEAR, the roof). The real clock (window.performance: a demonstration's speed does not hurry
+  // it), each frame's part at most a quarter second.
+  // In walk mode the walker walks instead: a press, four amot (0.67 s at WALK_PACE, 6 amot a second); held, on at the walking pace until
+  // let go (until now each call walked 0.16 s more - a key's press one amah, a click of 0.1 s three calls, 2.9 amot - and a hold walked on
+  // up to 0.9 s, five amot, after it was let go: ent_walkNudge, which the wheel keeps).
+  var ZB_STEP = -Math.log(0.7), ZB_TAU = 65, ZB_WALK_MS = 670;
+  var ent_zb = { pend: 0, dir: 0, t0: 0, last: 0, walk: 0, walkMin: 0, off: new Vector3() };
+  function ent_zbSs(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function ent_zbRate(s) { return 0.75 * ent_zbSs(0.2, 0.4, s) + 0.35 * ent_zbSs(0.4, 1.4, s); }   // the hold's pace after s seconds held (log-distance a second)
+  function ent_zbIdle() { return !ent_zb.dir && !ent_zb.pend; }
+  function ent_zbPress(dir) {   // dir -1: closer (+), 1: farther (−)
+    const Z = ent_zb;
+    dir = dir < 0 ? -1 : 1;
+    if (ent_load.loading || !controls || ent_xr.on) return;
+    if (flyAnim) cam_flyStop();   // CAM_219 (2): a nav button or key in a flight ends it, and acts at once
+    if (ent_wm.on) {   // walk mode: forward (+) or back (−) - at least the press's four amot
+      const W = ent_walk, now = performance.now(), a = dir < 0 ? "fwdTo" : "backTo", b = dir < 0 ? "backTo" : "fwdTo";
+      Z.dir = 0;
+      Z.pend = 0;
+      W[b] = 0;
+      W[a] = Math.max(W[a], now + ZB_WALK_MS);
+      Z.walk = dir;
+      Z.walkMin = W[a];
+      return;
+    }
+    const now = window.performance.now();
+    if (ent_zbIdle()) Z.last = now;
+    Z.walk = 0;
+    Z.dir = dir;
+    Z.t0 = now;
+    Z.pend += dir * ZB_STEP;
+  }
+  function ent_zbRelease() {
+    const Z = ent_zb;
+    Z.dir = 0;
+    if (Z.walk) {   // the walk ends now - or when the press's four amot are walked
+      const W = ent_walk, a = Z.walk < 0 ? "fwdTo" : "backTo";
+      W[a] = Math.min(W[a], Math.max(Z.walkMin, performance.now()));
+      Z.walk = 0;
+    }
+  }
+  function ent_zbStepBy(lnf) {   // one eased step to exp(lnf) times the distance (70-ui.js zoomBy); in walk mode a short walk, as before
+    if (!(isFinite(lnf) && lnf)) return;
+    if (ent_load.loading || !controls || ent_xr.on) return;
+    if (ent_wm.on) { ent_walkNudge(lnf < 0 ? 1 : -1); return; }
+    if (flyAnim) cam_flyStop();
+    if (ent_zbIdle()) ent_zb.last = window.performance.now();
+    ent_zb.pend += lnf;
+  }
+  function ent_zbStep() {   // every frame, after the wheel's step (the animation loop)
+    const Z = ent_zb;
+    if (Z.walk) {   // held in walk mode: the walk goes on while it is held
+      if (!ent_wm.on) Z.walk = 0;
+      else { const W = ent_walk, a = Z.walk < 0 ? "fwdTo" : "backTo"; W[a] = Math.max(W[a], performance.now() + 250); }
+      return;
+    }
+    if (ent_zbIdle()) return;
+    const now = window.performance.now(), dt = Math.max(0, Math.min(250, now - Z.last));
+    Z.last = now;
+    if (flyAnim || ent_load.loading || ent_wm.on || !controls) {   // a flight (a place, a view), walk mode, a load: the zoom ends
+      Z.pend = 0;
+      Z.dir = 0;
+      return;
+    }
+    if (Z.dir) Z.pend += Z.dir * ent_zbRate((now - Z.t0) / 1000) * dt / 1000;
+    if (!Z.pend) return;
+    let step = Math.abs(Z.pend) < 1e-3 ? Z.pend : Z.pend * (1 - Math.exp(-dt / ZB_TAU));
+    const off = Z.off.copy(camera.position).sub(controls.target);
+    const L = off.length();
+    if (!(L > 0) || !isFinite(L)) {
+      Z.pend = 0;
+      return;
+    }
+    if (cam.roofed) {   // WHEEL_ROOFED_205 b: under a roof the eye goes 20 amot a second at most
+      const lim = 20 * Math.max(1, dt) / 1000, d = L * (Math.exp(step) - 1);
+      if (Math.abs(d) > lim) step = Math.log(Math.max(0.05, 1 + Math.sign(d) * lim / L));
+    }
+    const want = L * Math.exp(step), L2 = Math.min(controls.maxDistance || 2200, Math.max(controls.minDistance || 2, want));
+    camera.position.copy(controls.target).add(off.setLength(L2));
+    Z.pend = Math.abs(L2 - want) <= want * 1e-9 ? Z.pend - step : 0;   // at a limit: the rest is dropped (held, the next frame's part too)
+    if (Math.abs(Z.pend) < 1e-6) Z.pend = 0;
+    cam_decideSoon(400);   // the mode, the roof and the floor afresh - as after the wheel
+  }
+  // TURN_DIR_NZR: the nav row's ⟲ ⟳ in walk mode turn the walker, as his own ⟲ ⟳, Ctrl + ← → and Q E do (ent_walkerStep: 1.9 radians a
+  // second; until now they turned the eye, and the walker took it back the next frame - nothing happened). The buttons call it every 50 ms
+  // while held: each call keeps his turn on 90 ms more
+  var ent_wturn = { t: 0, k: "" };
+  function ent_walkTurnPulse(dir) {
+    if (!ent_wm.on) return;
+    const k = dir > 0 ? "turnR" : "turnL";
+    if (ent_wturn.k && ent_wturn.k !== k) ent_wm[ent_wturn.k] = false;
+    ent_wturn.k = k;
+    ent_wm[k] = true;
+    clearTimeout(ent_wturn.t);
+    ent_wturn.t = setTimeout(() => { if (ent_wturn.k) ent_wm[ent_wturn.k] = false; ent_wturn.k = ""; }, 90);
   }
   //@@slot ent_view
   var ent_viewN = [0, 0];
@@ -1987,6 +2132,9 @@
   //@@slot after-root
   ctx.shared.batch = { stats: () => ent_batch.stats(), off: () => ent_batch.off(), list: () => ent_batch.B.batches.map((b) => b.mesh), undoAt: (i) => ent_batch.undo(ent_batch.B.batches[i]) };   // BATCH_R15 (list, undoAt - for the tests)
   if (ctx.shared.walkMode) ctx.shared.walkMode.nudge = ent_walkNudge;   // WALK_FLOOR_A2 (4): 70-ui.js zoomBy, in walk mode
+  if (ctx.shared.walkMode) ctx.shared.walkMode.turnPulse = ent_walkTurnPulse;   // TURN_DIR_NZR: 70-ui.js orbitBy, in walk mode
+  // ZOOM_EASE_NZR: 70-ui.js zoomHold (the + / − buttons and keys) and zoomBy; held - for the tests
+  ctx.shared.zoomDrive = { press: ent_zbPress, release: ent_zbRelease, step: ent_zbStepBy, get held() { return ent_zb.dir || ent_zb.walk; }, get pending() { return ent_zb.pend; } };
   ctx.shared.vr = { allowed: ent_vrAllowed, check: ent_vrCheck, start: ent_vrStart, end: () => { try { if (ent_xr.session) ent_xr.session.end(); } catch (_) {} }, get on() { return ent_xr.on; } };   // VR_470
   if (!ctx.shared.floorY) ctx.shared.floorY = (x, y, z) => cam_floorY({ x, y, z });
   // KID_CLEAR_470: the first solid on the line from a to b ([x, y, z]) - its distance from a - or null when the line is clear (the camera's
@@ -3055,6 +3203,7 @@
     if (cam.decideAt && t >= cam.decideAt) cam_decide();   // 1.2.0: after a wheel burst or a lift
     ent_damp(t);   // 1.0.1-L (L.87)
     ent_zoomStep();
+    ent_zbStep();   // ZOOM_EASE_NZR: the + / − buttons and keys
     ent_liftStep();   // 1.0.2 (M): the eye's height (the keys, Shift + wheel)
     if (ent_wm.on) ent_walkerStep();   // WALKER_470: walk mode - the walker sets the eye himself (no controls)
     else {
