@@ -54,7 +54,14 @@ const HELPERS = () => {
   S.mode = () => (window.__ent360 && window.__ent360.cam ? window.__ent360.cam.mode : null);
   S.roofed = () => (window.__ent360 && window.__ent360.cam ? !!window.__ent360.cam.roofed : null);
   S.walkOn = () => !!(c.shared.walkMode && c.shared.walkMode.on);
-  S.btn = (sel, txt) => [...document.querySelectorAll(sel)].find((b) => b.textContent.trim() === txt) || null;
+  S.btn = (sel, txt) => {
+    const byText = [...document.querySelectorAll(sel)].find((b) => b.textContent.trim() === txt);
+    if (byText) return byText;
+    // BAR_480 (4.8.0): the bottom row's ⟳ ⟲ + − are the compass's round buttons and its zoom pill now - found by their aria-label
+    const AL = { '⟳': 'סובב ימינה', '⟲': 'סובב שמאלה', '+': 'קרב', '−': 'הרחק' }[txt];
+    if (!AL || !/#tm-nav/.test(sel)) return null;
+    return [...document.querySelectorAll('#tm-compass button')].find((b) => (b.getAttribute('aria-label') || '').includes(AL)) || null;
+  };
   S.ev = (el, type) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === 'pointerdown' ? 1 : 0, pointerId: 7, pointerType: 'mouse', isPrimary: true }));
   // a press of ms on a button; the camera tracked every frame for `track` ms from the press: [[t, value]...]
   S.press = async (el, ms, track, fn) => {

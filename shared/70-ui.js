@@ -4645,7 +4645,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const wb = document.createElement("button");
           wb.type = "button";
           wb.id = "tm-nav-walk";
-          wb.textContent = "🚶";
           tip(wb, "מצב הליכה: דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם — תמיד על הרצפה, עולה במדרגות ויורדת מהן. החצים (או W S) — הליכה; חץ ימינה או שמאלה (או A D) — צעד הצידה; Ctrl עם חץ ימינה או שמאלה (או Q E) — סיבוב; גרירה בעכבר — סיבוב והרמת המבט; Shift — ריצה; הגלגלת — הליכה. V או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. Home או כפתור העין שבלוח הכפתורים — ישור המבט, ישר לפנים. Esc או לחיצה נוספת — יציאה.");   // WALKER_470; WALK_LEVEL_480: Home
           wb.addEventListener("click", () => { const w = ctx.shared.walkMode; if (!w) return; w.set(!w.on); wb.classList.toggle("on", !!w.on); pillsFrame(); });
           nav.appendChild(wb);
@@ -4653,7 +4652,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const vb = document.createElement("button");
           vb.type = "button";
           vb.id = "tm-nav-vr";
-          vb.textContent = "🥽";
           vb.style.display = "none";
           tip(vb, "מציאות מדומה (ניסיוני): עומדים בתוך המודל במקום שבו עומדת דמות ההליכה, בגובה העיניים של המשקפת. המקל השמאלי — הליכה על הרצפה, המקל הימני — סיבוב. היציאה — מן המשקפת. ההרשאה — במתג ״מציאות מדומה״ שבסרגל העליון של מסך הבחירה.");   // BAR_TOP_472: the switch is in the choice screen's top bar
           // VR_BTN_471 (the user, 1.12.2026: "איפה כפתור הVR"; "1. ב"): the button stands whenever the choice screen's switch allows VR -
@@ -4702,7 +4700,6 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           cutPop.btn = cutBtn;
           cutBtn.addEventListener("click", () => popSet(cutPop, popOpen !== cutPop));
           const HALF = 80;
-          const center = (axis) => { const t = ctx.controls && ctx.controls.target; const c = t ? (axis === "x" ? t.x : axis === "y" ? t.y + 6 : t.z) : 0; return Math.round(c * 2) / 2; };
           let secSpan = { axis: "z", min: -HALF, max: HALF };
           const span = (c, axis) => { secSpan = axis === "y" ? { axis, min: -10, max: 150 } : { axis, min: c - HALF, max: c + HALF }; };
           // the slider: 0 at "קצת" (the plane at the far end of its range - little is cut) to 1000 at "הרבה"; the plane keeps the side
