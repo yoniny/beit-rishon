@@ -610,7 +610,7 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
    middle of the view's foot (#tm-nav; its place - barPlace, 70-ui.js). The sizes, the words and the icons of the picture; the colours of
    palette ב (the boxes .88 as the nav row and the pills, the popovers .95 as the cards; the edges, the lines, the "on" gold and the letters
    - the --tm-ui-* variables) */
-#tm-compass{position:fixed;left:22px;bottom:18px;z-index:30;display:flex;align-items:flex-end;gap:12px;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#tm-compass{position:fixed;left:12px;bottom:8px;z-index:30;display:flex;align-items:flex-end;gap:12px;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
 #tm-compass .col{display:flex;flex-direction:column;align-items:center;gap:7px}
 /* BAR_FIT_481 (the user, 2.12.2026 15:00/15:06, a picture from a 14 inch laptop: "הסרגל נדפק הוא לא מיושר ולא בגודל נורמלי"; "זה יותר גרוע";
    15:14: "המצפן הפלוס והמינוס צריכים להיות צמודים לתחתית ונמצאים באותו הקו"): (1) one line at the foot - the dial, the zoom pill (as high
@@ -643,7 +643,7 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-compass .zm svg{width:24px;height:24px}
 #tm-compass .zm .sep{height:1px;margin:0 11px;background:var(--tm-ui-line)}
 #tm-compass button:focus-visible,#tm-nav button:focus-visible{outline:2px solid var(--tm-ui-ink);outline-offset:2px}
-#tm-nav{position:fixed;left:0;bottom:18px;z-index:30;direction:rtl;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#tm-nav{position:fixed;left:0;bottom:8px;z-index:30;direction:rtl;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
 #tm-nav .tm-tools{display:flex;gap:4px;padding:8px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
 #tm-nav .tool{position:relative;flex:none;width:92px;height:80px;border:0;border-radius:14px;background:transparent;color:var(--tm-ui-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0;cursor:pointer;font:600 13px 'Segoe UI',Arial,sans-serif;line-height:1.15;white-space:nowrap;touch-action:manipulation}
 #tm-nav .tool:hover{background:rgba(201,168,76,.18)}
@@ -669,21 +669,21 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-nav.compact .tool .dot{top:6px;left:7px}
 #tm-nav.compact .tm-tools{padding:5px;border-radius:16px}
 #tm-nav.measuring .tm-tools{display:none}
-#tm-measure-out{display:none;align-items:center;gap:12px;box-sizing:border-box;width:520px;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.9);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px);direction:rtl;text-align:right}
+#tm-measure-out{display:none;align-items:center;gap:12px;box-sizing:border-box;width:640px;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.9);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px);direction:rtl;text-align:right}
 #tm-nav.measuring #tm-measure-out{display:flex}
 #tm-measure-out>svg{width:28px;height:28px;flex:none;color:var(--tm-ui-on)}
 #tm-measure-out .tx{display:flex;flex-direction:column;flex:1;min-width:0}
-#tm-measure-out .t{font-size:12px;color:var(--tm-ui-dim)}
-#tm-measure-out .m{font-size:15px;font-weight:600;line-height:1.35}
-#tm-measure-out .m.res{font-size:19px;font-weight:700;color:var(--tm-ui-title)}
-#tm-measure-out .s{font-size:12px;color:var(--tm-ui-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tm-measure-out button{flex:none;padding:10px 18px;border-radius:12px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 13.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#tm-measure-out .t{font-size:14px;color:var(--tm-ui-dim)}
+#tm-measure-out .m{font-size:18px;font-weight:600;line-height:1.35}
+#tm-measure-out .m.res{font-size:23px;font-weight:700;color:var(--tm-ui-title)}
+#tm-measure-out .s{font-size:14.5px;color:var(--tm-ui-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* BAR_SMALL_482: the strip's words larger in its own units - the bar is at 0.7 */
+#tm-measure-out button{flex:none;padding:10px 18px;border-radius:12px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 15.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
 #tm-measure-out button.out{background:transparent;border-color:var(--tm-ui-edge);color:var(--tm-ui-ink);font-weight:600}
 #tm-measure-out button.out:hover{background:rgba(201,168,76,.2)}
 /* MEASURE_LIVE_481: the gold caption over the strip (Shift - a straight line) and the live length beside the pointer (shared/70-ui.js) */
 #tm-measure-out{position:relative}
-#tm-measure-out .shift{position:absolute;left:50%;bottom:calc(100% + 8px + var(--tm-pop-lift, 0px));transform:translateX(-50%);padding:7px 16px;border-radius:14px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 14px/20px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;box-shadow:0 4px 14px rgba(10,6,2,.38);pointer-events:none}
-#tm-measure-out .shift kbd{display:inline-block;padding:0 7px;margin:0 3px;border-radius:6px;border:1.5px solid currentColor;font:700 13px/18px 'Segoe UI',Arial,sans-serif;direction:ltr}
+#tm-measure-out .shift{position:absolute;left:50%;bottom:calc(100% + 8px + var(--tm-pop-lift, 0px));transform:translateX(-50%);padding:7px 16px;border-radius:14px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 17px/24px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;box-shadow:0 4px 14px rgba(10,6,2,.38);pointer-events:none}
+#tm-measure-out .shift kbd{display:inline-block;padding:0 7px;margin:0 3px;border-radius:6px;border:1.5px solid currentColor;font:700 15.5px/21px 'Segoe UI',Arial,sans-serif;direction:ltr}
 #tm-measure-out .shift.held{background:#fff3c4;border-color:#fff3c4;color:#3a2606}
 #tm-measure-out .shift.nohover{display:none}
 /* MEASURE_MANY_482: each finished measuring's length, on its line; the strip's "נקה" */
@@ -5522,11 +5522,10 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             bar.classList.remove("compact", "stack", "rs-l", "rs-t");
             mOut.style.width = "";
             bar.style.left = "0px";
-            bar.style.bottom = "18px";
+            bar.style.bottom = "8px";
             const GAP = 14 * S;
             let cr = compass.getBoundingClientRect();
             const L = cr.right + GAP;
-            const mid = (pr && pr.width > 0 ? pr.left : W) / 2;
             let w = bar.offsetWidth * S, fit = w <= right - L;
             if (!fit) {
               compass.classList.add("nocap");
@@ -5542,16 +5541,22 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             }
             if (Hh < 520) compass.classList.add("nocap");   // a low window: the caption goes too
             cr = compass.getBoundingClientRect();
-            let left, bottom = 18;
+            let left, bottom = 8;
             if (fit) {
               const L2 = cr.right + GAP;
-              left = Math.max(L2, Math.min(right - w, mid - w / 2));
+              // BAR_LEFT_482 (the user, 2.12.2026 22:21: "כל הסרגל, גם איפה שהבאנר של ההליכה וזה, שמאלה, צמוד לפלוס והמינוס, כמו שהיה פעם...
+              // שהסרגל רק בצד שמאל, למטה, הכי למטה שאפשר"): the tools right beside the zoom pill (until now in the middle of the free view),
+              // and the whole bar 8 px over the window's foot and 12 from its left (18 and 22 until now). 22:22: "לא, סרגל צף, כמו סרגל מדידה
+              // שאני מפעיל פעם חייב להיות באמצע. אני לא רוצה להסיר את העיניים. רק הסרגל הקבוע" - what floats while a tool is on stays in the
+              // middle of the free view: the measuring strip (it takes the tools' place) here, the walk's hint below
+              const mid = (pr && pr.width > 0 ? pr.left : W) / 2;
+              left = measuring ? Math.max(L2, Math.min(right - w, mid - w / 2)) : L2;
               // BAR_FIT_481: the tools' foot on the dial's foot - one line with the dial and the zoom pill (the caption is above the dial)
               const dl = compass.querySelector(".dial"), dr = dl ? dl.getBoundingClientRect() : null;
               if (dr && dr.height > 0) bottom = Math.max(8, Math.round(Hh - dr.bottom));
             } else {   // above the compass
               bar.classList.add("stack");
-              if (measuring) { mOut.style.width = Math.round(Math.max(240, Math.min(520, (W - 24) / S))) + "px"; w = bar.offsetWidth * S; }
+              if (measuring) { mOut.style.width = Math.round(Math.max(240, Math.min(640, (W - 24) / S))) + "px"; w = bar.offsetWidth * S; }
               left = Math.max(12, Math.min(cr.left, W - 12 - w));
               bottom = Math.round(Hh - cr.top + 10);
             }
@@ -5569,14 +5574,19 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // (392 px as the picture - times the scale; narrower - to 320 - where the room between the compass, the panel and the window's
             // edges is less; where even that is not there beside the compass, above the compass; and only where the window itself is too
             // narrow, over the panel. What is written into the popover is in the bar's own px: / S)
+            // BAR_SMALL_482: the windows that open over the tools - with words to read and pictures to choose by - keep 0.85 of their
+            // drawn size (P), though the bar is at 0.7 or less (S): each is scaled back by P / S from its own bottom-left corner (the
+            // corner the bar's units place). Their width and height below - in their own units (/ P); their place - in the bar's (/ S)
+            const P = Math.max(S, 0.85), pT = P > S + 0.001 ? "scale(" + (P / S).toFixed(4) + ")" : "";
             for (const el of pops.map((p) => p.el).concat([hint])) {
+              if (el.style.transform !== pT) { el.style.transformOrigin = "left bottom"; el.style.transform = pT; }
               if (!el.classList.contains("open")) { el.classList.remove("dock"); continue; }
               // CUT_VIEW_480: "לראות מבפנים" with the section on - at the left of the view, over the compass, so that the cut stands in the
               // middle of the view's free part beside it (cutView); not where a card or the presentation's banner holds the left, nor where
               // fewer than 260 px of the view would stay free
               let docked = false;
               if (el.id === "tm-pop-cut" && (ctx.shared.section || {}).on) {
-                const edge = pr && pr.width > 0 ? pr.left : W, pw2 = Math.min(392 * S, edge - 8 - 12), foot2 = Math.min(br.top - (lift + 6) * S, cr.top - 10);
+                const edge = pr && pr.width > 0 ? pr.left : W, pw2 = Math.min(392 * P, edge - 8 - 12), foot2 = Math.min(br.top - (lift + 6) * S, cr.top - 10);
                 const busy = ["tm-xcard", "tm-tour-box"].some((id) => {
                   const e = document.getElementById(id);
                   if (!e) return false;
@@ -5585,28 +5595,28 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                   const r = e.getBoundingClientRect();
                   return r.width > 0 && r.height > 0 && r.left < 12 + pw2 && r.top < foot2;
                 });
-                if (!busy && pw2 >= 320 * S && edge - (12 + pw2) >= 260) {
+                if (!busy && pw2 >= 320 * P && edge - (12 + pw2) >= 260) {
                   docked = true;
-                  el.style.width = Math.floor(pw2 / S) + "px";
+                  el.style.width = Math.floor(pw2 / P) + "px";
                   el.style.left = Math.round((12 - br.left) / S) + "px";
                   el.style.bottom = Math.round((br.bottom - foot2) / S) + "px";
-                  el.style.maxHeight = Math.max(160, Math.floor((foot2 - topH - 10) / S)) + "px";
-                  el.classList.toggle("short", foot2 - topH < 560 * S);
+                  el.style.maxHeight = Math.max(160, Math.floor((foot2 - topH - 10) / P)) + "px";
+                  el.classList.toggle("short", foot2 - topH < 560 * P);
                 }
               }
               el.classList.toggle("dock", docked);
               if (docked) continue;
-              const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = br.left + br.width / 2;
+              const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = el === hint ? (pr && pr.width > 0 ? pr.left : W) / 2 : br.left + br.width / 2;   // BAR_LEFT_482: the walk's hint in the middle of the free view, a tool's window over the tools
               let foot = br.top - (lift + 6) * S, aL = foot > cr.top - 8 ? cr.right + 10 : 8;
-              let pw = Math.min(392 * S, aR - aL);
-              if (pw < 320 * S) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392 * S, aR - aL); }
-              if (pw < 300 * S) pw = Math.min(392 * S, W - 16);
+              let pw = Math.min(392 * P, aR - aL);
+              if (pw < 320 * P) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392 * P, aR - aL); }
+              if (pw < 300 * P) pw = Math.min(392 * P, W - 16);
               const x = Math.max(aL, Math.min(Math.max(aL, aR - pw), mid2 - pw / 2));
-              el.style.width = Math.floor(pw / S) + "px";
+              el.style.width = Math.floor(pw / P) + "px";
               el.style.left = Math.round((Math.max(8, Math.min(W - 8 - pw, x)) - br.left) / S) + "px";
               el.style.bottom = Math.round((br.bottom - foot) / S) + "px";
-              el.style.maxHeight = Math.max(160, Math.floor((foot - topH - 10) / S)) + "px";
-              el.classList.toggle("short", foot - topH < 560 * S);
+              el.style.maxHeight = Math.max(160, Math.floor((foot - topH - 10) / P)) + "px";
+              el.classList.toggle("short", foot - topH < 560 * P);
             }
             // the panel above what lies under its column; the toast over the tools
             let gap = 0;
