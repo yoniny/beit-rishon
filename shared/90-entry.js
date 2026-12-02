@@ -539,9 +539,13 @@
   }
   function cam_decideSoon(ms) { cam.decideAt = performance.now() + (ms || 400); }
   function cam_indoors() { return cam.mode === "look"; }   // ctx.camIndoors: 70-ui.js's nav buttons and keys turn in place
-  function cam_pass() {   // ctx.camPass: with "מעבר דרך קירות" on, indoors the fade loop lets the eye see through the building surfaces between it and
+  // MERGE_WALLS_480 (the user, 2.12.2026 07:12: "למה אני צריך 2 מתגים?" - the panel's "מעבר דרך קירות (שקופים)" and the bar's "קירות
+  // שקופים"): one control. Indoors the eye stays in the room while it orbits a vessel unless the walls tool is on "גם קירות הבניין"
+  // (fadeState on and hide) - then it may pass the room's walls, which go see-through (until now the panel's own row, cam.inside)
+  function cam_inRoom() { const fs = ctx && ctx.shared && ctx.shared.fadeState; return !(fs && fs.on && fs.hide); }
+  function cam_pass() {   // ctx.camPass: with "גם קירות הבניין" (MERGE_WALLS_480), indoors the fade loop lets the eye see through the building surfaces between it and
     // the target; in the default (the eye stays in the room) nothing is faded - the curtain stays a curtain and the cloud stays in the devir (1.2.1, the user)
-    if (cam.inside || !cam.roofed || flyAnim || ent_load.loading || !controls) return false;
+    if (cam_inRoom() || !cam.roofed || flyAnim || ent_load.loading || !controls) return false;
     const fs = ctx && ctx.shared && ctx.shared.fadeState;
     return !(fs && fs.on === false);
   }
@@ -2481,7 +2485,7 @@
     camFloorUnderTarget: () => { cam.floorY = cam_floorY(controls.target); return cam.floorY; },
     camFlying: () => !!flyAnim,      // CAM_219 (2): 70-ui.js's compass turn gives way to a flight
     camFlyStop: () => cam_flyStop(), // CAM_219 (2): the nav buttons and keys end a flight, as a press on the model does
-    camInside: { get: () => cam.inside, set: (on) => { cam.inside = !!on; } },   // "סיבוב בתוך הבית בלבד" (70-ui.js)
+    camInside: { get: () => cam_inRoom(), set: (on) => { const fs = ctx.shared && ctx.shared.fadeState; if (!fs) return; if (on) fs.hide = false; else { fs.on = true; fs.hide = true; } } },   // MERGE_WALLS_480: the walls tool's "גם קירות הבניין"
     camera,
     controls,
     renderer
@@ -3329,7 +3333,7 @@
         if (p.y < lo) p.y = lo;
         // 1.2.0 (the user: "לראות אותו מאחור... מתוך הבית"): "סיבוב בתוך הבית בלבד" - indoors the eye never leaves the room: when a
         // building surface (userData.tmPass) stands between the target and the eye, the eye is drawn back to the surface's inner side
-        if (cam.inside && cam.roofed && cam.mode === "orbit") cam_keepInside(p, q);
+        if (cam_inRoom() && cam.roofed && cam.mode === "orbit") cam_keepInside(p, q);   // MERGE_WALLS_480
       }
       const minD = Math.max(0, (controls.minDistance || 0) - 1e-3);
       if (p.distanceTo(q) >= minD) {

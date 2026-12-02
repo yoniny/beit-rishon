@@ -3452,10 +3452,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // 1.0.1-K review (tour-8): the row's input is kept for ctx.ui.autoRotate (the presentation suspends the rotation through it)
       const autoRotRow = toggleRow("סיבוב איטי", false, setAutoRotate);
       // 1.2.0 (the user): indoors the eye stays in the room while it orbits a vessel (the DEFAULT: to see the menorot from behind, come close
-      // with the wheel and drag round them); this row lets the eye pass the walls, which then go see-through (the 1.0.5 way)
-      if (ctx.camInside && typeof ctx.camInside.set === "function") {
-        toggleRow("מעבר דרך קירות (שקופים)", !ctx.camInside.get(), (on) => ctx.camInside.set(!on));
-      }
+      // with the wheel and drag round them). MERGE_WALLS_480 (the user, 2.12.2026: "למה אני צריך 2 מתגים?"): the row "מעבר דרך קירות
+      // (שקופים)" that let the eye pass the walls is gone - the bar's "קירות שקופים" on "גם קירות הבניין" does it (90-entry.js cam_inRoom)
       // STONE_211 (the user, 14.11.2026: "יש דרך לעשות את כל החומות והלשכות בצבע אבן עתיקה"; then: "לא צריך מתג לגוון האבן - אפשר לעשות
       // זאת מתג רק בצורה של אלו" - a row here, by "תוויות"; then, 23:15: "את כלל החומות בגוון אבן עתיקה (גם הלשכות, רק לא האולם, היכל,
       // קה״ק ותאים)"): the stone of ALL the walls and the chambers in a warm, aged hue - on by default; off: the light stone as before.
@@ -3705,8 +3703,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "״לראות מבפנים״: פותח את הבניין מצד אחד — מהצד, מהכניסה או מלמעלה — כדי לראות מה בפנים. ״כמה עמוק לחתוך״ — כמה להסיר. ״סגור את הבניין״ — הבניין שוב שלם.",
           "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. [[Esc]] — סיום.",
           "בתוך ההיכל: כשאתה רחוק — הגרירה מסובבת את המבט סביבך. ליד כלי — הגרירה מסתובבת סביב הכלי.",
-          "״מעבר דרך קירות״ (בתפריט, תחת ״תצוגה״) — מרשה לעבור דרך קירות; הם נעשים שקופים בדרך.",
-          "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״.",
+          "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״. ב״גם קירות הבניין״, בתוך בניין, כשמסתובבים סביב כלי — המבט יכול לצאת דרך קירות החדר; בלי זה הוא נשאר בתוך החדר.",
           "״↺ חזרה למצב רגיל״ — מופיע ליד סרגל הכלים אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
           "בסרגל העליון: ״מצגת״ — סיור מודרך, שלב אחר שלב. ״הדפסה״ — מדפיסה את התמונה ואת כרטיס ההסבר. ״דיווח״ — לשלוח הערה או תיקון."
         ]);
@@ -5056,7 +5053,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const MODES = [
           { k: "off", label: "כבוי", flex: 1, tip: "כבוי: החומות והקירות חוסמים את המבט, כמו במציאות." },
           { k: "on", label: "חומות החצר", flex: 1.3, tip: "חומות החצר: חומה של החצר או של הר הבית שמסתירה את מה שאתה מביט בו — נעשית שקופה למחצה, ונשארת נראית." },
-          { k: "hide", label: "גם קירות הבניין", flex: 1.5, tip: "גם קירות הבניין: גם קיר של הבית או של בניין אחר שמסתיר את מה שאתה מביט בו — נעשה שקוף, וחוזר כשאינו מסתיר עוד." }
+          { k: "hide", label: "גם קירות הבניין", flex: 1.5, tip: "גם קירות הבניין: גם קיר של הבית או של בניין אחר שמסתיר את מה שאתה מביט בו — נעשה שקוף, וחוזר כשאינו מסתיר עוד. ובתוך בניין, כשמסתובבים סביב כלי — המבט יכול לצאת דרך קירות החדר." }
         ];
         const modeOf = () => (!fs.on ? "off" : fs.hide ? "hide" : "on");
         const paintFade = () => {
