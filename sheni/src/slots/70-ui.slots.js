@@ -2467,7 +2467,7 @@
         const fileName = () => ("בית שני" + (curName() ? " - " + curName() : "")).replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 //@@end fileName
 //@@begin context
-          L.push("תוסף: בית שני");
+          // REPORT_CHANGED_2612 (the user, 2.12.2026, "הכל מאושר"): no "תוסף: בית שני" line - the house and its version already head the report
 //@@end context
 //@@begin buildUI.after-rb-note
         // 1.6.0 (stage 6, Beit Sheni): walk mode (90-entry.js ent_walkModeSet) and the live section (ent_sectionSet)

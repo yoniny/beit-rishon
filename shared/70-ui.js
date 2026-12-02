@@ -1346,6 +1346,11 @@ body.tm-measuring canvas{cursor:crosshair}
         OPS.push(row);
         if (row.id) OPS_BY_ID[row.id] = row;
         row.cur = row.current;
+        // REPORT_CHANGED_2612 (2.12.2026): row.def = the reading at a fresh start, for the report (context(), below: only the rows that differ
+        // from it). The rows are made while the panel is built, after the model's modules and before any click, and no reading is kept
+        // between visits (nothing of OPS is in localStorage or in Otzaria's storage), so row.current here is the model's default. A reading
+        // restored one day from a store must come after this line (through mark / onPick) - otherwise it would be taken for the default.
+        row.def = row.current;
         const box = document.createElement("div");
         box.className = "tm-op";
         const cap = document.createElement("span");
@@ -3943,8 +3948,11 @@ body.tm-measuring canvas{cursor:crosshair}
             const r1 = (v) => [v.x, v.y, v.z].map((n) => Math.round(n * 10) / 10).join(", ");
             L.push("מצלמה: " + r1(ctx.camera.position) + " ← " + r1(ctx.controls.target));
           } catch (_) {}
-          const chosen = OPS.filter((r) => !r.disabled && r.cur != null).map((r) => (r.short || r.cap) + ": " + opsChip(r, r.cur));
-          if (chosen.length) L.push("שיטות: " + chosen.join(" · "));
+          // REPORT_CHANGED_2612 (2.12.2026, the user: "הדיווח מעצבן מאוד... הוא נוקט לי את כל סוגי השיטות שההוא בכלל לא לחץ עליהם"): only
+          // the rows whose reading is not the one they had at a fresh start (row.def, opRow) - what this viewer changed; nothing changed, no
+          // line. Until 4.7.1 every row was listed with its reading: 49 in the First Temple, 87 in the Second (cut at 5000 characters).
+          const chosen = OPS.filter((r) => !r.disabled && r.cur != null && r.cur !== r.def).map((r) => (r.short || r.cap) + ": " + opsChip(r, r.cur));
+          if (chosen.length) L.push("שיטות ששונו מברירת המחדל: " + chosen.join(" · "));
           return L.join("\n");
         };
         send.addEventListener("click", async () => {
