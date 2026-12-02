@@ -584,11 +584,15 @@ body.tm-measuring #tm-tour-box{bottom:96px}
         const share = 1 / (L.length + 1);
         return L.map((t, i) => ({ go: [{ pos: t.cam, target: t.tg }], at: (i + 1) * share, dur: t.dur || 1500 }));
       };
-      const placeSlide = (p, groupCam) => {
+      const placeSlide = (p, groupCam, prevPlace) => {
         const f = placeFeat(p), k = camKey(p), go = f === "kelim" ? tour_KELIM_GO.slice() : [];   // 1.0.1-L (L.88): the panel's own camera there is for the card beside its panel
         if (k) go.push(f ? { fp: k, f } : { fp: k });
         go.push(f ? { place: p.title, f } : { place: p.title });
         if (groupCam) go.push({ fp: groupCam });
+        // TOUR_PREV_482 (MENU_ORDER_482: "עיר דוד" is a group of its own, and no view of the grid has its home there): a place with no
+        // camera of its own, in a group that has no view to fall back on, is shown from the place before it in its group - the libation
+        // from the Shiloach from the spring's own place (until now it fell back on its old group's view, the palace's court)
+        else if (prevPlace) go.push({ place: prevPlace });
         return { kind: "place", part: 0, group: p.group || "", title: p.title, text: tour_SHORT[p.title] || p.info || "", refs: linkRefs(p.refs), go, lay: p.layer || null, out: tour_OUT,
           //@@slot placeSlide
           then: placeThen(p),   // 1.3.7 / 1.9.5
@@ -706,8 +710,8 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           }
           return out;
         };
-        const buttonSlide = (p, groupCam) => {
-          const s = placeSlide(p, groupCam);
+        const buttonSlide = (p, groupCam, prevPlace) => {
+          const s = placeSlide(p, groupCam, prevPlace);
           if (p.item && Array.isArray(p.item.more) && p.item.more.length) {
             const mc = mergedCard(p);
             s.text = mc.text;
@@ -751,6 +755,7 @@ body.tm-measuring #tm-tour-box{bottom:96px}
           const gv = views.filter((v) => home[v.key] === g && v.key !== "__general");
           const groupCam = gv.length ? gv[0].key : null;
           for (const v of gv) if (opens[v.key]) emitView(v, g);
+          let prevCamPlace = null;   // TOUR_PREV_482
           for (const p of places) {
             if ((p.group || "") !== g) continue;
             const k = camKey(p), vk = viewKeyOf(k), v = vk && !isExtras(g) && home[vk] === g ? byKey[vk] : null;
@@ -763,8 +768,9 @@ body.tm-measuring #tm-tour-box{bottom:96px}
               fold = vk === k && coverOf[vk] !== p && !!viewSlideOf[vk] && ((p.item && p.item.key === k) || !p.info || p.info === (U.info && U.info[k]));
             }
             if (!fold) {
-              const bs = buttonSlide(p, groupCam);
+              const bs = buttonSlide(p, groupCam, prevCamPlace);
               out.push(bs);
+              try { if (placeOwnCam(p)) prevCamPlace = p.title; } catch (_) {}
               for (const ck of Object.keys(coverOf)) if (coverOf[ck] === p && !viewSlideOf[ck]) viewSlideOf[ck] = bs;
             }
             else if (v && viewSlideOf[v.key]) {

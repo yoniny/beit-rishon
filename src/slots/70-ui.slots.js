@@ -2977,7 +2977,7 @@
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays
-        note.textContent = "פתיחה לצפייה (הבית, היציע, האולם, הנסרים, החתכים והשכבות) — בכפתורים שעל המודל עצמו. מה שנפתח מכפתור בלוח חוזר לבד אחרי 15 שניות; ״↺ חזרה למצב רגיל״ מחזיר את המבט ואת כל המתגים.";   // 1.1.0: short (the long list of the pills is gone from the tree)
+        note.textContent = "פתיחה לצפייה — בכפתורים שעל המודל. ״↺ חזרה למצב רגיל״ סוגר הכול.";   // PANEL_END_482 (the user, 3.12.2026 00:51: "גם את זה" - the needless words out)   // 1.1.0: short (the long list of the pills is gone from the tree)
 //@@end buildUI.after-note-code
 //@@begin buildUI.secLay
       // ===== layers =====
@@ -2996,7 +2996,7 @@
         { src: [["שמואל ב ה, ט", { book: 9, index: 124 }], ["מלכים א ט, כד", { book: 10, index: 367 }], ["מלכים א יא, כז", { book: 10, index: 429 }]], srcLabel: "שמואל ב ה, ט" });
       const units = document.createElement("div");
       units.id = "tm-units";
-      units.textContent = "המידות באמות. יחידה אחת במודל = אמה אחת. לחיצה על מבט, מקום או שיטה פותחת את ההסבר ומקורותיו בכרטיס ליד התפריט (✕ או Esc סוגר). מה שאינו בפסוקים מסומן בכרטיסים — ״השלמה״ או ״בחירת מודל״; המחלוקות — בתפריט, תחת ״שיטות ומחלוקות״.";   // MENU_ORDER_482: the board "השלמות" is long gone (1.1.0) - its entries are in their places' cards
+      units.textContent = "המידות באמות: יחידה במודל = אמה. לחיצה על כפתור פותחת כרטיס — הסבר ומקורות (✕ או Esc סוגר). מה שאינו בפסוקים מסומן בכרטיס: ״השלמה״ או ״בחירת מודל״.";   // PANEL_END_482: shorter   // MENU_ORDER_482: the board "השלמות" is long gone (1.1.0) - its entries are in their places' cards
 //@@end buildUI.secLay
 //@@begin credit
             cr.appendChild(document.createTextNode("הודפס מתוך התוסף ״בית המקדש״ לאוצריא (בית ראשון) — "));   // PRINT_TOP_480: the unified plugin

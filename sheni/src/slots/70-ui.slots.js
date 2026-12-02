@@ -2488,12 +2488,12 @@
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays
-        note.textContent = "פתיחה לצפייה (ההיכל, הלשכות, הסטיו) — בכפתורים שעל המודל עצמו; ״↺ חזרה למצב רגיל״ סוגר הכול.";   // 1.1.0: short (the long list of the pills is gone from the tree)
+        note.textContent = "פתיחה לצפייה — בכפתורים שעל המודל. ״↺ חזרה למצב רגיל״ סוגר הכול.";   // PANEL_END_482: shorter, as the First Temple's   // 1.1.0: short (the long list of the pills is gone from the tree)
 //@@end buildUI.after-note-code
 //@@begin buildUI.secLay
       const units = document.createElement("div");
       units.id = "tm-units";
-      units.textContent = "המידות באמות. יחידה אחת במודל = אמה אחת. לחיצה על מבט, מקום או שיטה פותחת את ההסבר ומקורותיו בכרטיס ליד התפריט (✕ או Esc סוגר). מה שאין לו מקור מסומן בכרטיסים ״בחירת מודל״; המחלוקות — בתפריט, תחת ״שיטות ומחלוקות״.";
+      units.textContent = "המידות באמות: יחידה במודל = אמה. לחיצה על כפתור פותחת כרטיס — הסבר ומקורות (✕ או Esc סוגר). מה שאין לו מקור מסומן בכרטיס: ״בחירת מודל״.";   // PANEL_END_482: shorter
 //@@end buildUI.secLay
 //@@begin credit
             cr.appendChild(document.createTextNode("הודפס מתוך התוסף ״בית המקדש״ לאוצריא (בית שני) — "));   // PRINT_TOP_480: the unified plugin

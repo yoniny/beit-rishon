@@ -594,7 +594,7 @@ html,body{overscroll-behavior:none}
   border-radius:12px;backdrop-filter:blur(8px);color:var(--tm-ui-ink);box-shadow:var(--tm-ui-shadow);
   font:13px 'Segoe UI',Arial,sans-serif;padding:12px 14px;box-sizing:border-box}
 #tm-panel .t{font-size:17px;font-weight:600;color:var(--tm-ui-title)}
-#tm-panel .s{font-size:11px;color:var(--tm-ui-dim);margin-bottom:8px}
+#tm-panel .s{font-size:11.5px;color:var(--tm-ui-dim);margin-bottom:8px}
 #tm-panel .sec{font-size:12px;font-weight:600;color:var(--tm-ui-accent);margin:10px 0 5px;
   border-bottom:1px solid var(--tm-ui-line);padding-bottom:2px}
 #tm-views{display:grid;grid-template-columns:1fr 1fr;gap:5px}
@@ -640,8 +640,11 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-panel label.row input{accent-color:#c9a84c;margin:0}
 #tm-panel label.row input:disabled+span{color:#7d7560}
 #tm-panel label.row .tm-src{font-size:10px;color:var(--tm-ui-dim);flex-basis:100%;margin-right:19px;line-height:1.4}
-#tm-units{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--tm-ui-dim)}
-#tm-foot{margin-top:8px;font-size:10px;color:var(--tm-ui-dim);text-align:center}
+/* PANEL_END_482 (the user, 3.12.2026 00:50, with a picture of the panel's end: "תיישר את זה ותוריד מילים מיותרות"): the notes of the
+   panel's end in one size, all from the right - the units' line, the navigation line and the news line stood 10.5 / 10 / 10 px,
+   the last two in the middle */
+#tm-units{margin-top:10px;font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim)}
+#tm-foot{margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim);text-align:start}
 /* BAR_480 (the approved picture of 2.12.2026): the compass, the turn and zoom buttons at the bottom left (#tm-compass) and the tools at the
    middle of the view's foot (#tm-nav; its place - barPlace, 70-ui.js). The sizes, the words and the icons of the picture; the colours of
    palette ב (the boxes .88 as the nav row and the pills, the popovers .95 as the cards; the edges, the lines, the "on" gold and the letters
@@ -796,7 +799,7 @@ body.tm-measuring canvas{cursor:crosshair}
 /* CARD_SEARCH_481: the cards' field under the buttons' one, and the cards found (shared/70-ui.js) */
 #tm-csearch{display:block;width:100%;box-sizing:border-box;height:28px;margin-top:6px;padding:0 8px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
 #tm-csearch:focus{border-color:var(--tm-ui-title);box-shadow:0 0 0 1px rgba(243,220,154,.4)}
-#tm-csearch-box .note{font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim);margin:4px 2px 0}
+#tm-csearch-box .note{font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim);margin:5px 0 2px}
 #tm-csearch-res{display:none;margin:2px 0 10px}
 #tm-csearch-res.on{display:block}
 #tm-csearch-res .n{padding:2px 2px 7px;font-size:12px;color:#d9cfa8}
@@ -857,7 +860,7 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-news .t{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
 #tm-news .t .x{cursor:pointer;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);border-radius:6px;padding:0 8px;font:inherit;line-height:1.5}
 #tm-news .b{flex:none}
-#tm-foot-news{margin-top:4px;font-size:10px;color:#c9b77a;text-align:center;cursor:pointer;text-decoration:underline}
+#tm-foot-news{margin-top:6px;font-size:11.5px;line-height:1.5;color:#c9b77a;text-align:start;cursor:pointer;text-decoration:underline}
 @media (max-height:700px){#tm-xcard .o,#tm-card .o{max-height:24vh}#tm-xcard .r{max-height:70px}}
 #tm-help h4{margin:9px 0 3px;font-size:12.5px;color:var(--tm-ui-title)}
 #tm-help h4:first-of-type{margin-top:2px}
@@ -3871,7 +3874,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       // user: "הכפתור צריך להיות על המיצג ולא בתוכן הענינים"); the wall fade moved to the nav row. The panel says where they are.
       const secTog = document.createElement("div");
       secTog.className = "sec";
-      secTog.textContent = "תצוגה — כלי צפייה (אינם חלק מן הבניין)";
+      secTog.textContent = "תצוגה";   // PANEL_END_482: was "תצוגה — כלי צפייה (אינם חלק מן הבניין)"
       panel.appendChild(secTog);
       {
         const note = document.createElement("div");
@@ -4024,7 +4027,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const foot = document.createElement("div");
       foot.id = "tm-foot";
       // 1.1.0: the controls' hint is the "ניווט" dialog of the top bar; the foot only points there
-      foot.textContent = "הוראות ניווט (עכבר, מגע, מקלדת) — בכפתור ״ניווט״ שבסרגל העליון";
+      foot.textContent = "הוראות ניווט — בכפתור ״ניווט״.";   // PANEL_END_482: shorter
       foot.style.cursor = "pointer";
       foot.addEventListener("click", () => { const b = document.getElementById("tm-help-btn"); if (b) b.click(); });
       panel.appendChild(foot);
