@@ -13,6 +13,7 @@
     m.compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz)), new Vector3(sx, sy, sz));
     return m;
   }
+  //@@include lamp-fire
   function int_inst(parent, geo, mat, mats, shadows = true) {
     const im = new InstancedMesh(geo, mat, mats.length);
     mats.forEach((mm, i) => im.setMatrixAt(i, mm));
@@ -816,7 +817,7 @@
     const breadMat = vsl_std(int_speckleTex("bread", "#a2612d", ["rgba(206,150,84,0.36)", "rgba(196,138,76,0.3)", "rgba(92,48,18,0.38)"], 170, 8), { roughness: 0.78 });
     const tubeEndMat = new MeshStandardMaterial({ color: 0x24170c, roughness: 0.9 });
     const incenseMat = new MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.95 });
-    const flameMat = new MeshBasicMaterial({ color: 0xFFC85E });
+    const flameMat = tm_lampFire(ctx2.animated).mat;   // LAMP_FIRE_481 (shared/frag/lamp-fire.js): the lamps' fire alive (until now a flat 0xFFC85E)
     // ---- the places (Rambam 1:7, 3:17; Yoma 33b). The kodesh: x -4.5 (its door) .. -44.5 (the parochet), z +-10; the inner third from x -31.2
     const MEN = { x: -37, z: 6.5, rot: Math.PI / 2 };     // the menorah in the south, 2.5 from the wall to its lamps' row (Yoma 33b), the lamps north-south
     const TBL = { x: -37, z: -7, rot: 0 };               // the table in the north, 2.5 from the wall, its length along the house (Rambam 3:12)
@@ -852,8 +853,7 @@
       for (const im of menSpouts) { im.setMatrixAt(0, m); im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere(); }
       menMidNS.visible = menSideNS.visible = !ew; menMidEW.visible = menSideEW.visible = ew;
     };
-    const flameG = new ConeGeometry(0.08, 0.3, 8);
-    flameG.translate(0, 0.15, 0);
+    const flameG = tm_lampFire().geo;   // LAMP_FIRE_481: the flame's quad (its foot at the instance's place, as the cone's foot was)
     const lampX = [-3, -2, -1, 0, 1, 2, 3].map((i) => i * LAMP_R);
     // LAMPS_MIDDLE_211 (NOZZLE_211b): each flame on its nozzle's mouth, in its own lamp - the side ones SPT toward the middle, the middle
     // one SPT west (-x) in both directions; its foot FLY over the floor (the lamps' tops 3.16, the nozzles' mouths 3.205)
@@ -862,7 +862,7 @@
     const flameXZ = (dx, rot, z) => { const ew = Math.abs(rot) < 1e-6, d = ew ? dx - SPT : dx === 0 ? 0 : dx - Math.sign(dx) * SPT; return [MEN.x + d * Math.cos(rot) - (!ew && dx === 0 ? SPT : 0), z - d * Math.sin(rot)]; };
     const flameAt = (rot) => lampX.map((dx) => { const q = flameXZ(dx, rot, MEN.z); return [q[0], FL + FLY, q[1]]; });
     let flamePos = flameAt(MEN.rot);   // MENORAH_DIR_195: follows the menorah's direction (ctx2.shared.menorahDir)
-    const flames = int_inst(g, flameG, flameMat, flamePos.map((p) => int_m4(p[0], p[1], p[2], 0, MEN.rot, 0)), false);
+    const flames = tm_lampFireMesh(int_inst(g, flameG, flameMat, flamePos.map((p) => int_m4(p[0], p[1], p[2], 0, MEN.rot, 0)), false));
     const menorahLight = new PointLight(0xFFC06A, 16, 25, 2);
     menorahLight.position.set(MEN.x, FL + 4.6, MEN.z);
     g.add(menorahLight);
@@ -1113,7 +1113,7 @@
       SOL.lit = false;
       SOL.tBread = BREAD_SH.shaped(mk(tableGeo.bread, breadMat, false), tableGeo.bread, tableGeo.breadB);
       SOL.tIncense = mk(tableGeo.incense, incenseMat, false);
-      SOL.flames = int_inst(sg, flameG, flameMat, Array.from({ length: 70 }, () => int_m4(0, -50, 0, 0, 0, 0)), false);
+      SOL.flames = tm_lampFireMesh(int_inst(sg, flameG, flameMat, Array.from({ length: 70 }, () => int_m4(0, -50, 0, 0, 0, 0)), false));
       SOL.flamePos = [];   // [x, y, z, rot] of the seventy
       for (const im of [SOL.tBread, SOL.tIncense, SOL.flames]) im.visible = false;
       SOL.TBL0 = { x: TBL.x, z: TBL.z };

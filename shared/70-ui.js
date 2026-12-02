@@ -612,6 +612,12 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
    - the --tm-ui-* variables) */
 #tm-compass{position:fixed;left:22px;bottom:18px;z-index:30;display:flex;align-items:flex-end;gap:12px;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
 #tm-compass .col{display:flex;flex-direction:column;align-items:center;gap:7px}
+/* BAR_FIT_481 (the user, 2.12.2026 15:00/15:06, a picture from a 14 inch laptop: "הסרגל נדפק הוא לא מיושר ולא בגודל נורמלי"; "זה יותר גרוע";
+   15:14: "המצפן הפלוס והמינוס צריכים להיות צמודים לתחתית ונמצאים באותו הקו"): (1) one line at the foot - the dial, the zoom pill (as high
+   as the dial, 98) and the tools' box (98 high; barPlace puts its foot on the dial's foot); the caption ("מביט מזרחה...") above the dial,
+   no longer under it; (2) the size follows the window - barPlace scales the compass and the tools from their bottom-left corner */
+#tm-compass,#tm-nav{transform-origin:left bottom}
+#tm-compass .cap{order:-1}
 #tm-compass .row{display:flex;align-items:center;gap:6px}
 #tm-compass button{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
 #tm-compass .rot{width:46px;height:46px;border-radius:50%;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-ink);backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(10,6,2,.32)}
@@ -632,14 +638,13 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-compass .dial .w.n text{fill:#ff8a7e;font-weight:700}
 #tm-compass .cap{padding:5px 12px;border-radius:13px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-line);color:var(--tm-ui-ink);font-size:12.5px;line-height:16px;white-space:nowrap;direction:rtl;backdrop-filter:blur(6px)}
 #tm-compass.nocap .cap{display:none}
-#tm-compass .zm{display:flex;flex-direction:column;width:54px;border-radius:27px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);overflow:hidden;margin-bottom:35px;backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(10,6,2,.32)}
-#tm-compass.nocap .zm{margin-bottom:0}
-#tm-compass .zm button{height:54px;border:0;background:transparent;color:var(--tm-ui-ink)}
+#tm-compass .zm{display:flex;flex-direction:column;width:54px;height:98px;box-sizing:border-box;border-radius:27px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);overflow:hidden;backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(10,6,2,.32)}
+#tm-compass .zm button{flex:1 1 0;min-height:0;height:auto;border:0;background:transparent;color:var(--tm-ui-ink)}
 #tm-compass .zm svg{width:24px;height:24px}
 #tm-compass .zm .sep{height:1px;margin:0 11px;background:var(--tm-ui-line)}
 #tm-compass button:focus-visible,#tm-nav button:focus-visible{outline:2px solid var(--tm-ui-ink);outline-offset:2px}
 #tm-nav{position:fixed;left:0;bottom:18px;z-index:30;direction:rtl;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
-#tm-nav .tm-tools{display:flex;gap:4px;padding:6px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
+#tm-nav .tm-tools{display:flex;gap:4px;padding:8px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
 #tm-nav .tool{position:relative;flex:none;width:92px;height:80px;border:0;border-radius:14px;background:transparent;color:var(--tm-ui-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0;cursor:pointer;font:600 13px 'Segoe UI',Arial,sans-serif;line-height:1.15;white-space:nowrap;touch-action:manipulation}
 #tm-nav .tool:hover{background:rgba(201,168,76,.18)}
 #tm-nav .tool.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
@@ -675,6 +680,13 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-measure-out button{flex:none;padding:10px 18px;border-radius:12px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 13.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
 #tm-measure-out button.out{background:transparent;border-color:var(--tm-ui-edge);color:var(--tm-ui-ink);font-weight:600}
 #tm-measure-out button.out:hover{background:rgba(201,168,76,.2)}
+/* MEASURE_LIVE_481: the gold caption over the strip (Shift - a straight line) and the live length beside the pointer (shared/70-ui.js) */
+#tm-measure-out{position:relative}
+#tm-measure-out .shift{position:absolute;left:50%;bottom:calc(100% + 8px + var(--tm-pop-lift, 0px));transform:translateX(-50%);padding:7px 16px;border-radius:14px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 14px/20px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;box-shadow:0 4px 14px rgba(10,6,2,.38);pointer-events:none}
+#tm-measure-out .shift kbd{display:inline-block;padding:0 7px;margin:0 3px;border-radius:6px;border:1.5px solid currentColor;font:700 13px/18px 'Segoe UI',Arial,sans-serif;direction:ltr}
+#tm-measure-out .shift.held{background:#fff3c4;border-color:#fff3c4;color:#3a2606}
+#tm-measure-out .shift.nohover{display:none}
+#tm-measure-live{position:fixed;left:0;top:0;z-index:40;display:none;padding:3px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(20,12,4,.84);color:#fff;font:700 14px/20px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #tm-nav #tm-reset-all{display:none;position:absolute;left:calc(100% + 14px);bottom:22px;padding:9px 15px;border-radius:16px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:600 13.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(10,6,2,.35);backdrop-filter:blur(6px)}
 #tm-nav #tm-reset-all:hover{background:var(--tm-ui-on);filter:brightness(1.12)}   /* HOVER_INK_480: solid gold, dark letters */
 #tm-nav.compact #tm-reset-all{bottom:16px}
@@ -741,6 +753,17 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-search{width:100%;box-sizing:border-box;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
 #tm-search:focus{border-color:var(--tm-ui-title);box-shadow:0 0 0 1px rgba(243,220,154,.4)}
 #tm-search-none{display:none;padding:6px 2px;font-size:12px;color:#d9cfa8}
+/* CARD_SEARCH_481: the cards' field under the buttons' one, and the cards found (shared/70-ui.js) */
+#tm-csearch{display:block;width:100%;box-sizing:border-box;height:28px;margin-top:6px;padding:0 8px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
+#tm-csearch:focus{border-color:var(--tm-ui-title);box-shadow:0 0 0 1px rgba(243,220,154,.4)}
+#tm-csearch-res{display:none;margin:2px 0 10px}
+#tm-csearch-res.on{display:block}
+#tm-csearch-res .n{padding:2px 2px 7px;font-size:12px;color:#d9cfa8}
+#tm-csearch-res button.r{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:7px 9px;border-radius:9px;border:1px solid var(--tm-ui-line);background:transparent;color:var(--tm-ui-ink);text-align:right;direction:rtl;cursor:pointer;font:12px/1.5 'Segoe UI',Arial,sans-serif;white-space:normal}
+#tm-csearch-res button.r:hover,#tm-csearch-res button.r:focus-visible{background:rgba(201,168,76,.18);border-color:var(--tm-ui-edge);outline:none}
+#tm-csearch-res button.r .t{display:block;font-size:13px;font-weight:700;color:var(--tm-ui-title)}
+#tm-csearch-res button.r .g{display:block;font-size:10.5px;color:var(--tm-ui-dim);margin-bottom:2px}
+#tm-csearch-res button.r .x b{color:var(--tm-ui-title);font-weight:700}
 #tm-xcard.min .b,#tm-xcard.min .r{display:none}
 #tm-xcard.min .h{margin-bottom:0}
 #tm-xcard.min .tt{cursor:pointer}
@@ -2372,7 +2395,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
           none.style.display = total ? "none" : "block";
         };
-        input.addEventListener("input", run);
+        let cClear = () => {};   // CARD_SEARCH_481 (below): the cards' field gives way to this one
+        input.addEventListener("input", () => { cClear(); run(); });
         // typing in the field never moves the camera or presses the model's keys; Esc clears it
         input.addEventListener("keydown", (e) => {
           e.stopPropagation();
@@ -2382,6 +2406,155 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           }
         });
         input.addEventListener("keyup", (e) => e.stopPropagation());
+        // ----- CARD_SEARCH_481 (the user, 2.12.2026 15:01: "חיפוש מחפש בכרטיסיות?", with a report that asked to search inside the cards;
+        // 15:14: "תוסיף באנר לחיפוש בכרטסת"): a second field under the buttons' one looks for the words in the cards' texts - each place's
+        // card and each view's (a card that took over others, whole) - as the buttons' field does (without nikud, a word's forms). The
+        // cards found are listed in the panel's order: the title, its group, and the sentence that holds the words (they in bold); a click
+        // opens the card and goes to its place, as its button does - first the cards that hold the words as written (without nikud and
+        // quotation marks), then those that hold only a near form of them (the buttons' field's rule: without ו and י, a word's ending -
+        // "שלחן" finds שולחן, "מנורה" המנורות; in a long text it also finds what is only like it, so those come after, under a line of
+        // their own). While it lists, the rest of the panel steps aside; an empty field (or Esc) brings it back. The two fields clear each
+        // other. -----
+        const cin = document.createElement("input");
+        cin.id = "tm-csearch";
+        cin.type = "search";
+        cin.placeholder = "חיפוש בתוך הכרטיסיות...";
+        cin.setAttribute("aria-label", "חיפוש מילה בתוך ההסברים שבכרטיסיות");
+        cin.autocomplete = "off";
+        wrap.appendChild(cin);
+        const cres = document.createElement("div");
+        cres.id = "tm-csearch-res";
+        cres.setAttribute("aria-live", "polite");
+        panel.appendChild(cres);
+        let cIndex = null, cSaved = null, cTop = 0;
+        const cBuild = () => {   // (once, at the first search - the panel is whole by then)
+          const out = [], seen = new Set();
+          for (const v of ui_VIEWS) {
+            const b = viewBtnByKey[v.key], tx = String(ui_INFO[v.key] || "");
+            if (!b || !b.isConnected || !tx || seen.has(b)) continue;
+            seen.add(b);
+            out.push({ t: String(v.label || ""), g: "מבט", tx, n: norm(v.label + " " + tx), b });
+          }
+          for (const pl of placeList) {
+            const it = placeItemByT[pl.title], b = placeBtnByT[pl.title];
+            if (!it || !b || !b.isConnected || seen.has(b)) continue;
+            const tx = String((it.more ? uiMergedCard(it).text : uiItemText(it)) || "");
+            if (!tx) continue;
+            seen.add(b);
+            out.push({ t: String(it.t || ""), g: String(pl.group || ""), tx, n: norm(it.t + " " + tx), b });
+          }
+          return out;
+        };
+        const exactHit = (n, q) => q.split(" ").every((w) => n.includes(w));   // (n, q: normalized)
+        // the sentence that holds the words (all of them, else one), cut to some twenty words round the first found; the words found in bold
+        const cSnip = (tx, q, box, near) => {
+          const words = q.split(" ").filter(Boolean);
+          const one = (w0) => { const n0 = norm(w0); return words.some((w) => (near ? wordHit(n0, w) : n0.includes(w))); };
+          const all = (x) => (near ? textHit(x, q) : exactHit(norm(x), q));
+          const pieces = String(tx).replace(/\*\*/g, "").split(/\n+|(?<=[.:;!?])\s+/).map((x) => x.trim()).filter(Boolean);   // (** - the card's bold marks)
+          const best = pieces.find(all) || pieces.find((x) => x.split(/\s+/).some(one)) || pieces[0] || "";
+          let toks = best.split(/\s+/);
+          const at = Math.max(0, toks.findIndex(one));
+          const a = Math.max(0, at - 7), z = Math.min(toks.length, at + 15);
+          const pre = a > 0, post = z < toks.length;
+          toks = toks.slice(a, z);
+          if (pre) box.appendChild(document.createTextNode("… "));
+          toks.forEach((w0, i) => {
+            if (i) box.appendChild(document.createTextNode(" "));
+            if (one(w0)) { const bb = document.createElement("b"); bb.textContent = w0; box.appendChild(bb); }
+            else box.appendChild(document.createTextNode(w0));
+          });
+          if (post) box.appendChild(document.createTextNode(" …"));
+        };
+        const C_MAX = 40;
+        const cLine = (txt) => {
+          const d = document.createElement("div");
+          d.className = "n";
+          d.textContent = txt;
+          cres.appendChild(d);
+        };
+        const cItem = (e, q, near) => {
+          const r = document.createElement("button");
+          r.type = "button";
+          r.className = "r";
+          const t = document.createElement("span");
+          t.className = "t";
+          t.textContent = e.t;
+          r.appendChild(t);
+          if (e.g) {
+            const g = document.createElement("span");
+            g.className = "g";
+            g.textContent = e.g;
+            r.appendChild(g);
+          }
+          const x = document.createElement("span");
+          x.className = "x";
+          cSnip(e.tx, q, x, near);
+          r.appendChild(x);
+          r.addEventListener("click", () => { try { e.b.click(); } catch (_) {} });
+          cres.appendChild(r);
+        };
+        const cRender = (q) => {
+          cres.textContent = "";
+          if (!cIndex) cIndex = cBuild();
+          const exact = cIndex.filter((e) => exactHit(e.n, q)), ex = new Set(exact);
+          const near = cIndex.filter((e) => !ex.has(e) && textHit(e.n, q));
+          const many = (n) => (n === 1 ? "כרטיסייה אחת" : n + " כרטיסיות");
+          if (!exact.length && !near.length) { cLine("לא נמצאה כרטיסייה שמזכירה את זה."); return; }
+          if (exact.length) cLine((exact.length === 1 ? "נמצאה " : "נמצאו ") + many(exact.length) + ":");
+          let left = C_MAX;
+          for (const e of exact.slice(0, left)) cItem(e, q, false);
+          left -= Math.min(left, exact.length);
+          if (near.length && left > 0) {
+            cLine((exact.length ? "ובצורה קרובה של המילה — " : "לא נמצאה כרטיסייה שבה המילה בדיוק כך; בצורה קרובה — ") + many(near.length) + ":");
+            for (const e of near.slice(0, left)) cItem(e, q, true);
+          }
+          const more = exact.length + near.length - C_MAX;
+          if (more > 0) cLine("ועוד " + more + " — כדאי להוסיף מילה לחיפוש.");
+        };
+        const cRun = () => {
+          const q = norm(cin.value);
+          if (!q) {
+            cres.textContent = "";
+            cres.classList.remove("on");
+            if (cSaved) {
+              for (const [el, d] of cSaved) el.style.display = d;
+              cSaved = null;
+              panel.scrollTop = cTop;
+            }
+            return;
+          }
+          if (input.value) {   // the buttons' field gives way
+            input.value = "";
+            run();
+          }
+          if (!cSaved) {
+            cTop = panel.scrollTop;
+            cSaved = new Map();
+            for (const el of Array.from(panel.children)) {
+              if (el === wrap || el === cres) continue;
+              cSaved.set(el, el.style.display);
+              el.style.display = "none";
+            }
+          }
+          cRender(q);
+          cres.classList.add("on");
+          panel.scrollTop = 0;
+        };
+        cClear = () => {
+          if (!cin.value && !cSaved) return;
+          cin.value = "";
+          cRun();
+        };
+        cin.addEventListener("input", cRun);
+        cin.addEventListener("keydown", (e) => {
+          e.stopPropagation();
+          if (e.key === "Escape" || e.key === "Esc") {
+            cin.value = "";
+            cRun();
+          }
+        });
+        cin.addEventListener("keyup", (e) => e.stopPropagation());
       }
       panel.appendChild(secViews);
       const grid = document.createElement("div");
@@ -2626,11 +2799,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         mPts = [];
       };
       const mAmot = (v) => String(+v.toFixed(2));   // 12, 12.5, 12.25 (two places at most, as before)
-      const mShow = (step, a) => {   // 0 - the first point, 1 - the second, 2 - the result (a: { dist, dh, dy })
+      const mLen = (v) => (+v.toFixed(2) === 1 ? "אמה אחת" : mAmot(v) + " אמות");
+      const mShow = (step, a) => {   // 0 - the first point, 1 - the second, 2 - the result (a: { dist, dh, dy, lock })
         mMain.classList.toggle("res", step === 2);
         if (step === 2) {
-          mMain.textContent = (+a.dist.toFixed(2) === 1 ? "אמה אחת" : mAmot(a.dist) + " אמות");
-          mSub.textContent = "אופקית " + mAmot(a.dh) + " · הפרש גובה " + mAmot(a.dy) + " · לחיצה על נקודה חדשה — מדידה נוספת";
+          mMain.textContent = mLen(a.dist);
+          mSub.textContent = (a.lock === "up" ? "קו ישר — גובה בלבד" : a.lock === "level" ? "קו ישר — אופקי בלבד" :
+            "אופקית " + mAmot(a.dh) + " · הפרש גובה " + mAmot(a.dy)) + " · לחיצה על נקודה חדשה — מדידה נוספת";
         } else {
           mMain.textContent = step === 1 ? "לחץ על נקודה שנייה" : "לחץ על נקודה ראשונה במודל";
           mSub.textContent = "";
@@ -2691,15 +2866,133 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           c.userData.mk.len = len;
         }
       };
+      // MEASURE_LIVE_481 (the user, 2.12.2026 15:06: "כדאי שבכפתור המדידה אחרי שלוחצים על הנקודה הראשונה יהיה כמין קו וירטואלי,
+      // בכדי שיוכלו לכוון את המדידה כהוגן", with a report: "רציתי לבדוק את גודל העמודים ולא הצלחתי... כיון שלא הצלחתי לעשות קו ישר";
+      // 15:14: "את החזקת השיפט תציין בכתובית בולטת תוכ"ד הפעלת במד"): with a mouse, a dot follows the pointer where the point would fall,
+      // and after the first point a live line runs from it to the pointer, its length beside the pointer and in the strip. Shift held - a
+      // straight line: up and down only (on the upright through the first point, at the point nearest the pointer's ray - so the sky
+      // above a column's head serves too) or level only (the point under the pointer, at the first point's height), whichever of the two
+      // falls nearer the pointer on the screen; the click puts that point. A gold caption over the strip says so all the while the
+      // measuring is on (not where there is no mouse - a touch screen has no Shift and no pointer to follow)
+      const mLiveG = new Group();
+      mLiveG.name = "tm-measure-live";
+      ctx.scene.add(mLiveG);
+      const mLivePiece = (geo, color, order, kind, f, op) => {
+        const m = new Mesh(geo, new MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: op }));
+        m.renderOrder = order;
+        m.userData.noPick = true;
+        m.userData.mk = { kind, f, len: 1 };
+        m.visible = false;
+        mLiveG.add(m);
+        return m;
+      };
+      const mlDot = [mLivePiece(new SphereGeometry(1, 16, 12), M_WHITE, 998, "dot", 0.0085, 0.8), mLivePiece(new SphereGeometry(1, 16, 12), M_RED, 999, "dot", 0.006, 0.8)];
+      const mlLine = [mLivePiece(new CylinderGeometry(1, 1, 1, 12, 1, true), M_WHITE, 996, "line", 0.0038, 0.55), mLivePiece(new CylinderGeometry(1, 1, 1, 12, 1, true), M_RED, 997, "line", 0.0024, 0.85)];
+      const mTag = document.createElement("div");
+      mTag.id = "tm-measure-live";
+      mTag.setAttribute("aria-hidden", "true");
+      document.body.appendChild(mTag);
+      const mCap = document.createElement("div");
+      mCap.className = "shift";
+      mOut.appendChild(mCap);
+      const mHov = { x: 0, y: 0, on: false, dirty: false, t: 0, shift: false };
+      let mLive = null, mCapHtml = "";   // mLive: the live second point - { p, lock: "" | "up" | "level" }
+      let mSawMouse = false;   // (a mouse or a pen seen on the page - the caption is for them)
+      for (const ev of ["pointerdown", "pointermove"]) {
+        window.addEventListener(ev, (e) => {
+          if (mSawMouse || (e.pointerType !== "mouse" && e.pointerType !== "pen")) return;
+          mSawMouse = true;
+          if (mOn) mCapPaint();
+        }, { capture: true, passive: true });
+      }
+      const mCanHover = () => { if (mSawMouse) return true; try { return matchMedia("(any-hover: hover)").matches; } catch (_) { return true; } };
+      const mCapPaint = () => {
+        const k = "<kbd>Shift</kbd>", L = mLive && mLive.lock;
+        const h = !mHov.shift ? "החזק " + k + " לקו ישר: רק גובה או רק רוחב" : L === "up" ? k + " לחוץ: קו ישר — גובה בלבד ↕" :
+          L === "level" ? k + " לחוץ: קו ישר — רוחב בלבד ↔" : k + " לחוץ: אחרי הנקודה הראשונה — קו ישר";
+        if (h !== mCapHtml) { mCapHtml = h; mCap.innerHTML = h; }
+        mCap.classList.toggle("held", mHov.shift);
+        mCap.classList.toggle("nohover", !mCanHover());
+      };
+      const mLiveHide = () => {
+        for (const m of mLiveG.children) m.visible = false;
+        mTag.style.display = "none";
+        mLive = null;
+      };
+      const mScr = new Vector3();
+      const mToScreen = (p) => {
+        const r = ctx.renderer.domElement.getBoundingClientRect();
+        mScr.copy(p).project(ctx.camera);
+        return [r.left + (mScr.x + 1) / 2 * r.width, r.top + (1 - mScr.y) / 2 * r.height];
+      };
+      // the straight line's end (Shift): the upright's point nearest the ray (u = up, v = the ray: t = (b e - d) / (1 - b b), the ray's own
+      // s = (e - b d) / (1 - b b), ahead of the eye), or the hit at a's height - the one nearer the pointer on the screen
+      const mStraight = (a, hit, ray, px, py) => {
+        let up = null;
+        const o = ray.origin, v = ray.direction, b = v.y, wx = a.x - o.x, wy = a.y - o.y, wz = a.z - o.z;
+        const e = v.x * wx + v.y * wy + v.z * wz, den = 1 - b * b;
+        if (den > 1e-4) {
+          const t = (b * e - wy) / den, sr = (e - b * wy) / den;
+          if (sr > 0 && Number.isFinite(t)) up = new Vector3(a.x, a.y + t, a.z);
+        }
+        const lv = hit ? new Vector3(hit.x, a.y, hit.z) : null;
+        if (!up) return lv ? { p: lv, lock: "level" } : null;
+        if (!lv) return { p: up, lock: "up" };
+        const su = mToScreen(up), sl = mToScreen(lv);
+        return Math.hypot(su[0] - px, su[1] - py) <= Math.hypot(sl[0] - px, sl[1] - py) ? { p: up, lock: "up" } : { p: lv, lock: "level" };
+      };
+      const mLiveAt = (x, y, shift) => {   // the dot under the pointer, and after the first point the line to it
+        const hit = mPick({ clientX: x, clientY: y });
+        let end = null, lock = "";
+        if (mPts.length === 1 && shift) {
+          const st = mStraight(mPts[0], hit, mRay.ray, x, y);
+          if (st) { end = st.p; lock = st.lock; }
+        } else if (hit) end = hit;
+        mLive = end ? { p: end, lock } : null;
+        for (const m of mlDot) { m.visible = !!end; if (end) m.position.copy(end); }
+        const a = mPts.length === 1 ? mPts[0] : null, len = a && end ? a.distanceTo(end) : 0;
+        const lineOn = !!(a && end && len > 1e-6);
+        if (lineOn) {
+          const dirv = new Vector3().subVectors(end, a).normalize();
+          for (const c of mlLine) {
+            c.position.copy(a).add(end).multiplyScalar(0.5);
+            c.quaternion.setFromUnitVectors(M_Y, dirv);
+            c.userData.mk.len = len;
+          }
+        }
+        for (const c of mlLine) c.visible = lineOn;
+        if (lineOn) {
+          mTag.textContent = (lock === "up" ? "↕ " : lock === "level" ? "↔ " : "") + mLen(len);
+          mTag.style.display = "block";
+          const tw = mTag.offsetWidth || 90, th = mTag.offsetHeight || 26;   // (beside the pointer - on its other side at the window's edge)
+          const tx = x + 16 + tw > (window.innerWidth || 0) - 4 ? x - 16 - tw : x + 16, ty = y + 14 + th > (window.innerHeight || 0) - 4 ? y - 14 - th : y + 14;
+          mTag.style.transform = "translate(" + Math.round(tx) + "px," + Math.round(ty) + "px)";
+          const dh = Math.hypot(end.x - a.x, end.z - a.z), dy = Math.abs(end.y - a.y);
+          mSub.textContent = "כעת: " + mLen(len) + (lock === "up" ? " — גובה בלבד" : lock === "level" ? " — אופקי בלבד" : " · אופקית " + mAmot(dh) + " · הפרש גובה " + mAmot(dy));
+          mSub.style.display = "";
+        } else {
+          mTag.style.display = "none";
+          if (mPts.length === 1) mSub.style.display = "none";
+        }
+        mCapPaint();
+      };
       ctx.animated.push(function() {
         const cp = ctx.camera.position;
-        for (const m of mGroup.children) {
+        for (const g of [mGroup, mLiveG]) for (const m of g.children) {
           const mk = m.userData.mk;
-          if (!mk) continue;
+          if (!mk || !m.visible) continue;
           const r = Math.max(0.02, cp.distanceTo(m.position) * mk.f);
           if (mk.kind === "dot") m.scale.set(r, r, r);
           else m.scale.set(r, mk.len, r);
         }
+        // MEASURE_LIVE_481: the live dot and line - after a move of the pointer or of Shift at most 30 times a second, and while the
+        // pointer rests 7 times a second (the view may move under it: the wheel, the keys, a flight)
+        if (!mOn || !mHov.on) return;
+        const now = performance.now();
+        if (now - mHov.t < (mHov.dirty ? 33 : 150)) return;
+        mHov.t = now;
+        mHov.dirty = false;
+        try { mLiveAt(mHov.x, mHov.y, mHov.shift); } catch (_) { mLiveHide(); }
       });
       mBtn.addEventListener("click", () => mSet(false));
       window.addEventListener("keydown", (e) => {   // BAR_480: Esc ends the measuring (walk mode keeps its own Esc: it stops the key first)
@@ -2713,6 +3006,9 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ctx.renderer.domElement.style.cursor = "";   // 1.0.1-K (review UI-H2-6): a label's hand must not hide the crosshair
         mClear();
         mShow(0);
+        mLiveHide();   // MEASURE_LIVE_481
+        mHov.dirty = true;
+        mCapPaint();
         const b = document.getElementById("tm-nav-ruler");
         if (b) b.classList.toggle("on", on);
         const nv = document.getElementById("tm-nav");   // BAR_480: the strip in the tools' place
@@ -2725,6 +3021,34 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         el.addEventListener("pointerdown", (e) => {
           down = { x: e.clientX, y: e.clientY, t: performance.now() };
         });
+        // MEASURE_LIVE_481: the pointer's place for the live dot and line (a mouse or a pen hovering - not a touch, not while dragging)
+        el.addEventListener("pointermove", (e) => {
+          if (!mOn) return;
+          if (e.pointerType === "touch" || e.buttons) {
+            if (mHov.on) { mHov.on = false; mLiveHide(); }
+            return;
+          }
+          mHov.x = e.clientX;
+          mHov.y = e.clientY;
+          mHov.on = true;
+          mHov.dirty = true;
+          if (mHov.shift !== !!e.shiftKey) { mHov.shift = !!e.shiftKey; mCapPaint(); }
+        });
+        el.addEventListener("pointerleave", () => {
+          mHov.on = false;
+          if (mOn) mLiveHide();
+        });
+        const shiftKey = (e) => {
+          if (e.key !== "Shift") return;
+          const on = e.type === "keydown";
+          if (on === mHov.shift) return;
+          mHov.shift = on;
+          mHov.dirty = true;
+          if (mOn) mCapPaint();
+        };
+        window.addEventListener("keydown", shiftKey);
+        window.addEventListener("keyup", shiftKey);
+        window.addEventListener("blur", () => { if (mHov.shift) { mHov.shift = false; mHov.dirty = true; if (mOn) mCapPaint(); } });
         el.addEventListener("pointerup", (e) => {
           if (e.__tmSynthetic) {   // 1.0.1-H: the release synthesized by 90-entry.js's pointer safety is not a click
             down = null;
@@ -2734,18 +3058,25 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           const d = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
           down = null;
           if (d > 6 || dt > 600) return;
-          const p = mPick(e);
+          let p = mPick(e), lock = "";
+          if (mPts.length === 1 && e.shiftKey) {   // MEASURE_LIVE_481: Shift - the straight line's end (the sky over a head serves too)
+            const st = mStraight(mPts[0], p, mRay.ray, e.clientX, e.clientY);
+            p = st ? st.p : null;
+            lock = st ? st.lock : "";
+          }
           if (!p) return;
           if (mPts.length >= 2) mClear();
           mPts.push(p);
           mMark(p);
+          mHov.dirty = true;
           if (mPts.length === 1) {
             mShow(1);
           } else {
+            mLiveHide();
             const a = mPts[0], b = mPts[1];
             mLine(a, b);
             const dist = a.distanceTo(b), dh = Math.hypot(b.x - a.x, b.z - a.z), dy = Math.abs(b.y - a.y);
-            mShow(2, { dist, dh, dy });
+            mShow(2, { dist, dh, dy, lock });
           }
         });
       }
@@ -3689,7 +4020,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ]);
         sec("התפריט שבצד", [
           "בתפריט רשומים כל המקומות. לחיצה על שם — מעבירה אל המקום ופותחת עליו הסבר.",
-          "שורת החיפוש שבראש התפריט: כתוב מילה, ויופיעו המקומות שמתאימים לה.",
+          "שורת החיפוש שבראש התפריט: כתוב מילה, ויופיעו המקומות שמתאימים לה. השורה שמתחתיה, ״חיפוש בתוך הכרטיסיות״, מחפשת את המילה בתוך ההסברים, ומציגה את הכרטיסיות שבהן היא כתובה — לחיצה על אחת פותחת אותה.",
           "״שיטות ומחלוקות״: כאן בוחרים איך לצייר דבר שנחלקו בו. לחיצה על שיטה — משנה את המודל מיד.",
           "״מה חדש בגרסה זו״, בסוף התפריט — פותח שוב את רשימת החידושים."
         ]);
@@ -3701,7 +4032,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "המצפן (בפינה התחתונה): המילים מראות איפה כל רוח, והחץ הזהוב שלמעלה — לאן אתה מביט; באמצע — הבית, כפי שהוא עומד. לחיצה על מילה — מפנה את המבט אליה. לידו — הכפתורים לסיבוב ולקירוב.",
           "״הליכה״ (בסרגל הכלים שבתחתית המסך): דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם. החצים במקלדת — הליכה קדימה ואחורה ותזוזה הצידה; [[Ctrl]] עם חץ ימינה או שמאלה — סיבוב; גרירה בעכבר — סיבוב והרמת המבט או הורדתו; [[Shift]] — ריצה. [[V]] או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. [[Home]] או כפתור העין שבלוח הכפתורים — ישור המבט: ישר לפנים, מאחורי הדמות. [[Esc]] — יציאה.",
           "״לראות מבפנים״: פותח את הבניין מצד אחד — מהצד, מהכניסה או מלמעלה — כדי לראות מה בפנים. ״כמה עמוק לחתוך״ — כמה להסיר. ״סגור את הבניין״ — הבניין שוב שלם.",
-          "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. [[Esc]] — סיום.",
+          "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. אחרי הנקודה הראשונה קו חי נמתח ממנה אל העכבר, עם המרחק. [[Shift]] מוחזק — קו ישר: גובה בלבד או רוחב בלבד. [[Esc]] — סיום.",
           "בתוך ההיכל: כשאתה רחוק — הגרירה מסובבת את המבט סביבך. ליד כלי — הגרירה מסתובבת סביב הכלי.",
           "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״. ב״גם קירות הבניין״, בתוך בניין, כשמסתובבים סביב כלי — המבט יכול לצאת דרך קירות החדר; בלי זה הוא נשאר בתוך החדר.",
           "״↺ חזרה למצב רגיל״ — מופיע ליד סרגל הכלים אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
@@ -4634,7 +4965,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const rb = document.createElement("button");
         rb.type = "button";
         rb.id = "tm-nav-ruler";
-        tip(rb, "מד אמות: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות — גם לרוחב וגם בגובה. Esc — סיום.");
+        tip(rb, "מד אמות: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות — גם לרוחב וגם בגובה. אחרי הנקודה הראשונה קו חי עד העכבר; Shift מוחזק — קו ישר, גובה בלבד או רוחב בלבד. Esc — סיום.");
         rb.addEventListener("click", () => mSet(!mOn));
         dressTool(rb, barSvg(BAR_ICON.ruler), "מד אמות");
         nav.appendChild(rb);
@@ -5126,6 +5457,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           try {
             const W = window.innerWidth || 0, Hh = window.innerHeight || 0;
             if (!W || !Hh) return;
+            // BAR_FIT_481: the size follows the window - 1 from 1400 x 820 up, down to 0.7 (both from their bottom-left corner; a phone's
+            // narrow width does not shrink it - there the tools go small and above the compass, as before - only a low window does);
+            // every length below is on the screen (the rects carry the scale), those written into the bar's own children are divided by it
+            const S = Math.max(0.7, Math.min(1, W > ui_PHONE_MAX ? W / 1400 : 1, Hh / 820));
+            const sT = S < 0.999 ? "scale(" + S.toFixed(3) + ")" : "";
+            if (compass.style.transform !== sT) compass.style.transform = sT;
+            if (bar.style.transform !== sT) bar.style.transform = sT;
             const pn = document.getElementById("tm-panel");
             const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none");
             const pr = pOn ? pn.getBoundingClientRect() : null;
@@ -5136,31 +5474,35 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             mOut.style.width = "";
             bar.style.left = "0px";
             bar.style.bottom = "18px";
+            const GAP = 14 * S;
             let cr = compass.getBoundingClientRect();
-            const L = cr.right + 14;
+            const L = cr.right + GAP;
             const mid = (pr && pr.width > 0 ? pr.left : W) / 2;
-            let w = bar.offsetWidth, fit = w <= right - L;
+            let w = bar.offsetWidth * S, fit = w <= right - L;
             if (!fit) {
               compass.classList.add("nocap");
               cr = compass.getBoundingClientRect();
               if (measuring) {
-                const room = right - (cr.right + 14);
-                if (room >= 300) { mOut.style.width = Math.floor(room) + "px"; fit = true; }
+                const room = right - (cr.right + GAP);
+                if (room >= 300 * S) { mOut.style.width = Math.floor(room / S) + "px"; fit = true; }
               } else {
                 bar.classList.add("compact");
-                fit = bar.offsetWidth <= right - (cr.right + 14);
+                fit = bar.offsetWidth * S <= right - (cr.right + GAP);
               }
-              w = bar.offsetWidth;
+              w = bar.offsetWidth * S;
             }
             if (Hh < 520) compass.classList.add("nocap");   // a low window: the caption goes too
             cr = compass.getBoundingClientRect();
             let left, bottom = 18;
             if (fit) {
-              const L2 = cr.right + 14;
+              const L2 = cr.right + GAP;
               left = Math.max(L2, Math.min(right - w, mid - w / 2));
+              // BAR_FIT_481: the tools' foot on the dial's foot - one line with the dial and the zoom pill (the caption is above the dial)
+              const dl = compass.querySelector(".dial"), dr = dl ? dl.getBoundingClientRect() : null;
+              if (dr && dr.height > 0) bottom = Math.max(8, Math.round(Hh - dr.bottom));
             } else {   // above the compass
               bar.classList.add("stack");
-              if (measuring) { mOut.style.width = Math.max(240, Math.min(520, W - 24)) + "px"; w = bar.offsetWidth; }
+              if (measuring) { mOut.style.width = Math.round(Math.max(240, Math.min(520, (W - 24) / S))) + "px"; w = bar.offsetWidth * S; }
               left = Math.max(12, Math.min(cr.left, W - 12 - w));
               bottom = Math.round(Hh - cr.top + 10);
             }
@@ -5168,15 +5510,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             bar.style.bottom = bottom + "px";
             // "↺ חזרה למצב רגיל"
             if (resetAllBtn.style.display !== "none" && resetAllBtn.style.display !== "") {
-              const rw = resetAllBtn.offsetWidth || 160, minL = bar.classList.contains("stack") ? 12 : cr.right + 14;
-              if (left + w + 14 + rw > right) bar.classList.add(left - 14 - rw >= minL ? "rs-l" : "rs-t");
+              const rw = (resetAllBtn.offsetWidth || 160) * S, minL = bar.classList.contains("stack") ? 12 : cr.right + GAP;
+              if (left + w + GAP + rw > right) bar.classList.add(left - GAP - rw >= minL ? "rs-l" : "rs-t");
             }
             // the popover and the walk's hint over the tools: centred on them, inside the window and beside the panel
-            const lift = bar.classList.contains("rs-t") ? (resetAllBtn.offsetHeight || 36) + 8 : 0;
+            const lift = bar.classList.contains("rs-t") ? (resetAllBtn.offsetHeight || 36) + 8 : 0;   // (the bar's own px)
             bar.style.setProperty("--tm-pop-lift", lift + "px");
             const br = bar.getBoundingClientRect(), topH = ui_barH() || 56;
-            // (392 px as the picture; narrower - to 320 - where the room between the compass, the panel and the window's edges is less; where
-            // even that is not there beside the compass, above the compass; and only where the window itself is too narrow, over the panel)
+            // (392 px as the picture - times the scale; narrower - to 320 - where the room between the compass, the panel and the window's
+            // edges is less; where even that is not there beside the compass, above the compass; and only where the window itself is too
+            // narrow, over the panel. What is written into the popover is in the bar's own px: / S)
             for (const el of pops.map((p) => p.el).concat([hint])) {
               if (!el.classList.contains("open")) { el.classList.remove("dock"); continue; }
               // CUT_VIEW_480: "לראות מבפנים" with the section on - at the left of the view, over the compass, so that the cut stands in the
@@ -5184,7 +5527,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
               // fewer than 260 px of the view would stay free
               let docked = false;
               if (el.id === "tm-pop-cut" && (ctx.shared.section || {}).on) {
-                const edge = pr && pr.width > 0 ? pr.left : W, pw2 = Math.min(392, edge - 8 - 12), foot2 = Math.min(br.top - lift - 6, cr.top - 10);
+                const edge = pr && pr.width > 0 ? pr.left : W, pw2 = Math.min(392 * S, edge - 8 - 12), foot2 = Math.min(br.top - (lift + 6) * S, cr.top - 10);
                 const busy = ["tm-xcard", "tm-tour-box"].some((id) => {
                   const e = document.getElementById(id);
                   if (!e) return false;
@@ -5193,28 +5536,28 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
                   const r = e.getBoundingClientRect();
                   return r.width > 0 && r.height > 0 && r.left < 12 + pw2 && r.top < foot2;
                 });
-                if (!busy && pw2 >= 320 && edge - (12 + pw2) >= 260) {
+                if (!busy && pw2 >= 320 * S && edge - (12 + pw2) >= 260) {
                   docked = true;
-                  el.style.width = Math.floor(pw2) + "px";
-                  el.style.left = Math.round(12 - br.left) + "px";
-                  el.style.bottom = Math.round(br.bottom - foot2) + "px";
-                  el.style.maxHeight = Math.max(160, Math.floor(foot2 - topH - 10)) + "px";
-                  el.classList.toggle("short", foot2 - topH < 560);
+                  el.style.width = Math.floor(pw2 / S) + "px";
+                  el.style.left = Math.round((12 - br.left) / S) + "px";
+                  el.style.bottom = Math.round((br.bottom - foot2) / S) + "px";
+                  el.style.maxHeight = Math.max(160, Math.floor((foot2 - topH - 10) / S)) + "px";
+                  el.classList.toggle("short", foot2 - topH < 560 * S);
                 }
               }
               el.classList.toggle("dock", docked);
               if (docked) continue;
               const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = br.left + br.width / 2;
-              let foot = br.top - lift - 6, aL = foot > cr.top - 8 ? cr.right + 10 : 8;
-              let pw = Math.min(392, aR - aL);
-              if (pw < 320) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392, aR - aL); }
-              if (pw < 300) pw = Math.min(392, W - 16);
+              let foot = br.top - (lift + 6) * S, aL = foot > cr.top - 8 ? cr.right + 10 : 8;
+              let pw = Math.min(392 * S, aR - aL);
+              if (pw < 320 * S) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392 * S, aR - aL); }
+              if (pw < 300 * S) pw = Math.min(392 * S, W - 16);
               const x = Math.max(aL, Math.min(Math.max(aL, aR - pw), mid2 - pw / 2));
-              el.style.width = Math.floor(pw) + "px";
-              el.style.left = Math.round(Math.max(8, Math.min(W - 8 - pw, x)) - br.left) + "px";
-              el.style.bottom = Math.round(br.bottom - foot) + "px";
-              el.style.maxHeight = Math.max(160, Math.floor(foot - topH - 10)) + "px";
-              el.classList.toggle("short", foot - topH < 560);
+              el.style.width = Math.floor(pw / S) + "px";
+              el.style.left = Math.round((Math.max(8, Math.min(W - 8 - pw, x)) - br.left) / S) + "px";
+              el.style.bottom = Math.round((br.bottom - foot) / S) + "px";
+              el.style.maxHeight = Math.max(160, Math.floor((foot - topH - 10) / S)) + "px";
+              el.classList.toggle("short", foot - topH < 560 * S);
             }
             // the panel above what lies under its column; the toast over the tools
             let gap = 0;

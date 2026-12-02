@@ -74,6 +74,7 @@
     sg.translate((B.x + T.x) / 2, (B.y + T.y) / 2, (B.z + T.z) / 2);
     return sg;
   }
+  //@@include lamp-fire
   function int_inst(parent, geo, mat, mats, shadows = true) {
     const im = new InstancedMesh(geo, mat, mats.length);
     mats.forEach((mm, i) => im.setMatrixAt(i, mm));
@@ -1211,7 +1212,7 @@
     const parEast = std({ map: parTex.east }, { roughness: 0.93 }), parWest = std({ map: parTex.west }, { roughness: 0.93 });
     const parPlain = std({ map: parTex.plain }, { roughness: 0.93 });
     const parochetMats = [parEast, parWest, parPlain, parPlain, parPlain, parPlain];   // BoxGeometry faces: +x (toward the heichal), -x (toward the devir), the edges
-    const flameMat = new MeshBasicMaterial({ color: 0xFFC85E });
+    const flameMat = tm_lampFire(ctx.animated).mat;   // LAMP_FIRE_481 (shared/frag/lamp-fire.js): the lamps' fire alive (until now a flat 0xFFC85E)
     const smokeParts = int_smokeParts();                                       // 1.0.1-K (K.5): the incense smoke and the coals (int_smokeParts)
     // ROCK_PLAIN_501 (a reviewer, 30.11.2026: a clear cross "שתי וערב" on the even shetiya): the stone was a clone of M.stone, the ASHLAR texture - its
     // mortar joints crossed the small rock as a plus sign. The foundation stone is a natural, unhewn rock (Yoma 5:2 "אבן היתה שם"): a plain
@@ -2187,8 +2188,7 @@
       // --- menorot (1.0.1-L, L.73: ONE merged geometry with every cup, knob and flower - menorahGeo above; L.71: the stone of three steps
       // before each one; the flames stay their own instanced mesh, animated below). 3 amot high (Menachot 28b, Rambam 3:10: 18 tefachim);
       // gold (I Kings 7:49) ---
-      const flameG = new ConeGeometry(0.08, 0.3, 8);
-      flameG.translate(0, 0.15, 0);
+      const flameG = tm_lampFire().geo;   // LAMP_FIRE_481: the flame's quad (its foot at the instance's place, as the cone's foot was)
       const lampX = [-3, -2, -1, 0, 1, 2, 3].map((i) => i * LAMP_R);
       const menM = [], stepM = [];
       const flamesTen = [], flamesMoses = [], baseTen = [], baseMoses = [];
@@ -2225,8 +2225,8 @@
         if (mNS.length) int_inst(lg, menorahGeo.sideNS, menorahGold, mNS.map((m) => int_part(m.x, FL, m.z, m.rot, 0, 0, 0)), false);
       }
       int_inst(lg, menorahGeo.steps, M.marble, stepM);                  // A19: "של שיש טהור" (Yalkut Me'am Lo'ez)
-      const fTen = int_inst(lg, flameG, flameMat, flamesTen, false);      // lit only for R. Elazar ben Shamua ("בכולן היו מדליקין", 99a)
-      const fMoses = int_inst(lg, flameG, flameMat, flamesMoses, false);  // Tanna Kamma: "לא היו מדליקין אלא בשל משה" (99a)
+      const fTen = tm_lampFireMesh(int_inst(lg, flameG, flameMat, flamesTen, false));      // lit only for R. Elazar ben Shamua ("בכולן היו מדליקין", 99a)
+      const fMoses = tm_lampFireMesh(int_inst(lg, flameG, flameMat, flamesMoses, false));  // Tanna Kamma: "לא היו מדליקין אלא בשל משה" (99a)
       out.ten.push(fTen);
       out.flameSets.push({ inst: fTen, base: baseTen }, { inst: fMoses, base: baseMoses });
       // --- מזבח הזהב (K.4, see buildIncenseAltar above): on the axis, "משוך קמעא כלפי חוץ", opposite the devir door (Radak 6:22; Rambam 3:17) ---
