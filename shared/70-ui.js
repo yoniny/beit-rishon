@@ -517,6 +517,15 @@
   }
   //@@slot ui_YB_BODY
   var ui_PHONE_MAX = 639;
+  // BAR_480: Esc closes the tools' open popover - and only then is it taken: this listener (the window's capture phase, made as this
+  // file is read) comes before walk mode's own (90-entry.js), so a popover closes without ending the walk; with no popover open, Esc
+  // is left to the others (walk mode, the card, the measuring)
+  var ui_barEsc = null;
+  try {
+    window.addEventListener("keydown", (e) => {
+      if ((e.key === "Escape" || e.key === "Esc") && typeof ui_barEsc === "function" && ui_barEsc()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  } catch (_) {}
   // 1.0.2: #tm-panel and #tm-xcard start 9 px below the fixed top bar of index.html (--topbar-h: 56 px, 44 px in a narrow window), as below the old 47 px header
   var ui_AUTO_OFF_S = 15;   // 1.0.1-L (L.27): a feature a PLACE switched on goes off by itself after this many seconds
   // 1.0.2 (C): the window "מה חדש" - shown once for this version (ver = manifest.json's version); short plain Hebrew, one line a feature
@@ -597,28 +606,114 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-panel label.row .tm-src{font-size:10px;color:var(--tm-ui-dim);flex-basis:100%;margin-right:19px;line-height:1.4}
 #tm-units{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--tm-ui-dim)}
 #tm-foot{margin-top:8px;font-size:10px;color:var(--tm-ui-dim);text-align:center}
-#tm-nav{position:fixed;bottom:14px;left:90px;z-index:30;display:flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 108px);direction:ltr}   /* NAV_ROW_470 (the scan of 1.12.2026): from 90 px (78 until now) - a wrapped row began inside the compass's circle (58 px scaled 1.25: to 84.5 px) */
-#tm-nav button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-ink);font-size:14px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);touch-action:none;user-select:none;-webkit-user-select:none}
-#tm-nav button:hover{background:linear-gradient(rgba(201,168,76,.28),rgba(201,168,76,.28)),rgba(var(--tm-ui-rgb),.88)}   /* HOVER_INK_480 */
-#tm-nav button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-nav .sp{width:5px}
-#tm-nav button.tm-txt{width:auto;padding:0 9px;border-radius:13px;font:11.5px 'Segoe UI',Arial,sans-serif;direction:rtl;white-space:nowrap}
-#tm-nav .tm-grp{display:flex;align-items:center;gap:3px;height:26px;padding:0 3px 0 6px;border:1px solid var(--tm-ui-edge);border-radius:13px;background:rgba(var(--tm-ui-rgb),.88);backdrop-filter:blur(6px);direction:rtl;color:var(--tm-ui-ink);font:11.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap}
-#tm-nav .tm-grp button{width:20px;height:20px;font-size:13px;background:transparent;border-color:var(--tm-ui-edge)}
-#tm-nav .tm-grp button:hover{background:rgba(201,168,76,.28)}
-#tm-nav .tm-grp button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-nav .tm-grp .v{min-width:44px;text-align:center;color:var(--tm-ui-title)}
-#tm-nav .tm-range{width:86px;height:14px;accent-color:#c9a84c;margin:0 4px;vertical-align:middle}
-#tm-nav .tm-sec button.tm-txt{width:auto;padding:0 7px;height:20px;font-size:11px}
-#tm-nav button#tm-nav-walk.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-nav .tm-grp.off{opacity:.55}
-#tm-nav #tm-reset-all{display:none;background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}   /* HOVER_INK_480 (the scan of 4.8.0: pale gold with near-white letters, 1.5:1 over a light model): solid gold, dark letters */
-#tm-nav #tm-reset-all:hover{background:var(--tm-ui-on);filter:brightness(1.12)}
+/* BAR_480 (the approved picture of 2.12.2026): the compass, the turn and zoom buttons at the bottom left (#tm-compass) and the tools at the
+   middle of the view's foot (#tm-nav; its place - barPlace, 70-ui.js). The sizes, the words and the icons of the picture; the colours of
+   palette ב (the boxes .88 as the nav row and the pills, the popovers .95 as the cards; the edges, the lines, the "on" gold and the letters
+   - the --tm-ui-* variables) */
+#tm-compass{position:fixed;left:22px;bottom:18px;z-index:30;display:flex;align-items:flex-end;gap:12px;direction:ltr;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#tm-compass .col{display:flex;flex-direction:column;align-items:center;gap:7px}
+#tm-compass .row{display:flex;align-items:center;gap:6px}
+#tm-compass button{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
+#tm-compass .rot{width:46px;height:46px;border-radius:50%;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-ink);backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(10,6,2,.32)}
+#tm-compass .rot svg{width:26px;height:26px}
+#tm-compass .rot:hover{background:linear-gradient(rgba(201,168,76,.28),rgba(201,168,76,.28)),rgba(var(--tm-ui-rgb),.88)}   /* HOVER_INK_480: the gold over the brown, not over the model */
+#tm-compass .zm button:hover{background:rgba(201,168,76,.28)}
+#tm-compass .dial{display:block;width:98px;height:98px;flex:none;overflow:visible;filter:drop-shadow(0 3px 8px rgba(10,6,2,.35))}
+#tm-compass .dial .bg{fill:rgba(var(--tm-ui-rgb),.88);stroke:var(--tm-ui-edge);stroke-width:1.5}
+#tm-compass .dial .notch{fill:var(--tm-ui-on)}
+#tm-compass .dial .tk{stroke:var(--tm-ui-edge);stroke-opacity:.65;stroke-width:1.2;stroke-linecap:round}
+#tm-compass .dial .plan rect{fill:var(--tm-ui-on)}
+#tm-compass .dial .plan .b{fill-opacity:.9}
+#tm-compass .dial .w{cursor:pointer;outline:none}
+#tm-compass .dial .w circle{fill:transparent}
+#tm-compass .dial .w:hover circle,#tm-compass .dial .w:focus-visible circle{fill:rgba(201,168,76,.3)}
+#tm-compass .dial .w text{font:600 12px 'Segoe UI',Arial,sans-serif;fill:var(--tm-ui-dim);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#tm-compass .dial .w.top text{fill:var(--tm-ui-ink);font-weight:700}
+#tm-compass .dial .w.n text{fill:#ff8a7e;font-weight:700}
+#tm-compass .cap{padding:5px 12px;border-radius:13px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-line);color:var(--tm-ui-ink);font-size:12.5px;line-height:16px;white-space:nowrap;direction:rtl;backdrop-filter:blur(6px)}
+#tm-compass.nocap .cap{display:none}
+#tm-compass .zm{display:flex;flex-direction:column;width:54px;border-radius:27px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);overflow:hidden;margin-bottom:35px;backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(10,6,2,.32)}
+#tm-compass.nocap .zm{margin-bottom:0}
+#tm-compass .zm button{height:54px;border:0;background:transparent;color:var(--tm-ui-ink)}
+#tm-compass .zm svg{width:24px;height:24px}
+#tm-compass .zm .sep{height:1px;margin:0 11px;background:var(--tm-ui-line)}
+#tm-compass button:focus-visible,#tm-nav button:focus-visible{outline:2px solid var(--tm-ui-ink);outline-offset:2px}
+#tm-nav{position:fixed;left:0;bottom:18px;z-index:30;direction:rtl;font-family:'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#tm-nav .tm-tools{display:flex;gap:4px;padding:6px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
+#tm-nav .tool{position:relative;flex:none;width:92px;height:80px;border:0;border-radius:14px;background:transparent;color:var(--tm-ui-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0;cursor:pointer;font:600 13px 'Segoe UI',Arial,sans-serif;line-height:1.15;white-space:nowrap;touch-action:manipulation}
+#tm-nav .tool:hover{background:rgba(201,168,76,.18)}
+#tm-nav .tool.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink)}
+#tm-nav .tool>svg{width:32px;height:32px;flex:none}
+#tm-nav .tool .dot{position:absolute;top:8px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--tm-ui-on);display:none}
+#tm-nav .tool.lit .dot{display:block}
+#tm-nav .tool.on .dot{background:var(--tm-ui-on-ink)}
+#tm-nav #tm-nav-walk{order:1;justify-content:flex-end;gap:4px;padding:4px 0 8px}
+#tm-nav #tm-nav-ruler{order:2}
+#tm-nav #tm-nav-cut{order:3}
+#tm-nav #tm-nav-walls{order:4}
+#tm-nav #tm-nav-vr{order:5}
+#tm-nav .walker{display:flex;flex-direction:column;align-items:center}
+#tm-nav .walker img,#tm-nav .walker svg{display:block;height:44px;width:auto;position:relative;z-index:1}
+#tm-nav .walker svg{width:30px}
+#tm-nav .walker .sh{width:24px;height:5px;margin-top:-3px;border-radius:50%;background:rgba(0,0,0,.45)}
+#tm-nav.compact .tool{width:58px;height:56px;gap:0}
+#tm-nav.compact .tool .lb{display:none}
+#tm-nav.compact .tool>svg{width:28px;height:28px}
+#tm-nav.compact #tm-nav-walk{justify-content:center;padding:0}
+#tm-nav.compact .walker img,#tm-nav.compact .walker svg{height:38px}
+#tm-nav.compact .tool .dot{top:6px;left:7px}
+#tm-nav.compact .tm-tools{padding:5px;border-radius:16px}
+#tm-nav.measuring .tm-tools{display:none}
+#tm-measure-out{display:none;align-items:center;gap:12px;box-sizing:border-box;width:520px;max-width:calc(100vw - 24px);padding:10px 12px 10px 16px;border-radius:20px;background:rgba(var(--tm-ui-rgb),.9);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-ink);box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px);direction:rtl;text-align:right}
+#tm-nav.measuring #tm-measure-out{display:flex}
+#tm-measure-out>svg{width:28px;height:28px;flex:none;color:var(--tm-ui-on)}
+#tm-measure-out .tx{display:flex;flex-direction:column;flex:1;min-width:0}
+#tm-measure-out .t{font-size:12px;color:var(--tm-ui-dim)}
+#tm-measure-out .m{font-size:15px;font-weight:600;line-height:1.35}
+#tm-measure-out .m.res{font-size:19px;font-weight:700;color:var(--tm-ui-title)}
+#tm-measure-out .s{font-size:12px;color:var(--tm-ui-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tm-measure-out button{flex:none;padding:10px 18px;border-radius:12px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:700 13.5px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#tm-measure-out button.out{background:transparent;border-color:var(--tm-ui-edge);color:var(--tm-ui-ink);font-weight:600}
+#tm-measure-out button.out:hover{background:rgba(201,168,76,.2)}
+#tm-nav #tm-reset-all{display:none;position:absolute;left:calc(100% + 14px);bottom:22px;padding:9px 15px;border-radius:16px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:600 13.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(10,6,2,.35);backdrop-filter:blur(6px)}
+#tm-nav #tm-reset-all:hover{background:var(--tm-ui-on);filter:brightness(1.12)}   /* HOVER_INK_480: solid gold, dark letters */
+#tm-nav.compact #tm-reset-all{bottom:16px}
+#tm-nav.rs-l #tm-reset-all{left:auto;right:calc(100% + 14px)}
+#tm-nav.rs-t #tm-reset-all{left:auto;right:0;bottom:calc(100% + 8px)}
+#tm-nav .tm-pop,#tm-nav .tm-hint{display:none;position:absolute;left:0;bottom:calc(100% + 6px + var(--tm-pop-lift, 0px));width:392px;max-width:calc(100vw - 16px);box-sizing:border-box;color:var(--tm-ui-ink);border:1px solid var(--tm-ui-edge);box-shadow:var(--tm-ui-shadow);direction:rtl;text-align:right;user-select:none;-webkit-user-select:none}
+#tm-nav .tm-pop{flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:rgba(var(--tm-ui-rgb),.95);backdrop-filter:blur(8px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.5) transparent}
+#tm-nav #tm-pop-walls{gap:12px}
+#tm-nav .tm-pop.open{display:flex}
+#tm-nav .tm-pop .hd{display:flex;flex-direction:column;gap:2px}
+#tm-nav .tm-pop .ti{font-size:16px;font-weight:700;color:var(--tm-ui-title)}
+#tm-nav .tm-pop .sub{font-size:13px;color:var(--tm-ui-dim);line-height:1.45}
+#tm-nav .tm-pop .opt{flex:none;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:6px;border-radius:12px;border:1px solid var(--tm-ui-line);background:transparent;color:var(--tm-ui-ink);text-align:right;cursor:pointer;font-family:inherit}
+#tm-nav .tm-pop .opt:hover{background:rgba(201,168,76,.1)}
+#tm-nav .tm-pop .opt.on{padding:5px;border:2px solid var(--tm-ui-on);background:rgba(201,168,76,.16)}
+#tm-nav .tm-pop .opt .pic{flex:none;width:132px;height:88px;border-radius:8px;background:rgba(201,168,76,.08) center/cover no-repeat}
+#tm-nav .tm-pop.short .opt .pic{width:96px;height:64px}
+#tm-nav .tm-pop .opt .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+#tm-nav .tm-pop .opt .nm{font-size:15px;font-weight:700}
+#tm-nav .tm-pop .opt .ln{font-size:12.5px;color:var(--tm-ui-dim);line-height:1.4;white-space:normal}
+#tm-nav .tm-pop .sl{display:flex;flex-direction:column;gap:4px}
+#tm-nav .tm-pop .sl.off{opacity:.45}
+#tm-nav .tm-pop .lbl{font-size:13px;font-weight:600}
+#tm-nav .tm-pop input[type=range]{width:100%;margin:0;accent-color:var(--tm-ui-on);direction:rtl;cursor:pointer}
+#tm-nav .tm-pop input[type=range]:disabled{cursor:default}
+#tm-nav .tm-pop .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tm-ui-dim)}
+#tm-nav .tm-pop .cls{align-self:flex-start;padding:7px 14px;border-radius:10px;border:1px solid var(--tm-ui-edge);background:transparent;color:var(--tm-ui-ink);font:600 13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+#tm-nav .tm-pop .cls:hover{background:rgba(201,168,76,.2)}
+#tm-nav .tm-pop .cls:disabled{opacity:.45;cursor:default}
+#tm-nav .tm-pop .seg{flex:none;display:flex;border-radius:11px;border:1px solid var(--tm-ui-edge);overflow:hidden}
+#tm-nav .tm-pop .seg button{height:40px;padding:0 6px;border:0;background:transparent;color:var(--tm-ui-ink);font:600 13px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+#tm-nav .tm-pop .seg button:hover{background:rgba(201,168,76,.18)}
+#tm-nav .tm-pop .seg button.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font-weight:700}
+#tm-nav .tm-hint{padding:10px 14px;border-radius:14px;background:rgba(var(--tm-ui-rgb),.9);font-size:13px;line-height:1.5;text-align:center;cursor:pointer;backdrop-filter:blur(6px)}
+#tm-nav .tm-hint.open{display:block}
 .tm-pill{position:fixed;z-index:28;display:none;left:0;top:0;transform:translate(-50%,-50%);padding:4px 11px;border-radius:14px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.88);color:var(--tm-ui-title);font:12px 'Segoe UI',Arial,sans-serif;cursor:pointer;white-space:nowrap;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
 .tm-pill:hover{background:linear-gradient(rgba(201,168,76,.3),rgba(201,168,76,.3)),rgba(var(--tm-ui-rgb),.92)}   /* HOVER_INK_480: the gold over the brown, not over the model - the light letters stay readable over a light wall */
 .tm-pill.on{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-tip{position:fixed;z-index:120;display:none;max-width:280px;padding:6px 10px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.95);color:#efe3b8;font:12px/1.5 'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.45);white-space:normal}
-#tm-measure-out{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);z-index:31;background:rgba(var(--tm-ui-rgb),.9);border:1px solid var(--tm-ui-edge);color:var(--tm-ui-title);padding:6px 12px;border-radius:8px;font-size:12px;display:none;direction:rtl;text-align:center;pointer-events:none;max-width:92vw}
 body.tm-measuring canvas{cursor:crosshair}
 #tm-confirm{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;direction:rtl}
 #tm-confirm .box{background:var(--tm-ui-box);border:1px solid var(--tm-ui-edge);border-radius:10px;padding:16px 18px;max-width:340px;color:var(--tm-ui-ink);text-align:center;line-height:1.6}
@@ -626,14 +721,6 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-confirm .b{display:flex;gap:8px;justify-content:center;margin-top:12px}
 #tm-confirm button{padding:6px 14px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:var(--tm-ui-btn);color:var(--tm-ui-ink);cursor:pointer;font-size:13px}
 #tm-confirm button.y{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
-#tm-compass{position:fixed;bottom:10px;left:12px;z-index:30;width:58px;height:58px;border-radius:50%;box-sizing:border-box;transform:scale(1.25);transform-origin:0 100%;
-  background:rgba(var(--tm-ui-rgb),.88);border:1px solid var(--tm-ui-edge);backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none}
-#tm-rotor{position:absolute;left:0;top:0;width:56px;height:56px;will-change:transform;pointer-events:none}
-#tm-rotor .a{position:absolute;left:28px;top:28px;transform:translate(-50%,-62%);color:#e2544a;font-size:13px;line-height:1}
-#tm-rotor .d{position:absolute;width:19px;height:19px;margin:-9.5px 0 0 -9.5px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font:600 10px 'Segoe UI',Arial,sans-serif;color:var(--tm-ui-ink);cursor:pointer;pointer-events:auto;line-height:1}
-#tm-rotor .d:hover{background:rgba(201,168,76,.4);color:#fff2c8}
-#tm-rotor .d.n{color:#ff8a7e}
 #tm-card{position:fixed;z-index:29;display:none;flex-direction:column;left:0;top:0;width:min(320px,86vw);max-height:46vh;overflow:hidden;box-sizing:border-box;padding:7px 10px 8px;border-radius:10px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-rgb),.95);color:var(--tm-ui-ink);font:12px/1.55 'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right;box-shadow:var(--tm-ui-shadow);backdrop-filter:blur(6px)}
 #tm-card .h{flex:none;display:flex;align-items:flex-start;gap:6px;margin-bottom:4px}
 #tm-card .tt{flex:1;font-weight:700;color:var(--tm-ui-title);font-size:12.5px}
@@ -751,12 +838,11 @@ body.tm-measuring canvas{cursor:crosshair}
 #tm-report .b button.y{background:var(--tm-ui-on);color:var(--tm-ui-on-ink);border-color:var(--tm-ui-on)}
 #tm-report .b button:disabled{opacity:.5;cursor:default}
 #tm-panel,#tm-card .b,#tm-xcard .b,#tm-xcard .r,#tm-tour-box .body,#tm-tour-box .bub{scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.5) transparent}
-/* PANEL_FIT_N8: in a window narrower than the bottom row of buttons (#tm-nav, from the left to about 780 px) plus the panel, the panel ends above that row, not under it */
-@media(max-width:1080px){#tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - var(--tm-nav-gap, 58px))}}
-@media(max-width:${ui_PHONE_MAX}px){#tm-nav .tm-grp .cap{display:none}
+/* PANEL_FIT_N8 (BAR_480): where the compass or the tools lie under the panel's column (barPlace, 70-ui.js: html.tm-navfit), the panel ends 8 px above them */
+html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - var(--tm-nav-gap, 58px))}
+@media(max-width:${ui_PHONE_MAX}px){
   #tm-xcard{left:8px;right:8px;top:auto;bottom:76px;width:auto;max-height:min(42vh,calc(50vh - 60px))}
-  #tm-xcard .r{max-height:66px}
-  #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - 112px)}}   /* 4.2.0: the old 100vh - 132px forgot that the panel starts below the bar, so on a 390 x 800 phone its bottom edge (721) went 21 px under the row of nav buttons (from 700) */
+  #tm-xcard .r{max-height:66px}}   /* (4.2.0's phone rule for the panel - 112 px over the foot - is html.tm-navfit now, BAR_480) */
 `;
   async function buildUI(ctx) {
     try {
@@ -1726,7 +1812,7 @@ body.tm-measuring canvas{cursor:crosshair}
             const r = el && typeof el.getBoundingClientRect === "function" && el.style.display !== "none" ? el.getBoundingClientRect() : null;
             if (r && r.height && r.top < edge) edge = r.top;
           }
-          xcard.style.bottom = (H - edge + (document.body.classList.contains("tm-measuring") ? 34 : 6)).toFixed(0) + "px";
+          xcard.style.bottom = (H - edge + 6).toFixed(0) + "px";   // BAR_480: (until now + 34 while measuring - the old box stood over the row; the strip is in the tools' place)
           return;
         }
         xcard.style.bottom = "";
@@ -2520,8 +2606,14 @@ body.tm-measuring canvas{cursor:crosshair}
       const mGroup = new Group();
       mGroup.name = "tm-measure";
       ctx.scene.add(mGroup);
+      // BAR_480: the measuring strip - it takes the tools' place at the foot while measuring (#tm-nav.measuring; put into the bar below):
+      // "מד אמות", the step ("לחץ על נקודה ראשונה במודל", "לחץ על נקודה שנייה"), then the distance in big digits with the horizontal one and
+      // the height's difference under it; "ביטול" / "סיום" (and Esc) end it
       const mOut = document.createElement("div");
       mOut.id = "tm-measure-out";
+      mOut.setAttribute("role", "status");
+      mOut.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 15.8 15.8 4.2l4 4L8.2 19.8Z"/><path d="M6.5 13.5l.9.9M8.8 11.2l1.7 1.7M11.2 8.8l.9.9M13.5 6.5l1.7 1.7"/></svg><div class="tx"><div class="t">מד אמות</div><div class="m"></div><div class="s"></div></div><button type="button"></button>';
+      const mMain = mOut.querySelector(".m"), mSub = mOut.querySelector(".s"), mBtn = mOut.querySelector("button");
       document.body.appendChild(mOut);
       let mOn = false, mPts = [];
       const mRay = new Raycaster(), mNdc = new Vector2();
@@ -2533,9 +2625,20 @@ body.tm-measuring canvas{cursor:crosshair}
         }
         mPts = [];
       };
-      const mSay = (txt) => {
-        mOut.textContent = txt;
-        mOut.style.display = txt ? "block" : "none";
+      const mAmot = (v) => String(+v.toFixed(2));   // 12, 12.5, 12.25 (two places at most, as before)
+      const mShow = (step, a) => {   // 0 - the first point, 1 - the second, 2 - the result (a: { dist, dh, dy })
+        mMain.classList.toggle("res", step === 2);
+        if (step === 2) {
+          mMain.textContent = (+a.dist.toFixed(2) === 1 ? "אמה אחת" : mAmot(a.dist) + " אמות");
+          mSub.textContent = "אופקית " + mAmot(a.dh) + " · הפרש גובה " + mAmot(a.dy) + " · לחיצה על נקודה חדשה — מדידה נוספת";
+        } else {
+          mMain.textContent = step === 1 ? "לחץ על נקודה שנייה" : "לחץ על נקודה ראשונה במודל";
+          mSub.textContent = "";
+        }
+        mSub.style.display = step === 2 ? "" : "none";
+        mBtn.textContent = step === 2 ? "סיום" : "ביטול";
+        mBtn.className = step === 2 ? "" : "out";
+        mBtn.setAttribute("data-tip", step === 2 ? "סיום המדידה (גם: Esc)" : "ביטול המדידה (גם: Esc)");
       };
       const mAccept = (h) => {
         const o = h.object;
@@ -2598,15 +2701,23 @@ body.tm-measuring canvas{cursor:crosshair}
           else m.scale.set(r, mk.len, r);
         }
       });
-      const mHint = "מדידה: לחץ על שתי נקודות במודל";
+      mBtn.addEventListener("click", () => mSet(false));
+      window.addEventListener("keydown", (e) => {   // BAR_480: Esc ends the measuring (walk mode keeps its own Esc: it stops the key first)
+        if (e.defaultPrevented || (e.key !== "Escape" && e.key !== "Esc") || !mOn) return;
+        mSet(false);
+        e.preventDefault();
+      });
       const mSet = (on) => {
         mOn = on;
         document.body.classList.toggle("tm-measuring", on);
         ctx.renderer.domElement.style.cursor = "";   // 1.0.1-K (review UI-H2-6): a label's hand must not hide the crosshair
         mClear();
-        mSay(on ? mHint : "");
+        mShow(0);
         const b = document.getElementById("tm-nav-ruler");
         if (b) b.classList.toggle("on", on);
+        const nv = document.getElementById("tm-nav");   // BAR_480: the strip in the tools' place
+        if (nv) nv.classList.toggle("measuring", on);
+        if (typeof ctx.shared.barPlace === "function") ctx.shared.barPlace();
       };
       {
         const el = ctx.renderer.domElement;
@@ -2629,12 +2740,12 @@ body.tm-measuring canvas{cursor:crosshair}
           mPts.push(p);
           mMark(p);
           if (mPts.length === 1) {
-            mSay("נקודה ראשונה סומנה — לחץ על נקודה שנייה");
+            mShow(1);
           } else {
             const a = mPts[0], b = mPts[1];
             mLine(a, b);
             const dist = a.distanceTo(b), dh = Math.hypot(b.x - a.x, b.z - a.z), dy = Math.abs(b.y - a.y);
-            mSay("מרחק: " + dist.toFixed(2) + " אמות  ·  אופקי " + dh.toFixed(2) + "  ·  גובה " + dy.toFixed(2) + "  (לחיצה נוספת — מדידה חדשה)");
+            mShow(2, { dist, dh, dy });
           }
         });
       }
@@ -3589,13 +3700,14 @@ body.tm-measuring canvas{cursor:crosshair}
           "לחיצה על המודל בזמן הדגמה — עוצרת אותה. ״המשך״ — ממשיך מאותו רגע. ״עצור״ — מפסיק."
         ]);
         sec("כלים נוספים", [
-          "המצפן (בפינה התחתונה): החץ האדום מראה לאן הצפון. לחיצה על אחת האותיות — מפנה את המבט לכיוון שלה.",
-          "🚶 מצב הליכה: דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם. החצים במקלדת — הליכה קדימה ואחורה ותזוזה הצידה; [[Ctrl]] עם חץ ימינה או שמאלה — סיבוב; גרירה בעכבר — סיבוב והרמת המבט או הורדתו; [[Shift]] — ריצה. [[V]] או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. [[Home]] או כפתור העין שבלוח הכפתורים — ישור המבט: ישר לפנים, מאחורי הדמות. [[Esc]] — יציאה.",
-          "״חתך״: חותך את הבניין כמו בשרטוט, כדי לראות מה בפנים. הפס שלידו מזיז את מקום החתך.",
+          "המצפן (בפינה התחתונה): המילים מראות איפה כל רוח, והחץ הזהוב שלמעלה — לאן אתה מביט; באמצע — הבית, כפי שהוא עומד. לחיצה על מילה — מפנה את המבט אליה. לידו — הכפתורים לסיבוב ולקירוב.",
+          "״הליכה״ (בסרגל הכלים שבתחתית המסך): דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם. החצים במקלדת — הליכה קדימה ואחורה ותזוזה הצידה; [[Ctrl]] עם חץ ימינה או שמאלה — סיבוב; גרירה בעכבר — סיבוב והרמת המבט או הורדתו; [[Shift]] — ריצה. [[V]] או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. [[Home]] או כפתור העין שבלוח הכפתורים — ישור המבט: ישר לפנים, מאחורי הדמות. [[Esc]] — יציאה.",
+          "״לראות מבפנים״: פותח את הבניין מצד אחד — מהצד, מהכניסה או מלמעלה — כדי לראות מה בפנים. ״כמה עמוק לחתוך״ — כמה להסיר. ״סגור את הבניין״ — הבניין שוב שלם.",
+          "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. [[Esc]] — סיום.",
           "בתוך ההיכל: כשאתה רחוק — הגרירה מסובבת את המבט סביבך. ליד כלי — הגרירה מסתובבת סביב הכלי.",
           "״מעבר דרך קירות״ (בתפריט, תחת ״תצוגה״) — מרשה לעבור דרך קירות; הם נעשים שקופים בדרך.",
-          "״טשטוש חומות״ (בשורת הכפתורים שבתחתית המסך): חומה שמסתירה את מה שמביטים בו נעשית שקופה למחצה. ״מרחק טשטוש״ — עד איזה מרחק מן העין.",
-          "״↺ החזר הכל״ — מופיע בשורת הכפתורים שבתחתית המסך אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
+          "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״.",
+          "״↺ חזרה למצב רגיל״ — מופיע ליד סרגל הכלים אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
           "בסרגל העליון: ״מצגת״ — סיור מודרך, שלב אחר שלב. ״הדפסה״ — מדפיסה את התמונה ואת כרטיס ההסבר. ״דיווח״ — לשלוח הערה או תיקון."
         ]);
         const bb = document.createElement("div");
@@ -4225,106 +4337,309 @@ body.tm-measuring canvas{cursor:crosshair}
         cam.lookAt(tg);
         if (k >= 1) turnAnim = null;
       });
-      // ===== compass (1.0.1-K: four letters; a click on a letter turns the view toward it) =====
+      // ===== BAR_480 (the user, 2.12.2026, on the approved picture of the new controls: "עכשיו מצוין"): THE BOTTOM OF THE VIEW, in two
+      // parts, in place of the compass of 1.0.1-K and the row of small buttons (⟲ ⟳ + −, 📏, 🚶, 🥽, "חתך", "טשטוש חומות", "מרחק טשטוש").
+      // (1) #tm-compass, at the bottom left: a dial of 98 px with the four winds written out (צפון in red), turning with the view and
+      // upright; the word nearest the gold notch at the top is the way the eye looks, and the caption under the dial says it ("מביט מערבה ·
+      // אל קודש הקדשים"); in the middle the house's plan, turned as the house stands (its measures - the slot BAR_HOUSE); a click on a word
+      // turns the view to it (turnTo). The turn buttons on both sides of the dial, and a pill of + over − beside it (held - on and on).
+      // (2) #tm-nav, at the middle of the foot of the view, beside the panel and never under it: the tools - הליכה (the walker's own
+      // figure, drawn once by the renderer), מד אמות (the tools step aside for one measuring strip, #tm-measure-out), לראות מבפנים (a
+      // popover: three ways to open the house, each with a picture drawn in the plugin when it first opens; the depth; "סגור את הבניין"),
+      // קירות שקופים (a popover: off / the courts' walls / the house's walls too, and how far), משקפת (VR, as before) - and "↺ חזרה למצב
+      // רגיל" beside them while something is open. One popover at a time; a second click on its button, a click outside it or Esc closes
+      // it. The two keep their ids: the card, the pills, the walker's pad, the presentation's banner, the demonstrations' bar and the
+      // houses' captions keep above them as before (they read #tm-nav and #tm-compass); barPlace lays them out. The colours - palette ב.
+      //@@slot BAR_HOUSE
+      const SVGNS = "http://www.w3.org/2000/svg";
+      const barSvg = (inner, sw, vb) => {   // an icon of the picture: strokes in the button's own colour
+        const s = document.createElementNS(SVGNS, "svg");
+        s.setAttribute("viewBox", vb || "0 0 24 24");
+        s.setAttribute("fill", "none");
+        s.setAttribute("stroke", "currentColor");
+        s.setAttribute("stroke-width", String(sw || 1.6));
+        s.setAttribute("stroke-linecap", "round");
+        s.setAttribute("stroke-linejoin", "round");
+        s.setAttribute("aria-hidden", "true");
+        s.innerHTML = inner;
+        return s;
+      };
+      const svgEl = (tag, attrs, parent) => {
+        const e = document.createElementNS(SVGNS, tag);
+        for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+        if (parent) parent.appendChild(e);
+        return e;
+      };
+      const BAR_ICON = {
+        left: '<path d="M6.5 10.2A6.5 6.5 0 1 1 7.6 17.6"/><path d="M6.5 5.6v4.6h4.6"/>',
+        right: '<path d="M17.5 10.2A6.5 6.5 0 1 0 16.4 17.6"/><path d="M17.5 5.6v4.6h-4.6"/>',
+        plus: '<path d="M12 4.5v15M4.5 12h15"/>',
+        minus: '<path d="M4.5 12h15"/>',
+        ruler: '<path d="M4.2 15.8 15.8 4.2l4 4L8.2 19.8Z"/><path d="M6.5 13.5l.9.9M8.8 11.2l1.7 1.7M11.2 8.8l.9.9M13.5 6.5l1.7 1.7"/>',
+        cut: '<path d="M12 3.2 3.3 10.4v10h8.7"/><path d="M12 3.2l8.7 7.2v10H12" stroke-dasharray="1.8 1.9"/><path d="M3.3 15.4H12M7.7 10.6v9.8"/><path d="M12 3.2v17.2"/>',
+        walls: '<rect x="12.6" y="4" width="7" height="15.6" rx="1"/><path d="M3.4 7.6h12v12h-12Z" stroke-dasharray="2 1.8"/><path d="M3.4 11.6h12M3.4 15.6h12M7.4 7.6v4M11.4 11.6v4M7.4 15.6v4" stroke-dasharray="2 1.8"/>',
+        // the headset (model choice: drawn here - the picture had none): the visor, the two lenses, the nose's notch and the strap
+        vr: '<path d="M3.6 8.4h16.8a1.4 1.4 0 0 1 1.4 1.4v6a1.4 1.4 0 0 1-1.4 1.4h-4.4l-2.4-2.7a2 2 0 0 0-3 0l-2.4 2.7H3.6a1.4 1.4 0 0 1-1.4-1.4v-6a1.4 1.4 0 0 1 1.4-1.4Z"/><circle cx="7.6" cy="12.5" r="1.9"/><circle cx="16.4" cy="12.5" r="1.9"/><path d="M6.6 8.4 8 5.6h8l1.4 2.8"/>',
+        // the walker drawn, where his picture could not be made: a head and a robe, filled
+        walker: '<circle cx="12" cy="4.4" r="2.4" fill="currentColor" stroke="none"/><path d="M12 7.6c-1.5 0-2.6.9-2.8 2.4L8 21.4h8l-1.2-11.4c-.2-1.5-1.3-2.4-2.8-2.4Z" fill="currentColor" stroke="none"/>'
+      };
+      // the heading of the view: radians clockwise from north, seen from above (north -z, east +x) - the walker's own while he walks
+      const headingOf = () => {
+        const c = ctx.camera.position, t = ctx.controls.target;
+        return Math.atan2(t.x - c.x, -(t.z - c.z));
+      };
+      // a button that acts while it is held (the turn and zoom buttons): fn() at once and every `ms` until it is let go; a key's click once
+      const barHold = (b, fn, ms, once) => {
+        let iv = null;
+        const stop = () => { if (iv) { clearInterval(iv); iv = null; } };
+        b.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (e.button !== 0) return;
+          stop();
+          fn();
+          iv = setInterval(fn, ms);
+        });
+        for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, stop);
+        window.addEventListener("blur", stop);
+        b.addEventListener("click", (e) => { if (e.detail === 0) (once || fn)(); });   // Enter / space on the focused button
+      };
+      // BAR_TURN: the turn buttons - orbitBy(1) turns the view right (clockwise from above, north -> east) and orbitBy(-1) left, since
+      // TURN_DIR_NZR (the patch before this one); in walk mode orbitBy turns the walker (walkMode.turnPulse). (The review, 2.12.2026: the
+      // sign is no longer read off the camera - after a fast drag the damping's leftover could flip it.)
+      // + / −: ZOOM_EASE_NZR's ctx.ui.zoomHold(dir, on) - pressed and let go, as the + / − keys
+      const barZoom = (b, dir) => {
+        let held = false;
+        const zh = (on) => { const f = ctx.ui && ctx.ui.zoomHold; if (typeof f === "function") f(dir, on); };
+        const up = () => {
+          if (!held) return;
+          held = false;
+          zh(false);
+        };
+        b.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (e.button !== 0) return;
+          up();
+          held = true;
+          zh(true);
+        });
+        for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, up);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("blur", up);
+        b.addEventListener("click", (e) => {   // Enter / space: one step
+          if (e.detail !== 0) return;
+          zh(true);
+          zh(false);
+        });
+      };
+      // ===== (1) the compass, the turn buttons and the zoom =====
       const compass = document.createElement("div");
       compass.id = "tm-compass";
-      tip(compass, "מצפן: החץ האדום והאות צ׳ מראים לאן הצפון במבט הנוכחי. לחיצה על אות מפנה את המבט לכיוון שלה.");
-      const rotor = document.createElement("div");
-      rotor.id = "tm-rotor";
-      const arrow = document.createElement("div");
-      arrow.className = "a";
-      arrow.textContent = "▲";
-      rotor.appendChild(arrow);
-      const DIRS = [
-        // [letter, name, x, y in the 56 px rotor, the heading to turn to]
-        ["צ", "צפון", 28, 9, 0],
-        ["מז", "מזרח", 47, 28, -Math.PI / 2],
-        ["ד", "דרום", 28, 47, Math.PI],
-        ["מע", "מערב", 9, 28, Math.PI / 2]
-      ];
-      const dirEls = [];
-      for (const [letter, name, x, y, az] of DIRS) {
-        const d = document.createElement("div");
-        d.className = "d" + (letter === "צ" ? " n" : "");
-        d.textContent = letter;
-        d.style.left = x + "px";
-        d.style.top = y + "px";
-        d.setAttribute("role", "button");
-        tip(d, name + " — לחץ כדי להפנות את המבט " + (name === "צפון" ? "צפונה" : name === "דרום" ? "דרומה" : name === "מזרח" ? "מזרחה (אל פתח הבית)" : "מערבה (אל קודש הקדשים)") + "; הסיבוב סביב מרכז המבט, בלי לשנות את הגובה והמרחק.");
-        d.addEventListener("click", (e) => {
-          e.stopPropagation();
-          turnTo(az);
-        });
-        rotor.appendChild(d);
-        dirEls.push(d);
+      const cCol = document.createElement("div");
+      cCol.className = "col";
+      const cRow = document.createElement("div");
+      cRow.className = "row";
+      const mkRound = (cls, icon, sw, ttl, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = cls;
+        b.appendChild(barSvg(icon, sw));
+        tip(b, ttl);
+        b.setAttribute("aria-label", label);
+        return b;
+      };
+      const rotL = mkRound("rot", BAR_ICON.left, 2, "סובב את המבט שמאלה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ שמאלה, או גרירה במודל.", "סובב שמאלה");
+      const rotR = mkRound("rot", BAR_ICON.right, 2, "סובב את המבט ימינה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ ימינה, או גרירה במודל.", "סובב ימינה");
+      barHold(rotL, () => orbitBy(-1), 50);
+      barHold(rotR, () => orbitBy(1), 50);
+      const dial = document.createElementNS(SVGNS, "svg");
+      dial.setAttribute("viewBox", "0 0 98 98");
+      dial.setAttribute("class", "dial");
+      dial.setAttribute("role", "img");
+      tip(dial, "מצפן: המילים מראות איפה כל רוח במבט שלפניך, והחץ הזהוב שלמעלה — לאן אתה מביט. באמצע — הבית, כפי שהוא עומד. לחיצה על מילה מפנה את המבט אליה.");
+      svgEl("circle", { cx: 49, cy: 49, r: 47, class: "bg" }, dial);
+      const rose = svgEl("g", {}, dial);   // the ticks between the winds - they turn with the words
+      for (const a of [30, 60, 120, 150, 210, 240, 300, 330]) {
+        const r = a * Math.PI / 180, s = Math.sin(r), c = Math.cos(r);
+        svgEl("line", { x1: (49 + 39 * s).toFixed(2), y1: (49 - 39 * c).toFixed(2), x2: (49 + 43 * s).toFixed(2), y2: (49 - 43 * c).toFixed(2), class: "tk" }, rose);
       }
-      compass.appendChild(rotor);
-      document.body.appendChild(compass);
-      // ===== nav buttons =====
-      const nav = document.createElement("div");
-      nav.id = "tm-nav";
-      let resetAllBtn = null;
+      svgEl("path", { d: "M49 2.5 54 9.5H44Z", class: "notch" }, dial);
+      // the house's plan, its front (the east) down as drawn - the Second House of the picture: a body 10 x 24, a front 14.4 x 3.8; each
+      // house's measures (BAR_PLAN, amot) scale it, the length drawn longer than the breadth as in the picture
+      const plan = svgEl("g", { class: "plan" }, dial);
       {
-        const mk = (txt, ttl, fn, rep) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = txt;
-          tip(b, ttl);
-          let iv = null;
-          const stop = () => {
-            if (iv) {
-              clearInterval(iv);
-              iv = null;
-            }
-          };
-          b.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            stop();
-            fn();
-            iv = setInterval(fn, rep || 40);
-          });
-          for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, stop);
-          nav.appendChild(b);
-          return b;
-        };
-        mk("⟲", "סובב את המבט שמאלה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ שמאלה, או גרירה במודל.", () => orbitBy(-1), 50);
-        mk("⟳", "סובב את המבט ימינה סביב מרכזו (החזק להמשך). גם: Ctrl עם חץ ימינה, או גרירה במודל.", () => orbitBy(1), 50);
-        // ZOOM_EASE_NZR: + / − - pressed and held (zoomHold), not a step repeated every 40 ms; the same buttons, words and places
-        const mkZoom = (txt, ttl, dir) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.textContent = txt;
-          tip(b, ttl);
-          let held = false;
-          const up = () => {
-            if (!held) return;
-            held = false;
-            zoomHold(dir, false);
-          };
-          b.addEventListener("pointerdown", (e) => {
-            e.preventDefault();
-            if (e.button !== 0) return;   // the main button or a finger only (a right click's menu would keep it held)
-            if (held) zoomHold(dir, false);
-            held = true;
-            zoomHold(dir, true);
-          });
-          for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, up);
-          window.addEventListener("pointerup", up);
-          window.addEventListener("blur", up);
-          nav.appendChild(b);
-          return b;
-        };
-        mkZoom("+", "קרב את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש +.", -1);
-        mkZoom("−", "הרחק את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש −.", 1);
-        const sp = document.createElement("span");
-        sp.className = "sp";
-        nav.appendChild(sp);
+        const P = typeof BAR_PLAN === "object" && BAR_PLAN ? BAR_PLAN : {};
+        const bw = 10 * (P.bodyW || 70) / 70, bl = 24 * (P.bodyL || 84) / 84, fw = 14.4 * (P.frontW || 100) / 100, fd = 3.8 * (P.frontD || 16) / 16;
+        const top = 49 - (bl + fd - 0.6) / 2;
+        svgEl("rect", { x: (49 - bw / 2).toFixed(2), y: top.toFixed(2), width: bw.toFixed(2), height: bl.toFixed(2), rx: 1, class: "b" }, plan);
+        svgEl("rect", { x: (49 - fw / 2).toFixed(2), y: (top + bl - 0.6).toFixed(2), width: fw.toFixed(2), height: fd.toFixed(2), rx: 1 }, plan);
+      }
+      const WINDS = [
+        { name: "צפון", h: 0, az: 0, look: "מביט צפונה", to: "צפונה" },
+        { name: "מזרח", h: 90, az: -Math.PI / 2, look: "מביט מזרחה · אל פתח הבית", to: "מזרחה (אל פתח הבית)" },
+        { name: "דרום", h: 180, az: Math.PI, look: "מביט דרומה", to: "דרומה" },
+        { name: "מערב", h: 270, az: Math.PI / 2, look: "מביט מערבה · אל קודש הקדשים", to: "מערבה (אל קודש הקדשים)" }
+      ];
+      for (const w of WINDS) {
+        const g = svgEl("g", { class: "w" + (w.h === 0 ? " n" : ""), role: "button", tabindex: "0" }, dial);
+        w.hit = svgEl("circle", { r: 12 }, g);
+        w.txt = svgEl("text", {}, g);
+        w.txt.textContent = w.name;
+        w.g = g;
+        tip(g, w.name + " — לחץ כדי להפנות את המבט " + w.to + "; הסיבוב סביב מרכז המבט, בלי לשנות את הגובה והמרחק.");
+        g.setAttribute("aria-label", "הפנה את המבט " + w.to);
+        g.addEventListener("click", (e) => { e.stopPropagation(); turnTo(w.az); });
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turnTo(w.az); } });
+      }
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      cRow.appendChild(rotL);
+      cRow.appendChild(dial);
+      cRow.appendChild(rotR);
+      cCol.appendChild(cRow);
+      cCol.appendChild(cap);
+      compass.appendChild(cCol);
+      const zm = document.createElement("div");
+      zm.className = "zm";
+      const zIn = mkRound("", BAR_ICON.plus, 2.3, "קרב את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש +.", "קרב");
+      const zOut = mkRound("", BAR_ICON.minus, 2.3, "הרחק את המבט (החזק להמשך). גם: גלגלת העכבר, צביטה או גלילה בשתי אצבעות על משטח המגע, ומקש −.", "הרחק");
+      barZoom(zIn, -1);
+      barZoom(zOut, 1);
+      const zSep = document.createElement("div");
+      zSep.className = "sep";
+      zm.appendChild(zIn);
+      zm.appendChild(zSep);
+      zm.appendChild(zOut);
+      compass.appendChild(zm);
+      document.body.appendChild(compass);
+      // the dial follows the view: the winds stand where they are on the screen (the word nearest the notch - the way the eye looks), the
+      // ticks turn with them, the plan turns as the house (its front to the east)
+      let dialDeg = null, dialTop = null;
+      const dialPaint = (force) => {
+        const H = headingOf() * 180 / Math.PI;
+        if (!force && dialDeg !== null && Math.abs(H - dialDeg) < 0.05) return;
+        dialDeg = H;
+        rose.setAttribute("transform", "rotate(" + (-H).toFixed(2) + " 49 49)");
+        plan.setAttribute("transform", "rotate(" + (-90 - H).toFixed(2) + " 49 49)");
+        let best = null, bestD = 1e9;
+        for (const w of WINDS) {
+          const d = ((((w.h - H) % 360) + 540) % 360) - 180, r = d * Math.PI / 180;   // the wind's place on the dial, clockwise from the top
+          const x = (49 + 27 * Math.sin(r)).toFixed(2), y = (49 - 27 * Math.cos(r)).toFixed(2);
+          w.txt.setAttribute("x", x);
+          w.txt.setAttribute("y", y);
+          w.hit.setAttribute("cx", x);
+          w.hit.setAttribute("cy", y);
+          if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = w; }
+        }
+        if (best && best !== dialTop) {
+          if (dialTop) dialTop.g.classList.remove("top");
+          dialTop = best;
+          best.g.classList.add("top");
+          cap.textContent = best.look;
+          dial.setAttribute("aria-label", "מצפן: " + best.look);
+        }
+      };
+      if (ctx.camera && ctx.controls && ctx.controls.target) {
+        dialPaint(true);
+        ctx.animated.push(() => dialPaint(false));
+      }
+      // ===== (2) the tools =====
+      const bar = document.createElement("div");
+      bar.id = "tm-nav";
+      const nav = document.createElement("div");   // the row of tools (the walk and VR buttons below are put into it as before)
+      nav.className = "tm-tools";
+      nav.setAttribute("role", "toolbar");
+      nav.setAttribute("aria-label", "כלים");
+      bar.appendChild(nav);
+      let resetAllBtn = null;
+      let barPlace = () => {};   // (below)
+      let barShooting = false;   // while the pictures of "לראות מבפנים" are drawn: the section is set and put back - nothing repaints
+      // a tool of the bar: its icon and its word under it
+      const dressTool = (b, icon, word) => {
+        b.classList.add("tool");
+        b.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        b.appendChild(dot);
+        b.appendChild(icon);
+        const lb = document.createElement("span");
+        lb.className = "lb";
+        lb.textContent = word;
+        b.appendChild(lb);
+        b.removeAttribute("aria-label");   // (the word names it; the long text stays its tooltip)
+        return b;
+      };
+      // the popovers: one open at a time; its button again, a click outside or Esc closes it
+      let popOpen = null;
+      const pops = [];
+      const mkPop = (id, title, sub) => {
+        const el = document.createElement("div");
+        el.className = "tm-pop";
+        el.id = id;
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-label", title);
+        const hd = document.createElement("div");
+        hd.className = "hd";
+        const ti = document.createElement("div");
+        ti.className = "ti";
+        ti.textContent = title;
+        const sb = document.createElement("div");
+        sb.className = "sub";
+        sb.textContent = sub;
+        hd.appendChild(ti);
+        hd.appendChild(sb);
+        el.appendChild(hd);
+        bar.appendChild(el);
+        const p = { el, btn: null, onOpen: null };
+        pops.push(p);
+        return p;
+      };
+      const popSet = (p, on) => {
+        if (on && popOpen && popOpen !== p) popSet(popOpen, false);
+        p.el.classList.toggle("open", !!on);
+        if (p.btn) {
+          p.btn.classList.toggle("on", !!on);
+          p.btn.setAttribute("aria-expanded", on ? "true" : "false");
+        }
+        if (on) {
+          popOpen = p;
+          walkHint(false);
+          barPlace();
+          if (typeof p.onOpen === "function") { try { p.onOpen(); } catch (_) {} }
+        } else if (popOpen === p) {
+          popOpen = null;
+          const ae = document.activeElement;
+          if (ae && p.el.contains(ae) && p.btn) { try { p.btn.focus(); } catch (_) {} }
+        }
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!popOpen) return;
+        const t = e.target;
+        if (t && t.nodeType === 1 && (popOpen.el.contains(t) || (popOpen.btn && popOpen.btn.contains(t)))) return;
+        popSet(popOpen, false);
+      }, true);
+      ui_barEsc = () => { if (!popOpen) return false; popSet(popOpen, false); return true; };   // (the early Esc listener, at the top of this file)
+      // the walk's hint (the picture: over the tools while one walks) - shown for a few seconds as the walk starts, so that it does not
+      // stand over the walker himself, who is seen from behind in the lower middle of the view (model choice: 8 s, or a click on it)
+      const hint = document.createElement("div");
+      hint.className = "tm-hint";
+      hint.textContent = "מצב הליכה: החצים מזיזים את ההולך, והעכבר מסובב את המבט. לחיצה נוספת על ״הליכה״ — סיום.";
+      bar.appendChild(hint);
+      let hintT = 0;
+      const walkHint = (on) => {
+        clearTimeout(hintT);
+        hint.classList.toggle("open", !!on);
+        if (on) { barPlace(); hintT = setTimeout(() => walkHint(false), 8000); }
+      };
+      hint.addEventListener("click", () => walkHint(false));
+      // ----- מד אמות: the tools step aside for the measuring strip (mOut, the measuring block above) -----
+      bar.appendChild(mOut);
+      {
         const rb = document.createElement("button");
         rb.type = "button";
         rb.id = "tm-nav-ruler";
-        rb.textContent = "📏";
-        tip(rb, "מדידה באמות: לחץ על שתי נקודות במודל, והמרחק ביניהן יוצג (גם האופקי והגובה). לחיצה נוספת על הכפתור מסיימת.");
+        tip(rb, "מד אמות: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות — גם לרוחב וגם בגובה. Esc — סיום.");
         rb.addEventListener("click", () => mSet(!mOn));
+        dressTool(rb, barSvg(BAR_ICON.ruler), "מד אמות");
         nav.appendChild(rb);
         //@@slot buildUI.after-rb-note
         {
@@ -4351,7 +4666,7 @@ body.tm-measuring canvas{cursor:crosshair}
             if (!V || typeof V.check !== "function") return;
             V.check().then((ok) => {
               if (!ok) {
-                tmToast(navigator.xr ? "מציאות מדומה: לא נמצאה משקפת מציאות מדומה מחוברת למחשב. יש לחבר משקפת, לפתוח את התוכנה שלה, וללחוץ שוב על 🥽." : "מציאות מדומה: הדפדפן הזה אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ״לצפייה בלי אוצריא״, בכרום או באדג׳, עם משקפת מחוברת למחשב.");
+                tmToast(navigator.xr ? "מציאות מדומה: לא נמצאה משקפת מציאות מדומה מחוברת למחשב. יש לחבר משקפת, לפתוח את התוכנה שלה, וללחוץ שוב על ״משקפת״." : "מציאות מדומה: הדפדפן הזה אינו תומך במשקפת מציאות מדומה. אפשר להשתמש בה בקובץ ״לצפייה בלי אוצריא״, בכרום או באדג׳, עם משקפת מחוברת למחשב.");
                 return;
               }
               V.start().then((on) => { if (!on) tmToast("מציאות מדומה: המשקפת לא נפתחה. יש לבדוק שהתוכנה של המשקפת פתוחה, ולנסות שוב."); }, () => {});
@@ -4362,158 +4677,580 @@ body.tm-measuring canvas{cursor:crosshair}
           setTimeout(vrShow, 1200);
           window.addEventListener("storage", (e) => { if (!e || !e.key || e.key === "tm.vr.allow") vrShow(); });
           window.addEventListener("focus", vrShow);
-          const sg = document.createElement("span");
-          sg.className = "tm-grp tm-sec";
-          tip(sg, "חתך חי: מישור חיתוך שעובר במודל — כל מה שמדרום לו (בציר צפון–דרום) או ממזרח לו (בציר מזרח–מערב) נחתך, ורואים את הפנים כמו בחתך אדריכלי. המישור מתחיל במקום שאליו מביטים; הגרירה מזיזה אותו (80 אמה לכל צד), הכפתור מחליף ציר, ״חתך״ מפעיל ומכבה. פני החתך אינם ממולאים — בחירת מודל.");
-          const sb = document.createElement("button");
-          sb.type = "button";
-          sb.className = "tm-txt";
-          sb.textContent = "חתך";
-          const sr = document.createElement("input");
-          sr.type = "range";
-          sr.min = "-80"; sr.max = "80"; sr.step = "0.5"; sr.value = "0";
-          sr.className = "tm-range";
-          const ax = document.createElement("button");
-          ax.type = "button";
-          ax.className = "tm-txt";
+          // BAR_480: the walker's button - his own figure over a shadow, and the word (the picture is made below, barWalkerShot); VR - "משקפת"
+          {
+            const wk = document.createElement("span");
+            wk.className = "walker";
+            const wsh = document.createElement("span");
+            wsh.className = "sh";
+            wk.appendChild(barSvg(BAR_ICON.walker, 0));
+            wk.appendChild(wsh);
+            dressTool(wb, wk, "הליכה");
+            wb.setAttribute("aria-pressed", wb.classList.contains("on") ? "true" : "false");
+            dressTool(vb, barSvg(BAR_ICON.vr), "משקפת");
+          }
+          // ----- לראות מבפנים: the live section (90-entry.js ent_sectionSet), from three sides -----
+          // Its old box (1.2.9 / 1.3.4: "חתך", the slider 80 amot each side of the point looked at, the axis button) becomes a popover: a
+          // side picked turns the section on with that axis at the view's centre, as the old button did; the depth slider spans the old
+          // range (x, z: the centre +- 80; the height -10 .. 150) from "קצת" (little cut) to "הרבה"; "סגור את הבניין" turns it off.
+          const cutBtn = document.createElement("button");
+          cutBtn.type = "button";
+          cutBtn.id = "tm-nav-cut";
+          tip(cutBtn, "לראות מבפנים: פותחים את הבניין מצד אחד, ורואים מה יש בתוכו.");
+          dressTool(cutBtn, barSvg(BAR_ICON.cut), "לראות מבפנים");
+          cutBtn.setAttribute("aria-haspopup", "dialog");
+          cutBtn.setAttribute("aria-expanded", "false");
+          nav.appendChild(cutBtn);
+          const cutPop = mkPop("tm-pop-cut", "לראות מבפנים", "בוחרים מאיזה צד לפתוח את הבניין:");
+          cutPop.btn = cutBtn;
+          cutBtn.addEventListener("click", () => popSet(cutPop, popOpen !== cutPop));
           const HALF = 80;
-          // 1.3.4 (from the Second Temple plugin; the user: "כל סעיף 3 לעשות"): a third axis, the height - a plan, everything above the slider cut
           const center = (axis) => { const t = ctx.controls && ctx.controls.target; const c = t ? (axis === "x" ? t.x : axis === "y" ? t.y + 6 : t.z) : 0; return Math.round(c * 2) / 2; };
-          const span = (c, axis) => { if (axis === "y") { sr.min = "-10"; sr.max = "150"; } else { sr.min = String(c - HALF); sr.max = String(c + HALF); } sr.value = String(c); };
-          const paintSec = () => {
-            const S = ctx.shared.section || {};
-            sb.classList.toggle("on", !!S.on);
-            sr.disabled = !S.on;
-            ax.textContent = S.axis === "x" ? "מזרח–מערב" : S.axis === "y" ? "גובה" : "צפון–דרום";
-            wb.classList.toggle("on", !!(ctx.shared.walkMode || {}).on);
+          let secSpan = { axis: "z", min: -HALF, max: HALF };
+          const span = (c, axis) => { secSpan = axis === "y" ? { axis, min: -10, max: 150 } : { axis, min: c - HALF, max: c + HALF }; };
+          // the slider: 0 at "קצת" (the plane at the far end of its range - little is cut) to 1000 at "הרבה"; the plane keeps the side
+          // below v (x - the west, z - the north, y - under the height), so a larger v cuts less
+          const toV = (s) => Math.round((secSpan.max - (s / 1000) * (secSpan.max - secSpan.min)) * 2) / 2;
+          const toS = (v) => Math.max(0, Math.min(1000, Math.round(((secSpan.max - v) / (secSpan.max - secSpan.min)) * 1000)));
+          const CUTS = [
+            { axis: "z", name: "מהצד", line: "רואים את כל אורך הבית מבפנים", alt: "הבית חתוך מהצד",
+              tip: "מהצד: הבניין נחתך לאורכו במקום שאליו אתה מביט, והחלק שבצד דרום מוסר. המבט עובר לצד דרום, ורואים את כל אורכו מבפנים." },
+            { axis: "x", name: "מהכניסה", line: "רואים את הבית מבפנים, מכיוון הפתח", alt: "הבית חתוך מהכניסה",
+              tip: "מהכניסה: הבניין נחתך לרוחבו במקום שאליו אתה מביט, והחלק שבצד מזרח — צד הפתח — מוסר. המבט עובר לצד מזרח, ורואים פנימה." },
+            { axis: "y", name: "מלמעלה", line: "בלי גג — רואים את כל החדרים", alt: "הבית בלי גג, מלמעלה",
+              tip: "מלמעלה: כל מה שמעל לגובה מסוים מוסר — הגג והתקרות. המבט עולה למעלה, ורואים את החדרים מלמעלה." }
+          ];
+          // CUT_VIEW_480 (the user, 2.12.2026: "שיבדוק באמת שחתך משנה מבט"): a side picked also flies the view (the plugin's own flight) to
+          // where that cut is seen - from the south for "מהצד", from the east for "מהכניסה", from above for "מלמעלה" - aimed at the point
+          // that is cut, the place the view looked at (not the house always): the camera on the side that was taken away, so nothing stands
+          // between it and the cut; a little from the side and from above (20 degrees; from above 58), at the view's own distance kept
+          // between 50 and 140 amot (model choice). Another side - the view moves again, round the same point (cutAim: the point stays as
+          // long as the view stays where the flight left it). Walk mode ends first (the walker holds the eye).
+          // The popover stays open (another side, the depth) and moves to the left of the view, over the compass (barPlace: .dock), and the
+          // point cut is set in the middle of the free part of the view beside it (the eye and its target moved sideways together); where
+          // there is no such room (a narrow window, a card or the presentation's banner at the left), the popover closes.
+          let cutAim = null;   // { p: the point cut, at: the target the flight went to }
+          const cutPoint = () => {
+            const t = ctx.controls.target, S = ctx.shared.section || {};
+            if (cutAim && S.on && ((ctx.camFlying && ctx.camFlying()) || Math.hypot(t.x - cutAim.at[0], t.y - cutAim.at[1], t.z - cutAim.at[2]) < 1.5)) return cutAim.p;
+            return [t.x, t.y, t.z];
           };
-          sb.addEventListener("click", () => {
+          const cutView = (axis, c, p) => {
+            const cp = ctx.camera && ctx.camera.position, t = ctx.controls && ctx.controls.target;
+            if (!cp || !t) return;
+            const d = Math.max(50, Math.min(140, cp.distanceTo(t) || 90));
+            let pos, tgt;
+            if (axis === "z") { tgt = [p[0], p[1], c]; pos = [p[0] + 0.12 * d, p[1] + 0.34 * d, c + 0.93 * d]; }
+            else if (axis === "x") { tgt = [c, p[1], p[2]]; pos = [c + 0.93 * d, p[1] + 0.34 * d, p[2] + 0.12 * d]; }
+            else { tgt = [p[0], Math.min(p[1], c - 4), p[2]]; pos = [p[0] + 0.18 * d, c + 0.82 * d, p[2] + 0.5 * d]; }
+            barPlace();
+            const cv = ctx.renderer.domElement.getBoundingClientRect(), W = cv.width || window.innerWidth || 0;
+            let dx = 0;
+            if (cutPop.el.classList.contains("open") && W > 0) {
+              if (cutPop.el.classList.contains("dock")) {
+                const q = cutPop.el.getBoundingClientRect(), pn = document.getElementById("tm-panel");
+                const pr = pn && getComputedStyle(pn).display !== "none" ? pn.getBoundingClientRect() : null;
+                const rEdge = pr && pr.width > 0 ? pr.left : cv.left + W;
+                dx = (q.right + rEdge) / 2 - (cv.left + W / 2);
+              } else popSet(cutPop, false);
+            }
+            if (dx) {
+              const fw = new Vector3(tgt[0] - pos[0], tgt[1] - pos[1], tgt[2] - pos[2]), D = fw.length();
+              const rt = new Vector3().crossVectors(fw.normalize(), new Vector3(0, 1, 0)).normalize();
+              const sh = (dx / (W / 2)) * D * Math.tan(((ctx.camera.fov || 48) * Math.PI) / 360) * (ctx.camera.aspect || 1.5);
+              for (const v of [pos, tgt]) { v[0] -= rt.x * sh; v[1] -= rt.y * sh; v[2] -= rt.z * sh; }
+            }
+            const w = ctx.shared.walkMode;
+            if (w && w.on && typeof w.set === "function") w.set(false);
+            cutAim = { p: p.slice(), at: tgt.slice() };
+            try { realFly(pos, tgt); } catch (_) {}
+          };
+          const cutPick = (axis) => {
             const S = ctx.shared.section;
-            if (!S) return;
-            if (!S.on) { const c = center(S.axis); span(c, S.axis); S.set(true, S.axis, c); } else S.set(false, S.axis, +sr.value);
-            paintSec();
-            pillsFrame();
-          });
-          sr.addEventListener("input", () => { const S = ctx.shared.section; if (!S || !S.on) return; S.set(true, S.axis, +sr.value); pillsFrame(); });
-          ax.addEventListener("click", () => {
-            const S = ctx.shared.section;
-            if (!S) return;
-            const axis = S.axis === "z" ? "x" : S.axis === "x" ? "y" : "z", c = center(axis);   // 1.3.4: south -> east -> height
+            if (!S || typeof S.set !== "function") return;
+            const p = cutPoint();
+            const c = Math.round((axis === "x" ? p[0] : axis === "y" ? p[1] + 6 : p[2]) * 2) / 2;
             span(c, axis);
-            S.set(S.on, axis, c);
-            paintSec();
+            S.set(true, axis, c);
+            barPaint();
+            pillsFrame();
+            cutView(axis, c, p);
+          };
+          for (const o of CUTS) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "opt";
+            const pic = document.createElement("span");
+            pic.className = "pic";
+            pic.setAttribute("role", "img");
+            pic.setAttribute("aria-label", o.alt);
+            const tx = document.createElement("span");
+            tx.className = "tx";
+            const nm = document.createElement("span");
+            nm.className = "nm";
+            nm.textContent = o.name;
+            const ln = document.createElement("span");
+            ln.className = "ln";
+            ln.textContent = o.line;
+            tx.appendChild(nm);
+            tx.appendChild(ln);
+            b.appendChild(pic);
+            b.appendChild(tx);
+            tip(b, o.tip);
+            b.addEventListener("click", () => cutPick(o.axis));
+            cutPop.el.appendChild(b);
+            o.el = b;
+            o.pic = pic;
+          }
+          const depthWrap = document.createElement("div");
+          depthWrap.className = "sl";
+          const depthLb = document.createElement("label");
+          depthLb.className = "lbl";
+          depthLb.htmlFor = "tm-cut-depth";
+          depthLb.textContent = "כמה עמוק לחתוך";
+          const depth = document.createElement("input");
+          depth.type = "range";
+          depth.id = "tm-cut-depth";
+          depth.min = "0"; depth.max = "1000"; depth.step = "1"; depth.value = "500";
+          tip(depthWrap, "כמה מן הבניין להסיר: קצת — רק הקצה שלו; הרבה — עד עמוק בפנים.");
+          const depthEnds = document.createElement("div");
+          depthEnds.className = "ends";
+          for (const t of ["קצת", "הרבה"]) { const s = document.createElement("span"); s.textContent = t; depthEnds.appendChild(s); }
+          depthWrap.appendChild(depthLb);
+          depthWrap.appendChild(depth);
+          depthWrap.appendChild(depthEnds);
+          cutPop.el.appendChild(depthWrap);
+          depth.addEventListener("input", () => {
+            const S = ctx.shared.section;
+            if (!S || !S.on) return;
+            if (secSpan.axis !== S.axis) span(S.v, S.axis);
+            S.set(true, S.axis, toV(+depth.value));
             pillsFrame();
           });
-          sg.appendChild(sb);
-          sg.appendChild(sr);
-          sg.appendChild(ax);
-          nav.appendChild(sg);
-          paintSec();
-          // UI_UNIFY_A2 (the user's decision 55/13): the live section of both houses - the First Temple's (its slider 80 amot each side of the
-          // point looked at, re-centred when it is switched on or its axis changes; the height -10 .. 150); a row of the opinions table or a
-          // place may turn it on at a value of its own (the Second Temple's 1.9.0 - sectionPaint): the slider is centred on that value
-          ctx.shared.sectionPaint = () => { const S = ctx.shared.section || {}; if (Number.isFinite(S.v)) span(S.v, S.axis); paintSec(); pillsFrame(); };
-          ctx.shared.navRepaint = paintSec;   // "↺ החזר הכל" and the engine repaint the box
+          const cutOff = document.createElement("button");
+          cutOff.type = "button";
+          cutOff.className = "cls";
+          cutOff.textContent = "סגור את הבניין";
+          tip(cutOff, "סגור את הבניין: הבניין חוזר להיות שלם.");
+          cutOff.addEventListener("click", () => {
+            const S = ctx.shared.section;
+            if (S && S.on) S.set(false, S.axis, S.v);
+            barPaint();
+            pillsFrame();
+            popSet(cutPop, false);
+          });
+          cutPop.el.appendChild(cutOff);
+          // the three pictures: drawn once, the first time the popover opens (barCutShots, below), each with its own section
+          let cutShot = 0;   // 0 - none yet, 1 - asked (drawn in the next frame), 2 - done
+          cutPop.onOpen = () => { if (!cutShot) cutShot = 1; };
+          const barPaint = () => {
+            if (barShooting) return;
+            const S = ctx.shared.section || {}, w = ctx.shared.walkMode || {}, V = ctx.shared.vr;
+            const won = !!w.on;
+            if (won !== wb.classList.contains("on")) walkHint(won);
+            wb.classList.toggle("on", won);
+            wb.setAttribute("aria-pressed", won ? "true" : "false");
+            vb.classList.toggle("on", !!(V && V.on));
+            cutBtn.classList.toggle("lit", !!S.on);
+            for (const o of CUTS) o.el.classList.toggle("on", !!S.on && S.axis === o.axis);
+            if (S.on && Number.isFinite(S.v)) {
+              if (secSpan.axis !== S.axis || S.v < secSpan.min || S.v > secSpan.max) span(S.v, S.axis);
+              depth.value = String(toS(S.v));
+            }
+            depth.disabled = !S.on;
+            depthWrap.classList.toggle("off", !S.on);
+            cutOff.disabled = !S.on;
+          };
+          barPaint();
+          // UI_UNIFY_A2 (the user's decision 55/13): a row of the opinions table or a place may turn the section on at a value of its own
+          // (the Second Temple's 1.9.0 - sectionPaint): the depth is centred on that value
+          ctx.shared.sectionPaint = () => { const S = ctx.shared.section || {}; if (Number.isFinite(S.v)) span(S.v, S.axis); barPaint(); pillsFrame(); };
+          ctx.shared.navRepaint = barPaint;   // "↺ חזרה למצב רגיל", walk mode, the section and the engine repaint the tools
+          // the pictures of the three sides: the house as it stands in this model, cut as the button will cut it (the slot BAR_HOUSE:
+          // where each cut passes and from where it is seen), the labels hidden, small; then everything back as it was, in the same frame
+          // (before the frame's own drawing). The renderer draws into a corner of its own canvas, which is read at once.
+          const barGrab = (scn, cam, DW, DH, bgs) => {
+            const R = ctx.renderer, el = R.domElement, pr = R.getPixelRatio() || 1, sz = R.getSize(new Vector2());
+            if (!el || el.width < DW || el.height < DH) return null;
+            const cc = R.getClearColor(new Color()), ca = R.getClearAlpha(), ac = R.autoClear, rt = R.getRenderTarget(), out = [];
+            try {
+              R.setRenderTarget(null);
+              R.setScissorTest(true);
+              R.setScissor(0, 0, DW / pr, DH / pr);
+              R.setViewport(0, 0, DW / pr, DH / pr);
+              R.autoClear = false;
+              for (const bg of bgs) {
+                R.setClearColor(bg, 1);
+                R.clear(true, true, true);
+                R.render(scn, cam);
+                const c = document.createElement("canvas");
+                c.width = DW;
+                c.height = DH;
+                c.getContext("2d").drawImage(el, 0, el.height - DH, DW, DH, 0, 0, DW, DH);
+                out.push(c);
+              }
+            } finally {
+              R.setClearColor(cc, ca);
+              R.autoClear = ac;
+              R.setScissorTest(false);
+              R.setRenderTarget(rt);
+              R.setViewport(0, 0, sz.x, sz.y);
+            }
+            return out;
+          };
+          const barCutShots = (over) => {
+            const S = ctx.shared.section, SH = over || (typeof BAR_SHOTS === "object" && BAR_SHOTS ? BAR_SHOTS : null);
+            if (!S || typeof S.set !== "function" || !SH || !ctx.scene) return null;
+            const was = { on: !!S.on, axis: S.axis, v: S.v }, hidden = [], urls = {};
+            // the review (2.12.2026): turning the live section off (ent_sectionSet) clears clippingPlanes and sets FrontSide on every material
+            // that had planes - also another feature's (the corner cut of ״ספלי הניסוך״, sfalimSee, the lul, NEDOOR), which does not see the
+            // section's moment on and so does not put its planes back. So each material's clipping and side is kept here and given back as it was
+            const keepM = new Map();
+            if (!was.on) ctx.scene.traverse((o) => { const m = o.material; for (const x of Array.isArray(m) ? m : m ? [m] : []) if (x && !keepM.has(x)) keepM.set(x, [x.clippingPlanes, x.clipIntersection, x.clipShadows, x.side]); });
+            const cam = new PerspectiveCamera(ctx.camera.fov || 48, 3 / 2, 0.5, ctx.camera.far || 4000);
+            barShooting = true;
+            try {
+              ctx.scene.traverse((o) => { if (o.visible && (o.isSprite || o.name === "tm-walker" || o.name === "tm-measure")) { hidden.push(o); o.visible = false; } });
+              for (const o of CUTS) {
+                const q = SH[o.axis];
+                if (!q) continue;
+                S.set(true, o.axis, q.v);
+                cam.position.set(q.eye[0], q.eye[1], q.eye[2]);
+                cam.lookAt(q.at[0], q.at[1], q.at[2]);
+                cam.updateMatrixWorld();
+                const c = barGrab(ctx.scene, cam, 264, 176, [0x000000]);
+                if (c && c[0]) urls[o.axis] = c[0].toDataURL("image/jpeg", 0.88);
+              }
+            } finally {
+              for (const o of hidden) o.visible = true;
+              S.set(was.on, was.axis, was.v);
+              for (const [m, k] of keepM) if (m.clippingPlanes !== k[0] || m.clipIntersection !== k[1] || m.clipShadows !== k[2] || m.side !== k[3]) {
+                m.clippingPlanes = k[0]; m.clipIntersection = k[1]; m.clipShadows = k[2]; m.side = k[3]; m.needsUpdate = true;
+              }
+              barShooting = false;
+              barPaint();
+            }
+            return urls;
+          };
+          // the walker's picture (the user: "תכניס ממש את הדמות של ההולך"): the figure walk mode stands on the floor (90-entry.js
+          // ent_walkerFig - made here once, as the walk would make it, and kept for it), drawn alone by the plugin's renderer: in a scene of
+          // its own with two lights and the model's sky light, from the front and a little to his left and above, twice - on black and on
+          // white, so that its edges' transparency is known (the canvas itself is opaque) - and cut to the figure. Then it goes back as it was.
+          // Each house draws its own. If anything fails, the drawn figure (BAR_ICON.walker) stays.
+          const barWalkerShot = () => {
+            if (typeof ent_walkerFig !== "function" || typeof ent_wm === "undefined") return null;
+            const fig = ent_walkerFig();
+            if (!fig || !fig.isObject3D) return null;
+            const keep = { parent: fig.parent, vis: fig.visible, pos: fig.position.clone(), quat: fig.quaternion.clone() };
+            const cone = ent_wm.cone, coneVis = cone ? cone.visible : true;
+            const lods = [];
+            fig.traverse((o) => { const cr = o.userData && o.userData.crowd; if (cr && cr.lod && cr.lod.near) lods.push(cr.lod); });
+            const lodKeep = lods.map((L) => [L.near.visible, L.mid && L.mid.visible, L.far && L.far.visible]);
+            const scn = new Scene();
+            scn.environment = ctx.scene.environment || null;
+            const hemi = new HemisphereLight(0xfff3df, 0x5a4734, 1.3);
+            const key = new DirectionalLight(0xffe6c2, 2.7);
+            key.position.set(-3.5, 7, 6);
+            const rim = new DirectionalLight(0xdfe7ff, 0.7);
+            rim.position.set(5, 4, -4);
+            scn.add(hemi);
+            scn.add(key);
+            scn.add(rim);
+            let cv = null;
+            try {
+              scn.add(fig);   // (out of the model's scene for this moment)
+              fig.position.set(0, 0, 0);
+              fig.quaternion.identity();
+              fig.visible = true;
+              if (cone) cone.visible = false;
+              for (const L of lods) { L.near.visible = true; if (L.mid) L.mid.visible = false; if (L.far) L.far.visible = false; }
+              fig.updateMatrixWorld(true);
+              const cam = new PerspectiveCamera(22, 3 / 4, 0.2, 100);
+              cam.position.set(-4.2, 3.3, 9.6);   // in front of him (he faces +z), a little to his left, a little above his eyes
+              cam.lookAt(0, 1.75, 0);
+              cam.updateMatrixWorld();
+              for (const L of lods) if (L.close && typeof L.close.update === "function") { try { L.close.update(cam, 1); } catch (_) {} }   // the full face
+              cv = barGrab(scn, cam, 120, 160, [0x000000, 0xffffff]);
+            } finally {
+              if (keep.parent) keep.parent.add(fig); else scn.remove(fig);
+              fig.position.copy(keep.pos);
+              fig.quaternion.copy(keep.quat);
+              fig.visible = keep.vis;
+              if (cone) cone.visible = coneVis;
+              lods.forEach((L, i) => { L.near.visible = lodKeep[i][0]; if (L.mid) L.mid.visible = lodKeep[i][1]; if (L.far) L.far.visible = lodKeep[i][2]; });
+            }
+            if (!cv || cv.length < 2) return null;
+            // the alpha from the two grounds: a = 1 - (white - black); the colour = black / a. Then cut to the figure, 2 px round it
+            const W = 120, Hh = 160, k = cv[0].getContext("2d").getImageData(0, 0, W, Hh), w2 = cv[1].getContext("2d").getImageData(0, 0, W, Hh), d = k.data, e = w2.data;
+            let x0 = W, y0 = Hh, x1 = -1, y1 = -1;
+            for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+              const i = (y * W + x) * 4;
+              const a = Math.max(0, Math.min(1, 1 - ((e[i] - d[i]) + (e[i + 1] - d[i + 1]) + (e[i + 2] - d[i + 2])) / 765));
+              if (a < 0.02) { d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0; continue; }
+              d[i] = Math.min(255, d[i] / a);
+              d[i + 1] = Math.min(255, d[i + 1] / a);
+              d[i + 2] = Math.min(255, d[i + 2] / a);
+              d[i + 3] = Math.round(a * 255);
+              if (x < x0) x0 = x;
+              if (x > x1) x1 = x;
+              if (y < y0) y0 = y;
+              if (y > y1) y1 = y;
+            }
+            if (x1 < x0 || y1 - y0 < 20) return null;   // (nothing, or not a figure)
+            x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(Hh - 1, y1 + 2);
+            const o = document.createElement("canvas");
+            o.width = x1 - x0 + 1;
+            o.height = y1 - y0 + 1;
+            o.getContext("2d").putImageData(k, -x0, -y0, x0, y0, o.width, o.height);
+            return o.toDataURL("image/png");
+          };
+          ctx.shared.barShots = { cut: (over) => barCutShots(over), walker: () => barWalkerShot() };   // (for the checks: the pictures again, a picture's place tried)
+          {
+            let readyT = 0, walkerShot = false;
+            ctx.animated.push(() => {
+              if (!walkerShot && document.documentElement.classList.contains("tm-ready")) {
+                const now = performance.now();
+                if (!readyT) readyT = now;
+                else if (now - readyT > 1500 && !(ctx.shared.walkMode && ctx.shared.walkMode.on) && !(ctx.shared.vr && ctx.shared.vr.on)) {
+                  walkerShot = true;
+                  let url = null;
+                  try { url = barWalkerShot(); } catch (e) { console.warn("[bar] the walker's picture:", e && e.message); }
+                  if (url) {
+                    const img = document.createElement("img");
+                    img.alt = "";
+                    img.src = url;
+                    const wk = wb.querySelector(".walker");
+                    if (wk && wk.firstChild) wk.replaceChild(img, wk.firstChild);
+                  }
+                }
+              }
+              if (cutShot === 1 && !(ctx.shared.vr && ctx.shared.vr.on)) {   // (in the headset the renderer draws into it - the pictures wait, as the walker's)
+                cutShot = 2;
+                let urls = null;
+                try { urls = barCutShots(); } catch (e) { console.warn("[bar] the pictures of the cut:", e && e.message); }
+                if (urls) for (const o of CUTS) if (urls[o.axis]) o.pic.style.backgroundImage = "url(" + urls[o.axis] + ")";
+                if (!urls || !Object.keys(urls).length) cutShot = 0;   // (tried again at the next opening)
+              }
+            });
+          }
         }
-        // 1.0.1-K (Yossi): the wall fade - on / off, and its distance
+        // ----- קירות שקופים: the wall fade of 1.0.1-K (fadeState: on, hide, dist), in a popover -----
+        // 1.0.2 (D): three states - off; the courts' and the mount's walls (the default); also a wall of the house or of another building
+        // that hides what is looked at; and the distance, 60 .. 400 amot (UI_FADE_STOPS), remembered as before (the slots)
         const fs = ctx.shared.fadeState;
-        const fadeBtn = document.createElement("button");
-        fadeBtn.type = "button";
-        fadeBtn.id = "tm-fade-toggle";
-        fadeBtn.className = "tm-txt";
-        // 1.0.2 (D): three states from the same button - "פועל" (the court and mount walls, as before; the default), "גם קיר מסתיר" (also a
-        // wall of the house, the ulam, the chambers or the palace that hides what is looked at), "כבוי"; a click goes on to the next
-        tip(fadeBtn, "טשטוש חומות: כשחומה עומדת בין המצלמה לבין מה שמביטים בו, היא נעשית שקופה למחצה — ונשארת נראית. לחיצה נוספת: גם קיר מסתיר — גם קיר של הבית, האולם, התאים או הארמון שמסתיר את מה שמביטים בו נעשה שקוף, וחוזר כשאינו מסתיר עוד. לחיצה נוספת: כבוי — החומות חוסמות את המבט כמו במציאות.");
-        const grp = document.createElement("span");
-        grp.className = "tm-grp";
-        // 1.0.1-K review (ui-3): the far setting fades only walls that hide what is looked at (not those behind it) - the text says so
-        tip(grp, "מרחק טשטוש: חומה שמסתירה את מה שמביטים בו מיטשטשת רק כשהיא בטווח הזה מן המצלמה (באמות). פחות — רק חומות קרובות; יותר — גם חומות רחוקות.");
-        const cap = document.createElement("span");
-        cap.className = "cap";
-        cap.textContent = "מרחק טשטוש";
-        const minus = document.createElement("button");
-        minus.type = "button";
-        minus.textContent = "−";
-        tip(minus, "הקטן את מרחק הטשטוש: רק חומות קרובות יותר יהיו שקופות");
-        const val = document.createElement("span");
-        val.className = "v";
-        const plus = document.createElement("button");
-        plus.type = "button";
-        plus.textContent = "+";
-        tip(plus, "הגדל את מרחק הטשטוש: גם חומות רחוקות יותר יהיו שקופות כשהן מסתירות");
-        grp.appendChild(cap);
-        grp.appendChild(plus);
-        grp.appendChild(val);
-        grp.appendChild(minus);
+        const wallsBtn = document.createElement("button");
+        wallsBtn.type = "button";
+        wallsBtn.id = "tm-nav-walls";
+        tip(wallsBtn, "קירות שקופים: קיר שמסתיר את מה שאתה מביט בו — נעשה שקוף.");
+        dressTool(wallsBtn, barSvg(BAR_ICON.walls), "קירות שקופים");
+        wallsBtn.setAttribute("aria-haspopup", "dialog");
+        wallsBtn.setAttribute("aria-expanded", "false");
+        nav.appendChild(wallsBtn);
+        const wallsPop = mkPop("tm-pop-walls", "קירות שקופים", "קיר שעומד בינך לבין מה שאתה מסתכל עליו — נעשה שקוף, ורואים דרכו.");
+        wallsPop.btn = wallsBtn;
+        wallsBtn.addEventListener("click", () => popSet(wallsPop, popOpen !== wallsPop));
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        seg.setAttribute("role", "radiogroup");
+        seg.setAttribute("aria-label", "קירות שקופים");
+        const MODES = [
+          { k: "off", label: "כבוי", flex: 1, tip: "כבוי: החומות והקירות חוסמים את המבט, כמו במציאות." },
+          { k: "on", label: "חומות החצר", flex: 1.3, tip: "חומות החצר: חומה של החצר או של הר הבית שמסתירה את מה שאתה מביט בו — נעשית שקופה למחצה, ונשארת נראית." },
+          { k: "hide", label: "גם קירות הבניין", flex: 1.5, tip: "גם קירות הבניין: גם קיר של הבית או של בניין אחר שמסתיר את מה שאתה מביט בו — נעשה שקוף, וחוזר כשאינו מסתיר עוד." }
+        ];
+        const modeOf = () => (!fs.on ? "off" : fs.hide ? "hide" : "on");
         const paintFade = () => {
-          fadeBtn.textContent = fs.on && fs.hide ? "טשטוש: גם קיר מסתיר" : "טשטוש חומות: " + (fs.on ? "פועל" : "כבוי");
-          fadeBtn.classList.toggle("on", !!fs.on);
-          val.textContent = fs.dist + " אמה";
-          grp.classList.toggle("off", !fs.on);
-          minus.disabled = fs.dist <= UI_FADE_STOPS[0];
-          plus.disabled = fs.dist >= UI_FADE_STOPS[UI_FADE_STOPS.length - 1];
-        };
-        const stepDist = (dir) => {
+          const m = modeOf();
+          for (const o of MODES) { o.el.classList.toggle("on", o.k === m); o.el.setAttribute("aria-checked", o.k === m ? "true" : "false"); }
           let i = UI_FADE_STOPS.indexOf(fs.dist);
-          if (i < 0) i = UI_FADE_STOPS.findIndex((v) => v >= fs.dist);
-          if (i < 0) i = UI_FADE_STOPS.length - 1;
-          fs.dist = UI_FADE_STOPS[Math.max(0, Math.min(UI_FADE_STOPS.length - 1, i + dir))];
+          if (i < 0) i = Math.max(0, UI_FADE_STOPS.findIndex((v) => v >= fs.dist));
+          distR.value = String(i);
+          distR.disabled = !fs.on;
+          distWrap.classList.toggle("off", !fs.on);
+          distR.setAttribute("aria-valuetext", fs.dist + " אמות");
+          distWrap.setAttribute("data-tip", "עד איזה מרחק ממך קיר שמסתיר נעשה שקוף. עכשיו: עד " + fs.dist + " אמות.");
+          wallsBtn.classList.toggle("lit", !!fs.on);
+        };
+        for (const o of MODES) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "radio");
+          b.textContent = o.label;
+          b.style.flex = String(o.flex);
+          tip(b, o.tip);
+          b.addEventListener("click", () => {
+            fs.on = o.k !== "off";
+            fs.hide = o.k === "hide";
+            //@@slot buildUI.after-i
+            paintFade();
+          });
+          seg.appendChild(b);
+          o.el = b;
+        }
+        wallsPop.el.appendChild(seg);
+        const distWrap = document.createElement("div");
+        distWrap.className = "sl";
+        const distLb = document.createElement("label");
+        distLb.className = "lbl";
+        distLb.htmlFor = "tm-fade-far";
+        distLb.textContent = "עד איזה מרחק ממך";
+        const distR = document.createElement("input");
+        distR.type = "range";
+        distR.id = "tm-fade-far";
+        distR.min = "0"; distR.max = String(UI_FADE_STOPS.length - 1); distR.step = "1";
+        const distEnds = document.createElement("div");
+        distEnds.className = "ends";
+        for (const t of ["רק קירות קרובים", "גם רחוקים"]) { const s = document.createElement("span"); s.textContent = t; distEnds.appendChild(s); }
+        distWrap.appendChild(distLb);
+        distWrap.appendChild(distR);
+        distWrap.appendChild(distEnds);
+        wallsPop.el.appendChild(distWrap);
+        distR.addEventListener("input", () => {
+          fs.dist = UI_FADE_STOPS[Math.max(0, Math.min(UI_FADE_STOPS.length - 1, +distR.value | 0))];
           //@@slot stepDist
           paintFade();
-        };
-        fadeBtn.addEventListener("click", () => {
-          // פועל -> גם קיר מסתיר -> כבוי -> פועל
-          if (fs.on && !fs.hide) fs.hide = true;
-          else if (fs.on) { fs.on = false; fs.hide = false; }
-          else fs.on = true;
-          //@@slot buildUI.after-i
-          paintFade();
         });
-        minus.addEventListener("click", () => stepDist(-1));
-        plus.addEventListener("click", () => stepDist(1));
         paintFade();
-        nav.appendChild(fadeBtn);
-        nav.appendChild(grp);
         ctx.shared.fadeState.repaint = paintFade;
-        // "↺ החזר הכל" - while anything of the on-model buttons is on (see the registry below)
+        // "↺ חזרה למצב רגיל" (until 4.8.0 "↺ החזר הכל") - beside the tools while anything of the on-model buttons is on (the registry below)
         resetAllBtn = document.createElement("button");
         resetAllBtn.type = "button";
         resetAllBtn.id = "tm-reset-all";
-        resetAllBtn.className = "tm-txt";
-        resetAllBtn.textContent = "↺ החזר הכל";
+        resetAllBtn.textContent = "↺ חזרה למצב רגיל";
         tip(resetAllBtn, "מחזיר את המודל למצבו הרגיל: סוגר את כל מה שנפתח או הוסר בכפתורים שעל המודל (הבית, קירות היציע, האולם, הנסרים, החתך והתצוגות שעל המודל) ומחזיר את הענן.");
-        nav.appendChild(resetAllBtn);
-        document.body.appendChild(nav);
-        // PANEL_NAV_TOP_470 (the lead's last check of 1.12.2026: since NAV_ROW_470 the row starts at 90 px, and at 800 px it wraps to two
-        // lines - its top at 530 in a 600 px window, while the panel, kept 58 px over the window's foot, ended at 542 and lay 12 px on the
-        // row's upper line): the row's real top as a CSS variable, measured on every change of its size and of the window's; the panel ends
-        // 8 px above it (the CSS of PANEL_FIT_N8)
-        const navTopVar = () => {
+        bar.appendChild(resetAllBtn);
+        for (const id of ["tm-nav-walk", "tm-nav-ruler", "tm-nav-cut", "tm-nav-walls", "tm-nav-vr"]) { const e = nav.querySelector("#" + id); if (e) nav.appendChild(e); }   // the keyboard's order as the eye's
+        document.body.appendChild(bar);
+        // ----- the place of the two (barPlace): on every change of the window, the panel, the tools or the strip -----
+        // The tools stand at the middle of the view's foot beside the panel (its left edge, while it is shown), right of the compass. Where
+        // they do not fit, the words under them go (icons alone) and the caption under the compass too; where even that does not fit, the
+        // tools stand above the compass. "↺ חזרה למצב רגיל" - to the right of the tools, or to their left, or above them. A popover stands
+        // over the tools, within the window and beside the panel. PANEL_FIT_N8 / PANEL_NAV_TOP_470: where the compass or the tools lie under
+        // the panel's column (a phone), the panel ends 8 px above them (html.tm-navfit, --tm-nav-gap); the toast stands over them.
+        let placeKey = "";
+        barPlace = () => {
           try {
-            const r = nav.getBoundingClientRect(), H = window.innerHeight || 0;
-            if (r && r.height && H && r.top > H / 2) document.documentElement.style.setProperty("--tm-nav-gap", Math.max(58, Math.round(H - r.top + 8)) + "px");
-          } catch (_) {}
+            const W = window.innerWidth || 0, Hh = window.innerHeight || 0;
+            if (!W || !Hh) return;
+            const pn = document.getElementById("tm-panel");
+            const pOn = !!(pn && pn.style.display !== "none" && getComputedStyle(pn).display !== "none");
+            const pr = pOn ? pn.getBoundingClientRect() : null;
+            const right = pr && pr.width > 0 ? pr.left - 10 : W - 10;
+            const measuring = bar.classList.contains("measuring");
+            compass.classList.remove("nocap");
+            bar.classList.remove("compact", "stack", "rs-l", "rs-t");
+            mOut.style.width = "";
+            bar.style.left = "0px";
+            bar.style.bottom = "18px";
+            let cr = compass.getBoundingClientRect();
+            const L = cr.right + 14;
+            const mid = (pr && pr.width > 0 ? pr.left : W) / 2;
+            let w = bar.offsetWidth, fit = w <= right - L;
+            if (!fit) {
+              compass.classList.add("nocap");
+              cr = compass.getBoundingClientRect();
+              if (measuring) {
+                const room = right - (cr.right + 14);
+                if (room >= 300) { mOut.style.width = Math.floor(room) + "px"; fit = true; }
+              } else {
+                bar.classList.add("compact");
+                fit = bar.offsetWidth <= right - (cr.right + 14);
+              }
+              w = bar.offsetWidth;
+            }
+            if (Hh < 520) compass.classList.add("nocap");   // a low window: the caption goes too
+            cr = compass.getBoundingClientRect();
+            let left, bottom = 18;
+            if (fit) {
+              const L2 = cr.right + 14;
+              left = Math.max(L2, Math.min(right - w, mid - w / 2));
+            } else {   // above the compass
+              bar.classList.add("stack");
+              if (measuring) { mOut.style.width = Math.max(240, Math.min(520, W - 24)) + "px"; w = bar.offsetWidth; }
+              left = Math.max(12, Math.min(cr.left, W - 12 - w));
+              bottom = Math.round(Hh - cr.top + 10);
+            }
+            bar.style.left = Math.round(left) + "px";
+            bar.style.bottom = bottom + "px";
+            // "↺ חזרה למצב רגיל"
+            if (resetAllBtn.style.display !== "none" && resetAllBtn.style.display !== "") {
+              const rw = resetAllBtn.offsetWidth || 160, minL = bar.classList.contains("stack") ? 12 : cr.right + 14;
+              if (left + w + 14 + rw > right) bar.classList.add(left - 14 - rw >= minL ? "rs-l" : "rs-t");
+            }
+            // the popover and the walk's hint over the tools: centred on them, inside the window and beside the panel
+            const lift = bar.classList.contains("rs-t") ? (resetAllBtn.offsetHeight || 36) + 8 : 0;
+            bar.style.setProperty("--tm-pop-lift", lift + "px");
+            const br = bar.getBoundingClientRect(), topH = ui_barH() || 56;
+            // (392 px as the picture; narrower - to 320 - where the room between the compass, the panel and the window's edges is less; where
+            // even that is not there beside the compass, above the compass; and only where the window itself is too narrow, over the panel)
+            for (const el of pops.map((p) => p.el).concat([hint])) {
+              if (!el.classList.contains("open")) { el.classList.remove("dock"); continue; }
+              // CUT_VIEW_480: "לראות מבפנים" with the section on - at the left of the view, over the compass, so that the cut stands in the
+              // middle of the view's free part beside it (cutView); not where a card or the presentation's banner holds the left, nor where
+              // fewer than 260 px of the view would stay free
+              let docked = false;
+              if (el.id === "tm-pop-cut" && (ctx.shared.section || {}).on) {
+                const edge = pr && pr.width > 0 ? pr.left : W, pw2 = Math.min(392, edge - 8 - 12), foot2 = Math.min(br.top - lift - 6, cr.top - 10);
+                const busy = ["tm-xcard", "tm-tour-box"].some((id) => {
+                  const e = document.getElementById(id);
+                  if (!e) return false;
+                  const cs = getComputedStyle(e);
+                  if (cs.display === "none" || cs.visibility === "hidden") return false;
+                  const r = e.getBoundingClientRect();
+                  return r.width > 0 && r.height > 0 && r.left < 12 + pw2 && r.top < foot2;
+                });
+                if (!busy && pw2 >= 320 && edge - (12 + pw2) >= 260) {
+                  docked = true;
+                  el.style.width = Math.floor(pw2) + "px";
+                  el.style.left = Math.round(12 - br.left) + "px";
+                  el.style.bottom = Math.round(br.bottom - foot2) + "px";
+                  el.style.maxHeight = Math.max(160, Math.floor(foot2 - topH - 10)) + "px";
+                  el.classList.toggle("short", foot2 - topH < 560);
+                }
+              }
+              el.classList.toggle("dock", docked);
+              if (docked) continue;
+              const aR = pr && pr.width > 0 ? pr.left - 8 : W - 8, mid2 = br.left + br.width / 2;
+              let foot = br.top - lift - 6, aL = foot > cr.top - 8 ? cr.right + 10 : 8;
+              let pw = Math.min(392, aR - aL);
+              if (pw < 320) { aL = 8; foot = Math.min(foot, cr.top - 10); pw = Math.min(392, aR - aL); }
+              if (pw < 300) pw = Math.min(392, W - 16);
+              const x = Math.max(aL, Math.min(Math.max(aL, aR - pw), mid2 - pw / 2));
+              el.style.width = Math.floor(pw) + "px";
+              el.style.left = Math.round(Math.max(8, Math.min(W - 8 - pw, x)) - br.left) + "px";
+              el.style.bottom = Math.round(br.bottom - foot) + "px";
+              el.style.maxHeight = Math.max(160, Math.floor(foot - topH - 10)) + "px";
+              el.classList.toggle("short", foot - topH < 560);
+            }
+            // the panel above what lies under its column; the toast over the tools
+            let gap = 0;
+            if (pr && pr.width > 0) {
+              for (const el of [compass, bar].concat(lift ? [resetAllBtn] : [])) {
+                const r = el.getBoundingClientRect();
+                if (r.width > 0 && r.right > pr.left && r.left < pr.right && r.top < Hh) gap = Math.max(gap, Math.ceil(Hh - r.top + 8));
+              }
+            }
+            document.documentElement.classList.toggle("tm-navfit", gap > 0);
+            if (gap > 0) document.documentElement.style.setProperty("--tm-nav-gap", gap + "px");
+            const toast = document.getElementById("toast");
+            if (toast) toast.style.bottom = Math.round(Hh - Math.min(br.top, cr.top) + 10) + "px";
+            if (typeof ctx.shared.xcardPlace === "function") ctx.shared.xcardPlace();
+            if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();
+          } catch (e) { console.warn("[bar] place:", e && e.message); }
         };
-        navTopVar();
-        window.addEventListener("resize", navTopVar);
-        try { if (typeof ResizeObserver === "function") new ResizeObserver(navTopVar).observe(nav); } catch (_) {}
-      }
-      if (ctx.camera && ctx.controls && ctx.controls.target) {
-        let lastAz = null;
-        ctx.animated.push(function() {
-          const az = Math.atan2(
-            ctx.camera.position.x - ctx.controls.target.x,
-            ctx.camera.position.z - ctx.controls.target.z
-          );
-          // az = the clockwise screen angle of north (+z = south: the camera due south of the target gives 0deg and the "▲" points
-          // straight up); the Second Temple's "+ 180" (ref-ui-bayit2.js) turned the needle to the south in this coordinate frame.
-          // 1.0.1-K: the letters turn with the rotor and are turned back so they stay upright
-          const deg = (az * 180 / Math.PI).toFixed(1);
-          if (deg === lastAz) return;
-          lastAz = deg;
-          rotor.style.transform = "rotate(" + deg + "deg)";
-          for (const d of dirEls) d.style.transform = "rotate(" + (-deg) + "deg)";
-        });
+        ctx.shared.barPlace = () => barPlace();
+        const placeCheck = () => {
+          const pn = document.getElementById("tm-panel");
+          const vr = document.getElementById("tm-nav-vr");
+          const k = [window.innerWidth, window.innerHeight, pn ? getComputedStyle(pn).display + Math.round(pn.getBoundingClientRect().left) : "", resetAllBtn.style.display, vr ? vr.style.display : "", bar.className, popOpen ? popOpen.el.id : "", hint.className, !!(ctx.shared.section || {}).on].join("|");
+          if (k !== placeKey) { placeKey = k; barPlace(); }
+        };
+        barPlace();
+        window.addEventListener("resize", () => barPlace());
+        if (burger) burger.addEventListener("click", () => setTimeout(() => barPlace(), 0));   // the panel shown or hidden: the tools to the view's new middle
+        let placeN = 0;
+        ctx.animated.push(() => { if (++placeN % 20 === 0) placeCheck(); });
+        setTimeout(placeCheck, 1300);   // (vrShow, above, at 1.2 s)
       }
       // ===== 1.0.1-K: on-model buttons (FIXES-1.0.1-K.md 0.5b; the user: "הכפתור צריך להיות על המיצג ולא בתוכן הענינים") =====
       // Registry ctx.shared.modelButtons: { id, label, labelOn, title, anchor: [x,y,z] | () => [x,y,z] | null, maxDist (150), get, set,
@@ -4910,7 +5647,7 @@ body.tm-measuring canvas{cursor:crosshair}
           if (frameNo - freeAt > 15) {
             freeAt = frameNo;
             freeRects.length = 0;
-            for (const id of ["tm-panel", "tm-xcard"]) {
+            for (const id of ["tm-panel", "tm-xcard", "tm-pop-cut", "tm-pop-walls"]) {   // BAR_480: and the tools' open popover
               const e = document.getElementById(id);
               if (!e) continue;   // PILL_HOME_211: (the panel and the card are position: fixed - their offsetParent is always null, so this test used to skip them both and no pill was ever moved)
               const cs = getComputedStyle(e);
@@ -4970,7 +5707,9 @@ body.tm-measuring canvas{cursor:crosshair}
             topBarAt = frameNo;
             try { const tb = document.getElementById("tm-topbar"); if (tb) topBarH = tb.offsetHeight || topBarH; } catch (_) {}
             // PILL_NAV_211 (the function review, F2-07): the navigation row's rectangle, measured with the bar
-            try { const nv = document.getElementById("tm-nav"), r = nv && getComputedStyle(nv).display !== "none" ? nv.getBoundingClientRect() : null; navR = r && r.width > 20 ? { l: r.left, r: r.right, t: r.top } : null; } catch (_) { navR = null; }
+            // BAR_480: and the compass with its buttons (98 px and more now), and "↺ חזרה למצב רגיל" beside the tools
+            navR = [];
+            for (const id of ["tm-nav", "tm-compass", "tm-reset-all"]) { try { const nv = document.getElementById(id), r = nv && getComputedStyle(nv).display !== "none" ? nv.getBoundingClientRect() : null; if (r && r.width > 20) navR.push({ l: r.left, r: r.right, t: r.top }); } catch (_) {} }
           }
           let nPlaced = 0;
           const hidCard = [];   // CARD_PILLS_211: the pills hidden under the card or the panel in this frame
@@ -5033,7 +5772,7 @@ body.tm-measuring canvas{cursor:crosshair}
             // behind the bar is held just below it
             if (y - h / 2 < topBarH + 6) y = topBarH + 6 + h / 2;
             // PILL_NAV_211: in a low window "הצג מה שבתוך הארון" was drawn under the navigation row and could not be pressed
-            if (navR && x + w / 2 > navR.l && x - w / 2 < navR.r && y + h / 2 > navR.t - 4) y = navR.t - 4 - h / 2;
+            if (navR) for (const q of navR) if (x + w / 2 > q.l && x - w / 2 < q.r && y + h / 2 > q.t - 4) y = q.t - 4 - h / 2;
             // push down below any pill already placed that it overlaps (in registration order)
             for (let k = 0; k < 8; k++) {
               let hit = null;
@@ -5077,6 +5816,7 @@ body.tm-measuring canvas{cursor:crosshair}
           if (anyOn !== anyOnShown) {
             anyOnShown = anyOn;
             resetAllBtn.style.display = anyOn ? "inline-block" : "none";
+            if (typeof ctx.shared.barPlace === "function") ctx.shared.barPlace();   // BAR_480: beside the tools, where there is room
             placeXCard();   // NAV_ROW_470 (the scan of 1.12.2026): the pill can wrap the nav row to one more line - the phone's sheet stands above it again
             if (typeof ctx.shared.walkPadPlace === "function") ctx.shared.walkPadPlace();   // WALK_PAD_470: and the walker's pad above it
           }

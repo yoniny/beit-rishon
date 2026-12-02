@@ -1063,7 +1063,7 @@
     if (!pad || pad.style.display === "none") return;
     const H = window.innerHeight || 0;
     let top = H;
-    for (const id of ["tm-nav", "tm-compass"]) {
+    for (const id of ["tm-nav", "tm-compass", "tm-reset-all"]) {   // BAR_480: the tools and the compass (70-ui.js) - the higher top of them, and "↺ חזרה למצב רגיל" where it stands over the tools
       const e = document.getElementById(id), r = e && typeof e.getBoundingClientRect === "function" ? e.getBoundingClientRect() : null;
       if (r && r.height && r.top > H / 2) top = Math.min(top, r.top);
     }

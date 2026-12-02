@@ -1216,7 +1216,7 @@
           refs: [["מלכים א י, ה", V(10, 10, 5)], ["מלכים א ח, א", V(10, 8, 1)], ["ירמיהו כו, י", V(13, 26, 10)], ["ירמיהו כב, א", V(13, 22, 1)], ["מלכים ב יא, יט", V(11, 11, 19)], ["מלכים א ז, א", V(10, 7, 1)]] },
         // 1.0.1 (FIXES A.2 / A.4 / F.5): the viewing openings are tools, not architecture; 1.0.1-K: only by the buttons on the model
         { t: "פתיחת הבית, התאים והאולם — כלי צפייה בלבד", view: "heichalSouth",
-          info: "הבית סגור מכל צדדיו, והתאים סגורים מכל צד — ״ויבן על קיר הבית יציע סביב״ (מלכים א ו, ה) — ופתחם היחיד מבחוץ בכתף הבית הימנית (ו, ח); וחזית האולם סגורה מלבד פתחו.\nבמודל: הכפתורים שעל המודל עצמו — ״פתח את הבית״, ״הסר את קירות היציע״, ״פתח את האולם״, ״הצג חתך של היציע (רש״י)״, וכן שכבות הקיר ושכבות המזבח — מסירים או חותכים חלקים כדי להראות את הפנים: **כלי צפייה בלבד, לא חלק מן הבניין**. שום מבט אינו פותח אותם מעצמו, ו״↺ החזר הכל״ סוגר הכל.",
+          info: "הבית סגור מכל צדדיו, והתאים סגורים מכל צד — ״ויבן על קיר הבית יציע סביב״ (מלכים א ו, ה) — ופתחם היחיד מבחוץ בכתף הבית הימנית (ו, ח); וחזית האולם סגורה מלבד פתחו.\nבמודל: הכפתורים שעל המודל עצמו — ״פתח את הבית״, ״הסר את קירות היציע״, ״פתח את האולם״, ״הצג חתך של היציע (רש״י)״, וכן שכבות הקיר ושכבות המזבח — מסירים או חותכים חלקים כדי להראות את הפנים: **כלי צפייה בלבד, לא חלק מן הבניין**. שום מבט אינו פותח אותם מעצמו, ו״↺ חזרה למצב רגיל״ סוגר הכל.",
           refs: [["מלכים א ו, ה", V(10, 6, 5)], ["ו, ח", V(10, 6, 8)], ["ז, כא", V(10, 7, 21)]] },
         // ---- the model choices the integrator required (STANDING RULE above); the numbers come from the model where it shares them ----
         { t: "גובה חומות החצרות (20 אמה)", tg: [93.5, 16, 0], cam: [150, 36, 40], // the inner court's east wall and gate (30-courts.js CRT_WALL_H 20)
@@ -2938,7 +2938,7 @@
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays
-        note.textContent = "פתיחה לצפייה (הבית, היציע, האולם, הנסרים, החתכים והשכבות) — בכפתורים שעל המודל עצמו. מה שנפתח מכפתור בלוח חוזר לבד אחרי 15 שניות; ״↺ החזר הכל״ מחזיר את המבט ואת כל המתגים.";   // 1.1.0: short (the long list of the pills is gone from the tree)
+        note.textContent = "פתיחה לצפייה (הבית, היציע, האולם, הנסרים, החתכים והשכבות) — בכפתורים שעל המודל עצמו. מה שנפתח מכפתור בלוח חוזר לבד אחרי 15 שניות; ״↺ חזרה למצב רגיל״ מחזיר את המבט ואת כל המתגים.";   // 1.1.0: short (the long list of the pills is gone from the tree)
 //@@end buildUI.after-note-code
 //@@begin buildUI.secLay
       // ===== layers =====
@@ -3137,3 +3137,16 @@
 //@@begin buildUI.NEWS_KEY
         const NEWS_KEY = "tm1.news.seen";
 //@@end buildUI.NEWS_KEY
+//@@begin BAR_HOUSE
+      // BAR_480: this house in the new controls (70-ui.js). BAR_PLAN - the plan in the compass, in amot, from the model (10-core.js CO): the
+      // house with its chambers from the west chamber wall to the ulam's back (x -80.5 .. 2.5: 83 long; z +-27: 54 wide), the ulam in front
+      // (x 2.5 .. 18.5: 16 deep; ULAM_WING, 15 more on each side: 84 wide). BAR_SHOTS - the three pictures of "לראות מבפנים": where each
+      // cut passes (v; the section's own axis - z: the south removed, x: the east, y: what is above) and the picture's eye and target, the
+      // house in the middle of the picture (model choice)
+      const BAR_PLAN = { bodyW: (CO.zHouseS || 27) * 2, bodyL: (CO.xHouseE || 2.5) - (CO.xHeiW || -80.5), frontW: ((CO.zHouseS || 27) + (CO.ULAM_WING || 15)) * 2, frontD: (CO.xUlamE || 18.5) - (CO.xHouseE || 2.5) };
+      const BAR_SHOTS = {
+        z: { v: 0.2, eye: [-28, 50, 82], at: [-31, 26, 0] },   // the length, from the south: the devir, the kodesh and the ulam
+        x: { v: -8, eye: [58, 44, 14], at: [-20, 26, 0] },     // through the kodesh, 4.5 amot in from its east wall, from the east
+        y: { v: 22, eye: [-14, 96, 42], at: [-31, 14, 0] }     // 10 amot over the house's floor (12): the rooms and the chambers' lowest story
+      };
+//@@end BAR_HOUSE

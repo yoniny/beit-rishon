@@ -2448,7 +2448,7 @@
 //@@end buildUI.after-GROUPS
 //@@begin buildUI.after-note-code
         // 1.0.1-L: the pills of this round; what a PLACE switches on goes off by itself (L.27), what a pill switches on stays
-        note.textContent = "פתיחה לצפייה (ההיכל, הלשכות, הסטיו) — בכפתורים שעל המודל עצמו; ״↺ החזר הכל״ סוגר הכול.";   // 1.1.0: short (the long list of the pills is gone from the tree)
+        note.textContent = "פתיחה לצפייה (ההיכל, הלשכות, הסטיו) — בכפתורים שעל המודל עצמו; ״↺ חזרה למצב רגיל״ סוגר הכול.";   // 1.1.0: short (the long list of the pills is gone from the tree)
 //@@end buildUI.after-note-code
 //@@begin buildUI.secLay
       const units = document.createElement("div");
@@ -2550,3 +2550,16 @@
 //@@begin buildUI.NEWS_KEY
         const NEWS_KEY = "tm2.news.seen";
 //@@end buildUI.NEWS_KEY
+//@@begin BAR_HOUSE
+      // BAR_480: this house in the new controls (70-ui.js). BAR_PLAN - the plan in the compass, in amot (Middot 4, 6-7; 10-core.js CO): the
+      // house 70 wide (HOUSE_W) from its west wall to the ulam's back (x -82.5 .. 1.5: 84 long), the ulam 100 wide in front of it ("והאולם
+      // עודף עליו חמש עשרה אמה מן הצפון וחמש עשרה אמה מן הדרום"; x 1.5 .. 17.5: its wall 5 and its 11). BAR_SHOTS - the three pictures of
+      // "לראות מבפנים": where each cut passes (v; the section's own axis - z: the south removed, x: the east, y: what is above) and the
+      // picture's eye and target, the house in the middle of the picture (model choice)
+      const BAR_PLAN = { bodyW: CO.HOUSE_W || 70, bodyL: 84, frontW: 100, frontD: 16 };
+      const BAR_SHOTS = {
+        z: { v: 0.2, eye: [-30, 84, 172], at: [-32, 64, 0] },   // the length, from the south: the whole house, a hundred high
+        x: { v: -8, eye: [120, 76, 30], at: [-24, 62, 0] },     // through the kodesh, 3.5 amot in from its east wall, from the east
+        y: { v: 40, eye: [-6, 150, 76], at: [-32, 26, 0] }      // 18 amot over the house's floor (22): the rooms and the chambers
+      };
+//@@end BAR_HOUSE
