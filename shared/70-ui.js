@@ -686,6 +686,10 @@ details.tm-pl .tm-cnt{position:absolute;left:3px;top:-7px;min-width:17px;height:
 #tm-measure-out .shift kbd{display:inline-block;padding:0 7px;margin:0 3px;border-radius:6px;border:1.5px solid currentColor;font:700 13px/18px 'Segoe UI',Arial,sans-serif;direction:ltr}
 #tm-measure-out .shift.held{background:#fff3c4;border-color:#fff3c4;color:#3a2606}
 #tm-measure-out .shift.nohover{display:none}
+/* MEASURE_MANY_482: each finished measuring's length, on its line; the strip's "נקה" */
+.tm-measure-tag{position:fixed;left:0;top:0;z-index:29;display:none;padding:2px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.4);background:rgba(120,16,12,.88);color:#fff;font:700 13px/19px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#tm-measure-out button.clr{display:none;margin-inline-start:6px}
+#tm-measure-out button.clr.on{display:inline-block}
 #tm-measure-live{position:fixed;left:0;top:0;z-index:40;display:none;padding:3px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.35);background:rgba(20,12,4,.84);color:#fff;font:700 14px/20px 'Segoe UI',Arial,sans-serif;white-space:nowrap;direction:rtl;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #tm-nav #tm-reset-all{display:none;position:absolute;left:calc(100% + 14px);bottom:22px;padding:9px 15px;border-radius:16px;border:1px solid var(--tm-ui-on);background:var(--tm-ui-on);color:var(--tm-ui-on-ink);font:600 13.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(10,6,2,.35);backdrop-filter:blur(6px)}
 #tm-nav #tm-reset-all:hover{background:var(--tm-ui-on);filter:brightness(1.12)}   /* HOVER_INK_480: solid gold, dark letters */
@@ -2789,6 +2793,16 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const mMain = mOut.querySelector(".m"), mSub = mOut.querySelector(".s"), mBtn = mOut.querySelector("button");
       document.body.appendChild(mOut);
       let mOn = false, mPts = [];
+      // MEASURE_MANY_482 (the user, 2.12.2026: "מד אמות - אפשרות למדידת כמה דברים בו זמנית"): a finished measuring stays - its line, its two
+      // points and its length in a small label on the line's middle - and the next click begins another beside it (until now it wiped
+      // the one before). "נקה" in the strip (shown once one is finished) wipes them all; ending the measuring wipes them too.
+      const mDone = [];   // { mid, el }
+      const mClr = document.createElement("button");
+      mClr.type = "button";
+      mClr.className = "clr out";
+      mClr.textContent = "נקה";
+      mClr.setAttribute("data-tip", "מוחק את כל המדידות שעל המודל, ומתחיל מחדש");
+      mOut.appendChild(mClr);
       const mRay = new Raycaster(), mNdc = new Vector2();
       const mClear = () => {
         while (mGroup.children.length) {
@@ -2796,7 +2810,19 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (c.geometry) c.geometry.dispose();
           if (c.material) c.material.dispose();
         }
+        for (const d of mDone) if (d.el && d.el.parentNode) d.el.parentNode.removeChild(d.el);
+        mDone.length = 0;
+        mClr.classList.remove("on");
         mPts = [];
+      };
+      const mKeep = (a, b, txt) => {   // the finished measuring's label
+        const el = document.createElement("div");
+        el.className = "tm-measure-tag";
+        el.setAttribute("aria-hidden", "true");
+        el.textContent = txt;
+        document.body.appendChild(el);
+        mDone.push({ mid: new Vector3().addVectors(a, b).multiplyScalar(0.5), el });
+        mClr.classList.add("on");
       };
       const mAmot = (v) => String(+v.toFixed(2));   // 12, 12.5, 12.25 (two places at most, as before)
       const mLen = (v) => (+v.toFixed(2) === 1 ? "אמה אחת" : mAmot(v) + " אמות");
@@ -2805,7 +2831,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         if (step === 2) {
           mMain.textContent = mLen(a.dist);
           mSub.textContent = (a.lock === "up" ? "קו ישר — גובה בלבד" : a.lock === "level" ? "קו ישר — אופקי בלבד" :
-            "אופקית " + mAmot(a.dh) + " · הפרש גובה " + mAmot(a.dy)) + " · לחיצה על נקודה חדשה — מדידה נוספת";
+            "אופקית " + mAmot(a.dh) + " · הפרש גובה " + mAmot(a.dy)) + " · לחיצה על נקודה חדשה — מדידה נוספת, לצד זו";
         } else {
           mMain.textContent = step === 1 ? "לחץ על נקודה שנייה" : "לחץ על נקודה ראשונה במודל";
           mSub.textContent = "";
@@ -2985,6 +3011,20 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           if (mk.kind === "dot") m.scale.set(r, r, r);
           else m.scale.set(r, mk.len, r);
         }
+        // MEASURE_MANY_482: each finished measuring's label on its line's middle (hidden behind the eye or outside the view)
+        if (mDone.length) {
+          const r = ctx.renderer.domElement.getBoundingClientRect();
+          for (const d of mDone) {
+            mScr.copy(d.mid).project(ctx.camera);
+            const on = mScr.z > -1 && mScr.z < 1 && Math.abs(mScr.x) < 1 && Math.abs(mScr.y) < 1;
+            if (on) {
+              const x = r.left + (mScr.x + 1) / 2 * r.width, y = r.top + (1 - mScr.y) / 2 * r.height;
+              d.el.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px) translate(-50%,-135%)";
+            }
+            const ds = on ? "block" : "none";
+            if (d.el.style.display !== ds) d.el.style.display = ds;
+          }
+        }
         // MEASURE_LIVE_481: the live dot and line - after a move of the pointer or of Shift at most 30 times a second, and while the
         // pointer rests 7 times a second (the view may move under it: the wheel, the keys, a flight)
         if (!mOn || !mHov.on) return;
@@ -2995,6 +3035,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         try { mLiveAt(mHov.x, mHov.y, mHov.shift); } catch (_) { mLiveHide(); }
       });
       mBtn.addEventListener("click", () => mSet(false));
+      mClr.addEventListener("click", () => { mClear(); mLiveHide(); mShow(0); mHov.dirty = true; if (ctx.shared.barPlace) ctx.shared.barPlace(); });
       window.addEventListener("keydown", (e) => {   // BAR_480: Esc ends the measuring (walk mode keeps its own Esc: it stops the key first)
         if (e.defaultPrevented || (e.key !== "Escape" && e.key !== "Esc") || !mOn) return;
         mSet(false);
@@ -3065,7 +3106,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             lock = st ? st.lock : "";
           }
           if (!p) return;
-          if (mPts.length >= 2) mClear();
+          if (mPts.length >= 2) mPts = [];   // MEASURE_MANY_482: the one before stays; another begins
           mPts.push(p);
           mMark(p);
           mHov.dirty = true;
@@ -3077,6 +3118,8 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             mLine(a, b);
             const dist = a.distanceTo(b), dh = Math.hypot(b.x - a.x, b.z - a.z), dy = Math.abs(b.y - a.y);
             mShow(2, { dist, dh, dy, lock });
+            mKeep(a, b, (lock === "up" ? "↕ " : lock === "level" ? "↔ " : "") + mLen(dist));
+            if (ctx.shared.barPlace) ctx.shared.barPlace();
           }
         });
       }
@@ -4032,7 +4075,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
           "המצפן (בפינה התחתונה): המילים מראות איפה כל רוח, והחץ הזהוב שלמעלה — לאן אתה מביט; באמצע — הבית, כפי שהוא עומד. לחיצה על מילה — מפנה את המבט אליה. לידו — הכפתורים לסיבוב ולקירוב.",
           "״הליכה״ (בסרגל הכלים שבתחתית המסך): דמות של אדם עומדת על הרצפה, בנקודה שבמרכז המבט, ועינו בגובה אדם. החצים במקלדת — הליכה קדימה ואחורה ותזוזה הצידה; [[Ctrl]] עם חץ ימינה או שמאלה — סיבוב; גרירה בעכבר — סיבוב והרמת המבט או הורדתו; [[Shift]] — ריצה. [[V]] או הכפתור שבפינה — מבט מן העיניים, או מבט מבחוץ: הדמות, ובפינה מה שהיא רואה. [[Home]] או כפתור העין שבלוח הכפתורים — ישור המבט: ישר לפנים, מאחורי הדמות. [[Esc]] — יציאה.",
           "״לראות מבפנים״: פותח את הבניין מצד אחד — מהצד, מהכניסה או מלמעלה — כדי לראות מה בפנים. ״כמה עמוק לחתוך״ — כמה להסיר. ״סגור את הבניין״ — הבניין שוב שלם.",
-          "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. אחרי הנקודה הראשונה קו חי נמתח ממנה אל העכבר, עם המרחק. [[Shift]] מוחזק — קו ישר: גובה בלבד או רוחב בלבד. [[Esc]] — סיום.",
+          "״מד אמות״: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות. אחרי הנקודה הראשונה קו חי נמתח ממנה אל העכבר, עם המרחק. [[Shift]] מוחזק — קו ישר: גובה בלבד או רוחב בלבד. מדידה שהסתיימה נשארת על המודל, ולחיצה נוספת מתחילה מדידה חדשה לצידה; ״נקה״ מוחק את כולן. [[Esc]] — סיום.",
           "בתוך ההיכל: כשאתה רחוק — הגרירה מסובבת את המבט סביבך. ליד כלי — הגרירה מסתובבת סביב הכלי.",
           "״קירות שקופים״: קיר שעומד בינך לבין מה שאתה מביט בו נעשה שקוף. בוחרים: כבוי, חומות החצר, או גם קירות הבניין; ו״עד איזה מרחק ממך״. ב״גם קירות הבניין״, בתוך בניין, כשמסתובבים סביב כלי — המבט יכול לצאת דרך קירות החדר; בלי זה הוא נשאר בתוך החדר.",
           "״↺ חזרה למצב רגיל״ — מופיע ליד סרגל הכלים אחרי שפתחת משהו במודל (גג, קיר, חתך). לחיצה עליו סוגרת את כל מה שנפתח. את השיטות שבחרת הוא אינו משנה.",
@@ -4965,7 +5008,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const rb = document.createElement("button");
         rb.type = "button";
         rb.id = "tm-nav-ruler";
-        tip(rb, "מד אמות: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות — גם לרוחב וגם בגובה. אחרי הנקודה הראשונה קו חי עד העכבר; Shift מוחזק — קו ישר, גובה בלבד או רוחב בלבד. Esc — סיום.");
+        tip(rb, "מד אמות: לוחצים על שתי נקודות במודל, ורואים את המרחק ביניהן באמות — גם לרוחב וגם בגובה. אחרי הנקודה הראשונה קו חי עד העכבר; Shift מוחזק — קו ישר, גובה בלבד או רוחב בלבד. אפשר כמה מדידות יחד; ״נקה״ מוחק את כולן. Esc — סיום.");
         rb.addEventListener("click", () => mSet(!mOn));
         dressTool(rb, barSvg(BAR_ICON.ruler), "מד אמות");
         nav.appendChild(rb);
@@ -5460,7 +5503,13 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             // BAR_FIT_481: the size follows the window - 1 from 1400 x 820 up, down to 0.7 (both from their bottom-left corner; a phone's
             // narrow width does not shrink it - there the tools go small and above the compass, as before - only a low window does);
             // every length below is on the screen (the rects carry the scale), those written into the bar's own children are divided by it
-            const S = Math.max(0.7, Math.min(1, W > ui_PHONE_MAX ? W / 1400 : 1, Hh / 820));
+            // BAR_SMALL_482 (the user, 2.12.2026 22:13, with a picture of a large window: "צריך להקטין יותר את כל הסרגל גם כברירת מחדל (זה
+            // יכלול הכל כדי שיהיה אחיד)"): the whole bar - the compass, its buttons, the zoom, the tools, the caption, the popovers -
+            // at 0.7 of its drawn size in a large window too (1 until now; shown 1 / 0.8 / 0.7 in his window's size, 22:16: "70 סבבה"),
+            // and down to 0.66 in a small one (the tools' names still read: 13 px x 0.66). ctx.shared.barScale - the tests' own factor
+            // in place of 0.7.
+            const K = typeof ctx.shared.barScale === "number" ? ctx.shared.barScale : 0.7;
+            const S = Math.max(Math.min(0.66, K), K * Math.min(1, W > ui_PHONE_MAX ? W / 1400 : 1, Hh / 820));
             const sT = S < 0.999 ? "scale(" + S.toFixed(3) + ")" : "";
             if (compass.style.transform !== sT) compass.style.transform = sT;
             if (bar.style.transform !== sT) bar.style.transform = sT;

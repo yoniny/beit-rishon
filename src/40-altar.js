@@ -362,6 +362,24 @@
         out[k].name = "rampMain_" + k;
         out[k].visible = k === "hair";
       }
+      // RAMP_BRIDGE_482 (a report on the Second Temple's, 2.12.2026: "בין הכבש של המזבח למזבח יש רוח, ובמצב הליכה הכהן שעולה למזבח נופל
+      // שם"; here the walker fell in the readings of half an amah and of the wide air - down to the sovev or to the floor - and stood
+      // caught there): the air stays as each reading builds it; a floor for the walker alone lies over the ramp's head and the air -
+      // the ramp's own plane carried on to the altar's top (and over the three grooves of the rovdin). Nothing of it is drawn, picked or
+      // measured, and the eye's walls do not know it (userData.noPick + walkFloor: shared/90-entry.js keeps it for the walk's floor alone)
+      {
+        const z0 = zf - 0.05, z1 = zf + RAMP_GAPS.chaim + 2.8, yb = (z) => F + top(z) + 0.01;
+        const bg = new BufferGeometry();
+        bg.setAttribute("position", new BufferAttribute(new Float32Array([ACX - 8, yb(z0), z0, ACX + 8, yb(z0), z0, ACX + 8, yb(z1), z1, ACX - 8, yb(z1), z1]), 3));
+        bg.setIndex([0, 2, 1, 0, 3, 2]);
+        bg.computeVertexNormals();
+        const bm = new Mesh(bg, new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false, side: DoubleSide }));
+        bm.name = "rampWalkBridge";
+        bm.userData.noPick = true;
+        bm.userData.walkFloor = true;
+        bm.castShadow = bm.receiveShadow = false;
+        grp.add(bm);
+      }
       return out;
     };
     // z 10.04: the end at the top; z 11.04 over the sovev; z 12.04 over the yesod; z 12.04..42 on the floor

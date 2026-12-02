@@ -526,7 +526,14 @@
     const stoaRows = [288, 301, 314, 327];
     const stoaPos = [];
     for (const z of stoaRows)
-      for (let x = -133; x <= 339; x += 12.3) stoaPos.push({ x, z });
+      for (let x = -133; x <= 339; x += 12.3) {
+        // CHULDA_WAY_482 (a report, 2.12.2026: "בכניסה של ההולכי רגל, יש שבר בדלת יש שם את עמודים"; the user: "העולה רגל - בהדגמה עובר דרך
+        // העמוד"): the columns that fell in the ways in from the two gates of Chulda (x 2.3 and x 113, in all four rows) are not built -
+        // the first stood in the open door's leaf, and the pilgrim's walk went through them. The ways are open (8 amot each side of a
+        // gate's middle), as the benches' row before the stoa leaves them (below). A MODEL CHOICE.
+        if (Math.abs(x) < 8 || Math.abs(x - 110) < 8) continue;
+        stoaPos.push({ x, z });
+      }
     H2.colonnade(g, stoaPos, { height: 25, rShaft: 1.35, mat: M2.marble, style: "corinthian" });
     for (const z of stoaRows) H2.box(g, 486, 1.8, 2.8, M2.stoneLight, CX, 25, z);
     const aisleN = H2.box(g, 486, 1, 16, M2.cedar, CX, 26.8, 294.5);

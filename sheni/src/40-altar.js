@@ -471,6 +471,25 @@
       rampMain[k].visible = k === "hair";
     }
     ctx2.labels.push({ text: "שלושה רובדין — חריצים בראש הכבש (רב האי גאון)", x: 60, y: F + 11.4, z: 12.4, size: 1.1, layer: "altarBody32", moveWithAltar: true });
+    // RAMP_BRIDGE_482 (a report, 2.12.2026: "בין הכבש של המזבח למזבח יש רוח, ובמצב הליכה הכהן שעולה למזבח נופל שם"): the air between the
+    // ramp and the altar stays as each reading builds it (a hair, half an amah, an amah and a quarter) - but the walker, a point on the
+    // floor under him, fell into it (into the hair's 0.05 too) down to the sovev, 3 amot, and stood caught there. Now a floor for the
+    // walker alone lies over the ramp's head and the air: the ramp's own plane carried on to the altar's top (and over the three grooves
+    // of the rovdin by the head). Nothing of it is drawn, picked or measured, and the eye's walls do not know it (userData.noPick +
+    // walkFloor: shared/90-entry.js keeps such a mesh for the walk's floor alone). In rampG - it goes with the altar's place.
+    {
+      const z0 = 10.45, z1 = RAMP_HEADS.chaim + 2.8, yb = (z) => F + RAMP_H(z) + 0.01;
+      const bg = new BufferGeometry();
+      bg.setAttribute("position", new BufferAttribute(new Float32Array([47.5, yb(z0), z0, 63.5, yb(z0), z0, 63.5, yb(z1), z1, 47.5, yb(z1), z1]), 3));
+      bg.setIndex([0, 2, 1, 0, 3, 2]);
+      bg.computeVertexNormals();
+      const bm = new Mesh(bg, new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false, side: DoubleSide }));
+      bm.name = "rampWalkBridge";
+      bm.userData.noPick = true;
+      bm.userData.walkFloor = true;
+      bm.castShadow = bm.receiveShadow = false;
+      rampG.add(bm);
+    }
     // 1.9.4 (the user, 11.11.2026: "הכבש של תוספות בבית ראשון נראה לי יותר מציאותי מאשר בבית שני"): the air of the Tosafot's reading was
     // built and not seen, so the cleft (z 10.5..11, over the sovev) was painted dark inside. 1.9.5 (the user: "ללא הדגשה"): the paint
     // is gone - the cleft is real (the ramp's head ends half an amah before the altar, down to the sovev) and is seen as it is.

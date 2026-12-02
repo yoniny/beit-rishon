@@ -796,6 +796,14 @@
       (SH.demoStops || (SH.demoStops = [])).push({ id: "simcha-lamps", running: () => SH.simchaDemo.running(), stop: () => SH.simchaDemo.stop(),
         pause: () => SH.simchaDemo.pause(), resume: () => SH.simchaDemo.resume(), paused: () => SH.simchaDemo.paused(), restart: () => SH.simchaDemo.start() });
       SH.features = SH.features || {};
+      // TEF_SIMCHA_482 (the user, 2.12.2026: "שמחת בית השואבה 1. הפרחי כהונה עם תפילין למרות שזה בלילה"): while the golden lamps are shown -
+      // in the demonstration or by their own place (the young priests on the ladders, pouring the oil) - none wears tefillin: it is the
+      // festival's middle days, and by night (the user's rule, 22.11.2026). Until now only the running demonstration hid them
+      // (people-kit.js tefOK), so the lamps' own place, and the demonstration stopped with the lamps left, showed them
+      if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
+        const TO = SH.tefOff || (SH.tefOff = new Set());
+        if (MG.visible) TO.add("simchaLamps"); else TO.delete("simchaLamps");
+      });
       SH.features.simchaMenorot = { key: "simchaMenorot", timed: false, isOn: () => MG.visible, on: () => { const was = MG.visible; MG.visible = true; cur(); if (!was && D.t0 < 0 && S) resetSet(S); }, off: () => { MG.visible = false; reset(); } };
       if (Array.isArray(ctx2.animated)) ctx2.animated.push(() => {
         if (!MG.visible) return;
@@ -2069,7 +2077,7 @@
       { const NK = SH.nightKit;
         if (NK && NK.P && !NK.P.simchaNight) Object.assign(NK.P, {
           simchaNight: { el: -16, az: 0.15, sunI: 0.75, sunC: 0xa3b5e2, hemI: 1.95, hemC: 0x96a6d6, gndC: 0x4d5578, fog: 0x0a0f1c, exp: 1.1 },
-          simchaLit: { el: -16, az: 0.15, sunI: 0.7, sunC: 0xffcf98, hemI: 2.0, hemC: 0xeec49a, gndC: 0x655036, fog: 0x0c0c14, exp: 1.08 },
+          simchaLit: { el: -16, az: 0.15, sunI: 1.35, sunC: 0xffc67c, hemI: 3.4, hemC: 0xffc88a, gndC: 0x8c6a3c, fog: 0x1c140a, exp: 1.32 },   // LIT_STRONG_482 (the user, 2.12.2026: "ירושלים מואר צריך להיות תאורה ממש חזקה בצבע של אור נרות (כמו היום רק חזק יותר)"): about twice the light, the same lamp-light colour (sunI 0.7, hemI 2.0, exp 1.08 until now)
           simchaDawn: { el: -5, az: 0.15, sunI: 0.95, sunC: 0xd9d6e8, hemI: 2.2, hemC: 0xc8c6d6, gndC: 0x5e5a60, fog: 0x2c3044, exp: 1.1 } }); }
       const stepY = (x, z, rid) => {
         const r = rid ? x - 96 : Math.hypot(x - 96, z);
@@ -3112,14 +3120,17 @@
         [61, "ויוצאים בשער הטדי — דרך שמאל; המסלול בין העזרות לחומות והקצב — בחירת מודל"]
       ];
       const PW = { run: false };
-      const finish = () => { PW.run = false; const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
+      const finish = () => { PW.run = false; const sv = PW.saved; if (sv && sv.lg) sv.lg.visible = sv.labels; if (sv && sv.fade != null && SH.fadeState) { SH.fadeState.on = sv.fade; if (SH.fadeState.repaint) SH.fadeState.repaint(); } if (sv && sv.view && SH.viewLimits) SH.viewLimits.set(sv.view); if (PW.camLow0 === undefined) delete SH.camLow; else SH.camLow = PW.camLow0; PW.saved = null; };
       const start = () => {
         const Wk = SH.walk;
         if (!Wk) return false;
         if (typeof SH.stopDemos === "function") SH.stopDemos("pilgrimWalk");
         let lg = null; try { lg = ctx2.root.getObjectByName("labels"); } catch (_) {}
-        PW.saved = { lg, labels: lg ? lg.visible : true, view: SH.viewLimits ? SH.viewLimits.get() : null };
+        PW.saved = { lg, labels: lg ? lg.visible : true, view: SH.viewLimits ? SH.viewLimits.get() : null, fade: SH.fadeState ? SH.fadeState.on : null };
         if (lg) lg.visible = false;
+        // WALK_SOLID_482 (a report, 2.12.2026: "משום מה הוא עושה את הכל שקוף בתחילת העליה ועוד פעם שניה לפני שנכנסים"): at a man's eye
+        // nothing is see-through - the wall and the gate he walks to stay whole (as the First Temple's walk, 59-parallels.js); given back at the end
+        if (SH.fadeState) { SH.fadeState.on = false; if (SH.fadeState.repaint) SH.fadeState.repaint(); }
         if (SH.viewLimits) SH.viewLimits.include([0, RPw.yf - 2, RPw.zf + 12]);
         PW.camLow0 = SH.camLow; SH.camLow = RPw.yf - 3;
         PW.run = true;

@@ -2535,6 +2535,20 @@
           const mw = free ? "min(" + (el.dataset.mw0 || "760px") + ", " + Math.max(160, Math.round(free - 24)) + "px)" : el.dataset.mw0;
           if (el.style.left !== left) el.style.left = left;
           if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
+          // CAP_OVER_BAR_482 (seen in the pictures of 2.12.2026: since the new bottom bar, BAR_480, a demonstration's caption - 64 px
+          // over the window's foot, in the middle - lay on the tools, and with three lines covered them): the caption stands 10 px
+          // above the tools and above the compass, wherever they are under it; 64 px as before where neither is
+          const H = window.innerHeight || 0, er = el.getBoundingClientRect();
+          let foot = 64;
+          for (const bid of ["tm-nav", "tm-compass"]) {
+            const b = document.getElementById(bid);
+            if (!b) continue;
+            const cs = getComputedStyle(b);
+            if (cs.display === "none" || cs.visibility === "hidden") continue;
+            const r = b.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && r.right > er.left && r.left < er.right) foot = Math.max(foot, Math.round(H - r.top + 10));
+          }
+          if (el.style.bottom !== foot + "px") el.style.bottom = foot + "px";
         }
       } catch (_) {}
     }, 300);

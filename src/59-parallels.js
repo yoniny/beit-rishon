@@ -728,6 +728,16 @@
         for (const [l, z] of LB) if (Math.abs(l.z - (z + dz)) > 1e-6) par_moveLabel(ctx, l, l.x, l.y, z + dz);
       };
       const tefOn = (on) => { const TO = ctx.shared.tefOff || (ctx.shared.tefOff = new Set()); if (on) TO.add("aravah"); else TO.delete("aravah"); };
+      // TEF_OFF_482 (a report, 2.12.2026: "יש להכהנים תפילין בניסוך המים למרות שזה בלילה, וכן חול המועד. זה נוגע גם למצות ערבה"): the
+      // demonstrations wrote their reasons into ctx.shared.tefOff, and nothing in this house read it (the Second Temple's 55-payis.js
+      // does) - so the tefillin stayed. Now, once a frame: while any reason stands, the priest kit's tefillin are hidden (the user's rule,
+      // 22.11.2026: none on Shabbat, a festival, its middle days, nor by night)
+      ctx.animated.push(() => {
+        const K = ark_kit.kit, TO = ctx.shared.tefOff;
+        if (!K || !K.TEF) return;
+        const off = !!(TO && TO.size > 0);
+        if (K.TEF.on === off) K.tefSet(!off);
+      });
       ctx.shared.aravah = {
         get circuit() { return AR.circuit; },
         setCircuit(m) { AR.circuit = m === "all" ? "all" : "priests"; if (AG.visible) pose(); return AR.circuit; },
