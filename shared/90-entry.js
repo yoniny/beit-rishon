@@ -1456,6 +1456,19 @@
     const a = Math.max(0.12, s0 - WALK_BODY * 0.6), b = Math.max(a + 0.05, edge + WALK_BODY * 0.6);
     return { x0: x, z0: z, y0: fy, ux, uz, a, b, D: sL, y1: ly, A, t: 0, T: 0.45 + sL / 8 + 0.05 * (A - Math.min(fy, ly)) };
   }
+  // WALK_CLIMB_GUARD_212 (optional, for the authors of WALK_CLIMB_472 to take or leave; the check of 2.12.2026): the climb took him onto
+  // a parapet a metre wide at the edge of the palace's terrace - the next step fell 18 amot into the valley; into the frame of a laver's
+  // stand (מכונה), 2.4 amot up inside it; and onto the ulam's table under the bread laid on it. A ledge (x, y, z) he climbs onto must be
+  // one to stand on: his body's space clear over it (ent_walkerClear), nothing at his chest or his head half an amah on, and its floor on for
+  // an amah beyond where he lands - or no more than a step under it - not the edge of a drop. A small object that this leaves out is hopped over instead (ent_walkerHop)
+  function ent_walkerClimbOk(x, z, y, ux, uz) {
+    ent_walkerNear(x, z, y, 1.2);
+    if (!ent_walkerClear(x, z, y)) return false;
+    for (const h of [WALK_CHEST, 3.45]) if (ent_wbCast(x, y + h, z, ux, 0, uz, 0.5)) return false;   // room to stand there: nothing at his chest or head half an amah on
+    const y2 = ent_walkerFloor(x + ux, z + uz, y + WALK_UP);
+    if (Number.isFinite(y2) && y2 >= y - WALK_UP) return true;
+    return !!ent_wbCast(x, y + 0.6, z, ux, 0, uz, 1);   // (lower beyond - but a wall rises there: the ledge runs along it, not over a drop)
+  }
   // WALK_RIM_212 (the user's report: stuck by the walk to the yesod in the azara - its kerbs stand a hair over a step, 1.25 - 1.35 amot
   // over the court): a thin rim a little over a step (up to WALK_RIM over his floor) is stepped over at once, as a kerb is, when his floor
   // (a step from his own) goes on within half an amah beyond it and his body has room there; anything wider or higher stays as it was
@@ -1536,6 +1549,7 @@
       if (!Number.isFinite(y) || y <= W.fy + WALK_UP - 0.05 || y > W.fy + WALK_CLIMB + 0.05) continue;
       if (hit(W.x, y + 1.3, W.z, ux, 0, uz, k + 0.2) || hit(W.x, y + W.eye - 0.2, W.z, ux, 0, uz, k + 0.2)) continue;   // a wall over the ledge
       if (hit(x, y + 0.15, z, 0, 1, 0, W.eye + 0.3)) continue;   // a roof over it, under his head
+      if (!ent_walkerClimbOk(x, z, y, ux, uz)) continue;   // WALK_CLIMB_GUARD_212: a ledge to stand on - not a rim over a drop, not into a solid
       W.x = x; W.z = z; W.fy = y;
       return true;
     }
