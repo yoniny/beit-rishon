@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.beit-hamikdash.rishon-3d-model",
   "name": "בית המקדש",
-  "version": "4.8.0",
+  "version": "4.8.1",
   "description": "המקדש כמו שלמדת, ולא כמו שדמיינת: שני הבתים בתלת־ממד, לפי רש״י, מסכת מידות והרמב״ם. המחלוקות במתג, והמקורות — בלחיצה, באוצריא.",
   "author": "יוני מאיר ויוסי כהן (Yossi Cohen), shalomke",
   "homepage": "https://github.com/yoniny/beit-rishon",
