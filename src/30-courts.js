@@ -114,6 +114,8 @@
   var CRT_GAZIT_SEATS = { x: 59.6, z: -68.3, a: 7.9, b: 9.4, n: 71 };
   // 1.3.7: THE RING OF THE LOTS IS NO LONGER DRAWN (CRT_GAZIT_LOTS, x 66.3, z -62.25, r 1.8, since 1.0.1) - the user, 11.11.2026, 21:39,
   // after the search of his library found no source for the daily lots in the First Temple: "ברור שהיה רק בבית שני".
+  // (RINGS_OFF_482, 2.6.2: THE RINGS ARE GONE and the tables and the pillars stand apart - see the note at CRT_SLAUGHTER below. What
+  // follows describes the place as it was built until 2.6.1; the sources, the tables' and the pillars' shapes and the layouts hold.)
   // בית המטבחים (1.0.1-L, FIXES L.68; the sources are in the header - all Second Temple; the user's "תוסיף" makes it a model choice for
   // the First Temple). North of the altar (x 39.5..59.5, its north face z -10) and opposite it ("וכנגד כל המזבח כולו צפון"), at the
   // distances of Middot 5:2 measured from the altar's north face: 8 clear ("מן המזבח לטבעות שמנה אמות"), the rings' place 24 ("מקום
@@ -163,11 +165,25 @@
   // Rabbenu Shemaya there (645 line 106): "ח' עמודים ננסים קצרים ולא גבוהים" - the beams from pillar to pillar on them, with their hooks
   // on both sides and under them, as the reading says ("כעין קורות קצרות באים מעמוד לעמוד"). Until now the stone was 3.4 high.
   var CRT_SLAUGHTER_BEAM = { pillarH: 1.4, beamH: 0.6, beamW: 0.6, hooksPerSpan: 3 };
+  // RINGS_OFF_482 (the user, 2.12.2026, on a report: "צויר בבית ראשון הטבעות של בית המטבחים, אולם בסוטה מ"ח ע"א מבואר שהטבעות התקין אותם
+  // יוחנן כה"ג (שהיה בבית שני) אבל בבית ראשון לא היו שם טבעות"; his decision: "תסיר טבעות לגמרי - תוכל אולי לפרוס יותר את השלחנות
+  // והננסין"). Checked in his library: Sotah 48a (book 119, lines 1655-1656) "עמד והתקין להם טבעות בקרקע"; Rashi there (2172:2379)
+  // "טבעות - להכניס צואר בהמה לתוכו"; the Yerushalmi, Maaser Sheni 5:5 and Sotah 9:11, "ועמד ועשה להן טבעות"; Tiferet Yisrael (Yachin,
+  // Middot 3:5) "עד שהוכיחם יוחנן כה"ג על זה והתקין הטבעות (כסוטה מ"ח א')" - and no source that has rings before him. So NO RINGS in
+  // this house (until 2.6.1: 24 bronze arches, six rows of four, z -20..-40): the floor from the altar's north face to the tables lies
+  // open - the place of the slaughter ("ושחט אתו על ירך המזבח צפנה", Lev 1:11).
+  // THE SPREAD (model choice, his word). Until now the Second Temple's 24 amot of rings were kept, and the 5.5 amot that this court is
+  // shorter (55 from the altar to the wall, 60.5 there) came off the pillars' place: 7 between the two rows (z -50, -57), the tables
+  // half an amah apart (z -43.75..-48.25). Now the Rambam's measures for the Second Temple (Beit HaBechira 5:13-14, book 337 lines
+  // 88-89: "מכותל צפוני עד בית המטבחים שמונה אמות. בית המטבחים י"ב אמות ומחצה", "מקום השולחנות שמונה אמות"): the last row 8 from the wall
+  // (z -57, as it was), the first row 12.5 south of it (z -44.5), the tables' place the 8 amot before it (z -36.5..-44.5) - four tables
+  // in each line, an amah between table and table (centres z -37, -39, -41, -43; the last table's edge half an amah from the pillars'
+  // face), and what is left, 26.5 amot from the altar (z -10) to the first table, open floor. tablesZ0 is where the tables' place
+  // begins: the one-row layouts (the Ra'avyah's, the Gra's) reckon from it, as they did from the end of the rings' place.
   var CRT_SLAUGHTER = {
-    x0: 39.5 + CRT_DX, x1: 59.5 + CRT_DX, ringsZ0: -18, ringsZ1: -42, tablesZ: -46,
-    ringRows: [-20, -24, -28, -32, -36, -40], ringCols: [43.5, 47.5, 51.5, 55.5].map((x) => x + CRT_DX), ringR: 0.55, ringTube: 0.07,
-    tableRows: [-43.75, -45.25, -46.75, -48.25], tableCols: [47.5, 51.5].map((x) => x + CRT_DX), tableW: 2, tableD: 1, tableH: 1.5,
-    pillarRows: [-50, -57], pillarCols: [43.5, 47.5, 51.5, 55.5].map((x) => x + CRT_DX), pillarW: 1, pillarH: 1.4, postW: 0.8, postH: 2.6, hookY: [1.7, 2.6, 3.5]   // 1.0.1-L (A7): were 2, 3.5, [3, 4, 5]
+    x0: 39.5 + CRT_DX, x1: 59.5 + CRT_DX, tablesZ0: -36.5, tablesZ: -40,
+    tableRows: [-37, -39, -41, -43], tableCols: [47.5, 51.5].map((x) => x + CRT_DX), tableW: 2, tableD: 1, tableH: 1.5,
+    pillarRows: [-44.5, -57], pillarCols: [43.5, 47.5, 51.5, 55.5].map((x) => x + CRT_DX), pillarW: 1, pillarH: 1.4, postW: 0.8, postH: 2.6, hookY: [1.7, 2.6, 3.5]   // 1.0.1-L (A7): were 2, 3.5, [3, 4, 5]
   };
 
   // A wall with rectangular holes anywhere (the courts' own copy of the palace's helper, so this module does not depend on 60-palace.js):
@@ -697,12 +713,12 @@
 
     // ---------- בית המטבחים (1.0.1-L, FIXES L.68; the sources in the header, the numbers and their reasons at CRT_SLAUGHTER) ----------
     try {
-      const SL = CRT_SLAUGHTER, scx = (SL.x0 + SL.x1) / 2;   // 49.5: the altar's axis
-      const bronzeSl = M2.bronze.clone();                     // the rings: bronze (model choice - no source names their metal)
-      bronzeSl.roughness = 0.4;
+      const SL = CRT_SLAUGHTER, scx = (SL.x0 + SL.x1) / 2;   // the altar's axis
+      const altarN = CO2.altarZ - CO2.ALTAR / 2;   // -10: the altar's north face
+      const wallIn = CO2.azN + T / 2;              // -65: the court wall's inner face
       const ironSl = new MeshStandardMaterial({ color: 0x3a3a3e, roughness: 0.5, metalness: 0.7 });   // "אנקליות של ברזל": dark grey iron
       const mat4 = new Matrix4();
-      // 1.0.1-L (A5, A6): what differs between the layouts stands in a group of its own; the rings are common to the three
+      // 1.0.1-L (A5, A6): each layout stands in a group of its own (RINGS_OFF_482: nothing is common to them now - the rings are gone)
       const layG = {};
       for (const key of ["book", "meiri", "raavyah", "gra"]) {
         layG[key] = new Group();
@@ -720,16 +736,7 @@
         parent.add(im);
         return im;
       };
-      // the 24 rings: a bronze arch (half a torus standing in the x-y plane, so the neck of the animal lying north-south - "ראשו לדרום",
-      // Tamid 4:1 - passes under it) with a round foot at each end sunk in the floor
-      const ringGeo = mergeGeometries([
-        new TorusGeometry(SL.ringR, SL.ringTube, 8, 20, Math.PI),
-        new CylinderGeometry(0.13, 0.13, 0.08, 12).translate(-SL.ringR, 0.04, 0),
-        new CylinderGeometry(0.13, 0.13, 0.08, 12).translate(SL.ringR, 0.04, 0)
-      ]);
-      const ringAt = [];
-      for (const rz of SL.ringRows) for (const rx of SL.ringCols) ringAt.push([rx, AZ, rz]);
-      inst(ringGeo, bronzeSl, ringAt, "slaughterRings");
+      // RINGS_OFF_482: no rings (CRT_SLAUGHTER above) - the floor between the altar and the tables is open
       // the eight marble tables: a slab on four legs, two lines of four running north-south
       const tw = SL.tableW, td = SL.tableD, th = SL.tableH, legW = 0.2, slab = 0.25;
       const tableParts = [H2.uvWorldBox(new BoxGeometry(tw, slab, td), tw, slab, td).translate(0, th - slab / 2, 0)];
@@ -799,18 +806,21 @@
       // ("oneRow": eight pillars east-west, a table in each gap and the eighth beyond the east end) stood for both.
       // "raavyah" - the Ra'avyah in Tosafot Yom Tov, Middot 3:5 (book 948, line 133): "אלא כל דממזרח למערב עמודים ח'. שלחנות שמנה";
       //   the Rashash there (book 750, line 51): "להראבי"ה משמע דהעמודים הי' בסדר אחד ממזרח למערב וכן השלחנות לפניהם". Eight pillars
-      //   in one east-west row and the eight tables in a row of their own before them, toward the rings: four amot from the rings'
-      //   place (it ends at SL.ringsZ1) and four from the pillars (Middot 5:2 "מן הטבעות לשלחנות ארבע, מן השלחנות ולננסין ארבע").
+      //   in one east-west row and the eight tables in a row of their own before them, toward the altar: four amot from where the
+      //   tables' place begins (SL.tablesZ0; until RINGS_OFF_482 the end of the rings' place) and four from the pillars (Middot 5:2
+      //   "מן הטבעות לשלחנות ארבע, מן השלחנות ולננסין ארבע").
       // "gra" - the Gra on Middot 5:2 (book 7509, line 67): "נמצא היו ז' אוירים וכנגד כל אויר היה שולחן הרי ז' שולחנות ושולחן הח'
       //   הי' עמוד אצל הננס שבקצה מבחוץ ואות' השולחן היה ד' אמות וכל השולחנות היו עומדים בשורה אחת ... הרי מן מקום שהתחילו השולחנות
-      //   עד שהתחילו הננסין ד' אמות דהיינו כאורך השולחן". ONE ROW NORTH-SOUTH: four amot from the rings the eighth table, four amot
-      //   long; then pillar, table, pillar ... the last pillar's north face eight amot from the court's wall (5:2). In this model
-      //   that leaves nine and a half amot for the eight pillars and the seven tables (the rings' place ends three amot further north
-      //   than in the Second Temple model) - slim pillars, half an amah, and short tables.
+      //   עד שהתחילו הננסין ד' אמות דהיינו כאורך השולחן". ONE ROW NORTH-SOUTH: four amot from where the tables' place begins the
+      //   eighth table, four amot long; then pillar, table, pillar ... the last pillar's north face eight amot from the court's wall
+      //   (5:2). RINGS_OFF_482: that is the 12.5 amot of the pillars' place now (z -44.5..-57; until 2.6.1 nine and a half, with slim
+      //   pillars and short tables, and the row ran on to z -59.5 - eight amot from the wall's MIDDLE line, CO.azN, not from its face:
+      //   a mistake carried from the Second Temple model, where -67.5 is the wall's face): pillars half an amah and tables about an
+      //   amah, as that model's.
       // MODEL CHOICES: the rows' place across the court, the tables' breadth and the short tables' length, the Gra's hooks' faces
       // (east and west - the faces the tables leave free).
       {
-        const R = CRT_SLAUGHTER_ROW, tw2 = R.tableW, td2 = R.tableD, TZ = SL.ringsZ1 - 4 - td2 / 2, PZ = SL.ringsZ1 - 4 - td2 - 4 - SL.pillarW / 2;   // -47 and -52.5
+        const R = CRT_SLAUGHTER_ROW, tw2 = R.tableW, td2 = R.tableD, TZ = SL.tablesZ0 - 4 - td2 / 2, PZ = SL.tablesZ0 - 4 - td2 - 4 - SL.pillarW / 2;   // -41.5 and -47 (until RINGS_OFF_482 -47 and -52.5)
         const rowAt = R.cols.map((x) => [x, AZ, PZ]);
         const t2 = [H2.uvWorldBox(new BoxGeometry(tw2, slab, td2), tw2, slab, td2).translate(0, th - slab / 2, 0)];
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) t2.push(H2.uvWorldBox(new BoxGeometry(legW, th - slab, legW), legW, th - slab, legW).translate(sx * (tw2 / 2 - legW / 2 - 0.05), (th - slab) / 2, sz * (td2 / 2 - legW / 2 - 0.1)));
@@ -820,9 +830,9 @@
         twin(inst(hookGeo, ironSl, rowAt, "slaughterHooks-raavyah", false, layG.raavyah));
       }
       {
-        // the row stands WEST of the hall of hewn stone (x 46.5; the hall's west face is at x 48, its south face at z -58): on the
-        // altar's axis it would run into the hall, eight amot short of the court's wall
-        const PW = 0.4, GXG = Math.min(scx, CRT_GAZIT.x0 - 1.5), Z0 = SL.ringsZ1 - 4, ZP0 = Z0 - 4 - PW / 2, ZP1 = CO.azN + 8 + PW / 2, STEP = (ZP0 - ZP1) / 7;   // the eighth table -46..-50; the pillars' centres -50.2 .. -59.3
+        // RINGS_OFF_482: the row on the altar's axis. Until 2.6.1 it stood west of the hall of hewn stone (x 46.5 + CRT_DX), because it
+        // ran on to z -59.5 and would have gone into the hall (its south face z -58); ending at z -57 it stands clear of it, an amah.
+        const PW = 0.5, GXG = scx, Z0 = SL.tablesZ0 - 4, ZP0 = Z0 - 4 - PW / 2, ZP1 = wallIn + 8 + PW / 2, STEP = (ZP0 - ZP1) / 7;   // the eighth table -40.5..-44.5; the pillars' centres -44.75 .. -56.75, 1.71 apart
         const colAt = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [GXG, AZ, ZP0 - i * STEP]);
         inst(H2.uvWorldBox(new BoxGeometry(PW + 0.1, SL.pillarH, PW + 0.1), PW + 0.1, SL.pillarH, PW + 0.1).translate(0, SL.pillarH / 2, 0), M2.stoneSmooth, colAt, "slaughterPillars-gra", true, layG.gra);
         inst(H2.uvWorldBox(new BoxGeometry(PW, SL.postH, PW), PW, SL.postH, PW).translate(0, SL.pillarH + SL.postH / 2, 0), M2.cedar, colAt, "slaughterPosts-gra", true, layG.gra);
@@ -859,7 +869,7 @@
         lg.visible = false;
         g.add(lg);
         ctx.layers.onkGlow = lg;
-        ctx.labels.push({ text: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מדות ג, ה)", x: scx, y: AZ + 6.6, z: -46.5, size: 1.1, layers: ["onkGlow"] });
+        ctx.labels.push({ text: "״ואנקליות של ברזל היו קבועין בהם, ושלשה סדרים היו לכל אחד ואחד, שבהם תולין״ (מדות ג, ה)", x: scx, y: AZ + 6.6, z: -41, size: 1.1, layers: ["onkGlow"] });
         const ON = { on: false, timer: null };
         const glowSet = (on) => { ON.on = !!on; for (const t of glows) t.visible = ON.on; lg.visible = ON.on; };
         ctx.shared.onkliot = (on, noFly) => {
@@ -868,7 +878,7 @@
           if (!ON.on) return;
           const fly = ctx.ui && typeof ctx.ui.fly === "function" ? ctx.ui.fly : typeof ctx.flyTo === "function" ? ctx.flyTo : null;
           // from the south, over the tables: all the pillars (SLAUGHTER_SPLIT_211: the Gra's row, which runs north-south, from the west)
-          if (fly && !noFly) { if (ctx.shared.slaughterLayout.current === "gra") fly([CRT_GAZIT.x0 - 18, AZ + 10, -50], [CRT_GAZIT.x0 - 1.5, AZ + 2.2, -53]); else fly([scx, AZ + 10.5, -36.5], [scx, AZ + 2.5, -53.5]); }
+          if (fly && !noFly) { if (ctx.shared.slaughterLayout.current === "gra") fly([scx - 17, AZ + 10, -47], [scx, AZ + 2.2, -50.5]); else fly([scx, AZ + 10.5, -30], [scx, AZ + 2.5, -50]); }   // RINGS_OFF_482: with the rows
           ON.timer = setTimeout(() => glowSet(false), 15000);
         };
         ctx.shared.modelButtons = ctx.shared.modelButtons || [];
@@ -884,26 +894,27 @@
       // from the fly point they cover no ring, table or pillar, and in the court's default view they do not lie on the altar's or the Sea's
       // label (at x 49.5, y 13 the first one lay on "מזבח הנחושת"; at x 41.5, y 8.6 the second stood at the demonstration's stop and the
       // cedar posts hid its first word)
-      lbl("בית המטבחים — הטבעות (מדות ג, ה; ה, ב; תמיד ד, א)", 56 + CRT_DX, AZ + 12, -14, 2.8);
-      lbl("שלחנות השיש (שקלים ו, ד; מדות ג, ה)", 40 + CRT_DX, AZ + 9, -39, 2.4);
+      // RINGS_OFF_482: the place's label over the open floor (its text was "בית המטבחים — הטבעות (מדות ג, ה; ה, ב; תמיד ד, א)"), the
+      // tables' and the pillars' with them
+      lbl("בית המטבחים (ויקרא א, יא; מדות ג, ה)", 56 + CRT_DX, AZ + 12, -18, 2.8);
+      lbl("שלחנות השיש (שקלים ו, ד; מדות ג, ה)", 40 + CRT_DX, AZ + 9, -33.5, 2.4);
       lbl("הננסין (מדות ג, ה; תמיד ג, ה)", 60 + CRT_DX, AZ + 14, -50, 2.6);
       ctx.shared.flyPoints = ctx.shared.flyPoints || {};
-      // the whole place from the south-south-east, high: the rows of rings nearly level on the screen, all 24 arches, the two lines of tables,
-      // the two rows of pillars, the altar's north edge at the bottom, the chamber's face at the top and the Sea in its corner on the right
-      // ("מול השולחנות והטבעות"). 46 above the floor, y 52, above the house's top (47.5), so the UI's turn buttons never put the camera
-      // inside a solid (checked headless)
+      // the whole place from the south-south-east, high: the open floor, the two lines of tables, the two rows of pillars, the altar's
+      // north edge at the bottom, the chamber's face at the top and the Sea in its corner on the right. 46 above the floor, y 52, above
+      // the house's top (47.5), so the UI's turn buttons never put the camera inside a solid (checked headless)
       ctx.shared.flyPoints.slaughterPlace = { pos: [66 + CRT_DX, AZ + 46, -2], target: [58 + CRT_DX, AZ + 1, -36] };
-      // close: from the south over the rings, 6.5 above the floor (above the cedar posts): the arches in front, the two lines of tables, both
-      // rows of pillars with their hooks, the chamber's face behind them (the turn buttons' circle, 13.2 across the floor, stays clear of it)
-      ctx.shared.flyPoints.slaughterPlaceClose = { pos: [52, AZ + 6.5, -31], target: [scx, AZ + 3, -44] };
-      const altarN = CO2.altarZ - CO2.ALTAR / 2;   // -10: the altar's north face
-      const wallIn = CO2.azN + T / 2, pR = SL.pillarRows;   // -65: the court wall's inner face
+      // close: from the south over the open floor, 6.5 above the floor (above the cedar posts): the two lines of tables in front, both
+      // rows of pillars with their hooks, the chamber's face behind them (RINGS_OFF_482: 5.5 further south, with the tables)
+      ctx.shared.flyPoints.slaughterPlaceClose = { pos: [52, AZ + 6.5, -25.5], target: [scx, AZ + 3, -40] };
+      const pR = SL.pillarRows;
       ctx.shared.slaughterPlace = {
-        x0: SL.x0, x1: SL.x1, z0: pR[1] - 1, z1: SL.ringsZ0, y: AZ, axisX: scx,
-        rings: { rows: SL.ringRows.slice(), cols: SL.ringCols.slice(), r: SL.ringR, place: [SL.ringsZ0, SL.ringsZ1], secondRing: { morning: [SL.ringCols[0], SL.ringRows[1]], evening: [SL.ringCols[3], SL.ringRows[1]] } },
-        tables: { rows: SL.tableRows.slice(), cols: SL.tableCols.slice(), size: [SL.tableW, SL.tableH, SL.tableD], middleZ: SL.tablesZ },
+        x0: SL.x0, x1: SL.x1, z0: pR[1] - 1, z1: altarN, y: AZ, axisX: scx,
+        rings: null,   // RINGS_OFF_482
+        floor: [SL.tablesZ0, altarN],   // the open floor: from the first table to the altar's north face
+        tables: { rows: SL.tableRows.slice(), cols: SL.tableCols.slice(), size: [SL.tableW, SL.tableH, SL.tableD], middleZ: SL.tablesZ, place: [pR[0], SL.tablesZ0] },
         pillars: { rows: pR.slice(), z: pR[0], cols: SL.pillarCols.slice(), h: SL.pillarH, postH: SL.postH, hookY: SL.hookY.slice(), topY: AZ + SL.pillarH + SL.postH },
-        distances: { altarToRings: altarN - SL.ringsZ0, ringsPlace: SL.ringsZ0 - SL.ringsZ1, ringsToTables: SL.ringsZ1 - SL.tablesZ, tablesToPillars: SL.tablesZ - pR[0], pillarsPlace: pR[0] - pR[1], pillarsToWall: pR[1] - wallIn, lastRowToGazit: pR[1] - GZ.z1 }
+        distances: { altarToTables: altarN - SL.tablesZ0, tablesPlace: SL.tablesZ0 - pR[0], pillarsPlace: pR[0] - pR[1], pillarsToWall: pR[1] - wallIn, lastRowToGazit: pR[1] - GZ.z1 }
       };
     } catch (e) {
       console.warn("[courts] בית המטבחים skipped", e);

@@ -69,5 +69,26 @@ console.log('flyPoints used by UI:', [...used].sort().join(', '));
     }
   }
 }
+// SWALLOWED_482 (3.12.2026): a note put in the middle of a line turns the rest of the line into a note. In 4.2.0 "// WATER_420 ..." went
+// into the middle of a line of src/59-parallels.js; the "const pgy = ...; pool.position.set(...); outer.add(pool);" after it was no code any
+// more, the City of David's build threw at the next line and stopped there - unseen (the build's own try / catch) until the user found
+// the walker under the city's ground (4.8.1). So: a line that has code, then "   // ", and whose note ENDS like code (; { or }) and
+// holds a statement's beginning - is a problem. A note that quotes code and ends with words is not.
+{
+  const PAT = /(\bconst [A-Za-z_$][\w$]* = |\blet [A-Za-z_$][\w$]* = |\.position\.set\(|\.add\([A-Za-z_$][\w$.]*\);|\buserData\.[A-Za-z]+ = |\bfor \(const |\bif \([^)]*\) [A-Za-z_$][\w$.]*\()/;
+  for (const d of ['src', 'src/slots', 'shared', 'shared/frag', 'sheni/src', 'sheni/src/slots', 'unified']) {
+    const dd = path.join(root, d);
+    if (!fs.existsSync(dd)) continue;
+    for (const f of fs.readdirSync(dd)) {
+      if (!/\.js$/.test(f)) continue;
+      fs.readFileSync(path.join(dd, f), 'utf8').split('\n').forEach((ln, i) => {
+        const m = /\S.*?;\s{2,}\/\/ /.exec(ln);
+        if (!m) return;
+        const tail = ln.slice(m.index + m[0].length);
+        if (PAT.test(tail) && /[;{}]\s*$/.test(tail)) warn(d + '/' + f + ':' + (i + 1) + ' a note in the middle of the line swallows code: "' + tail.slice(0, 90) + '..."');
+      });
+    }
+  }
+}
 console.log(problems ? problems + ' problem(s)' : 'OK: no blocking problems');
 process.exit(problems ? 1 : 0);

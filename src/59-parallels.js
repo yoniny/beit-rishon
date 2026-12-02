@@ -2090,7 +2090,14 @@
           seg(outer, ax - off, az, bx - off, bz - 8, WH - 1, WT, true); seg(outer, cx2 - off, cz2, ax - off, az, WH - 1, WT, true);
           seg(outer, bx - off, bz - 8, bx + 30, bz - 8, WH - 1, WT, true);
           const pz = MILLO_C.z + 14, px = ax + (bx - ax) * (pz - az) / (bz - az) - off / 2;   // midway between the two walls
-          const pool = new Mesh(new BoxGeometry(9, 0.3, 22), tm_water(new MeshStandardMaterial({ color: 0x2f6a9a, roughness: 0.15, metalness: 0.1 }), { scale: 1.4 }));   // WATER_420 (a little deeper: the sky is drawn in it now) const pgy = Math.max(groundAt(px - 5, pz), groundAt(px + 5, pz), groundAt(px, pz)); pool.position.set(px, pgy + 0.25, pz); pool.userData.noPick = true; outer.add(pool);
+          const pool = new Mesh(new BoxGeometry(9, 0.3, 22), tm_water(new MeshStandardMaterial({ color: 0x2f6a9a, roughness: 0.15, metalness: 0.1 }), { scale: 1.4 }));   // WATER_420 (a little deeper: the sky is drawn in it now)
+          // CITY_BUILD_482 (the user, 2.12.2026 23:59: "עיר דוד במצב הליכה מציג את הבתים באוויר"): the WATER_420 note above was put (4.2.0) in the
+          // middle of this line, and everything after it on the line became part of the note - "const pgy = ..." and the pool's placing. So
+          // the next line threw "pgy is not defined", and the city's build stopped here, every time, since 4.2.0: no pool, none of what is
+          // built after it (the tower, the tombs, David's house, the tent), no ML.cityParts (the rows of the opinions could not show or
+          // hide the city's parts), no channel - and no userData.walkFloor on the ground (WALK_CITY_N7, at the end of the build), so in
+          // walk mode the walker stood on the mount's rock, ten amot under the city's ground, and saw the houses from below, in the air.
+          const pgy = Math.max(groundAt(px - 5, pz), groundAt(px + 5, pz), groundAt(px, pz)); pool.position.set(px, pgy + 0.25, pz); pool.userData.noPick = true; outer.add(pool);
           for (const [dx, dz, lx, lz] of [[-5, 0, 0.8, 23.6], [5, 0, 0.8, 23.6], [0, -11.4, 10.6, 0.8], [0, 11.4, 10.6, 0.8]]) H2.box(outer, lx, 4.2, lz, M2.stoneLight || M2.stone, px + dx, pgy - 3.6, pz + dz);
           ML.poolAt = [px, pz];
         }

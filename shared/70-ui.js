@@ -260,6 +260,42 @@
     });
     return true;
   }
+  // MENU_ORDER_482 (the user, 2.12.2026 23:39: "צריך עדכון תפריטים ומחיקת כפילויות והאתמת התפריט שלא יהיה מעבר קיצוני ממתג למתג; שקול גם
+  // בתוך הקטגוריות מה לשנות שם / להעביר מתגים לקטגוריות אחרות; בקיצור תעשה סדר ממש"): THE LAST WORD ON THE PANEL'S GROUPS AND THEIR
+  // ORDER, one table for a house (its slot buildUI.after-PLACES calls this after all its own sorting). spec.groups: [[the group's
+  // name, [titles - a title or its beginning]], ...] - the groups in the panel's order, each with its places in order; a place is
+  // taken from whatever group it stands in (so a group is renamed, split or joined just by the table). spec.skip: groups left as they
+  // are, after the listed ones (the completions, which have no buttons). A place that no list names stays in its old group, after the
+  // listed groups (or at the end of the listed group of the same name) - and both that and a title that finds no place are written
+  // to the console, so that a place added later is seen and given its spot. The group "הדגמות" is made after this, from the house's
+  // list (ui_demosList), and stands first as before.
+  // The order was measured (scan482/tools/placesdump.mjs: each place's target and the jump from the place before it).
+  function ui_menuOrder(PLACES, spec) {
+    const skip = new Set(spec.skip || []);
+    const take = (w) => {
+      for (const pass of [0, 1]) for (const g of PLACES) {
+        if (skip.has(g[0])) continue;
+        const k = g[1].findIndex((it) => it && (pass ? String(it.t).startsWith(w) : it.t === w));
+        if (k >= 0) return g[1].splice(k, 1)[0];
+      }
+      return null;
+    };
+    const out = [];
+    for (const [name, titles] of spec.groups) {
+      const items = [];
+      for (const w of titles) { const it = take(w); if (it) items.push(it); else console.warn("[ui.js] menu order: no place " + w); }
+      out.push([name, items]);
+    }
+    for (const g of PLACES) {
+      if (!g[1].length) continue;
+      if (skip.has(g[0])) { out.push(g); continue; }
+      for (const it of g[1]) console.warn("[ui.js] menu order: not listed - " + g[0] + " / " + (it && it.t));
+      const same = out.find((q) => q[0] === g[0]);
+      if (same) same[1].push(...g[1]); else out.push(g);
+    }
+    PLACES.length = 0;
+    for (const g of out) if (g[1].length) PLACES.push(g);
+  }
   function ui_stripSrc(text) {
     // SRC_NAMES_470: "(ר״ת; עד היכן — בחירת מודל)" - the source before the semicolon goes, the rest of the bracket stays
     text = String(text == null ? "" : text).replace(/\(([^()]{1,40});\s*([^()]{1,70})\)/g, (m, a, b) => (ui_srcIs(a.trim()) ? "(" + b + ")" : m));
@@ -760,6 +796,7 @@ body.tm-measuring canvas{cursor:crosshair}
 /* CARD_SEARCH_481: the cards' field under the buttons' one, and the cards found (shared/70-ui.js) */
 #tm-csearch{display:block;width:100%;box-sizing:border-box;height:28px;margin-top:6px;padding:0 8px;border-radius:8px;border:1px solid var(--tm-ui-edge);background:rgba(var(--tm-ui-field-rgb),.9);color:var(--tm-ui-title);font:13px 'Segoe UI',Arial,sans-serif;direction:rtl;outline:none}
 #tm-csearch:focus{border-color:var(--tm-ui-title);box-shadow:0 0 0 1px rgba(243,220,154,.4)}
+#tm-csearch-box .note{font-size:11.5px;line-height:1.5;color:var(--tm-ui-dim);margin:4px 2px 0}
 #tm-csearch-res{display:none;margin:2px 0 10px}
 #tm-csearch-res.on{display:block}
 #tm-csearch-res .n{padding:2px 2px 7px;font-size:12px;color:#d9cfa8}
@@ -849,6 +886,7 @@ body.tm-measuring canvas{cursor:crosshair}
   #tm-print .tm-src{font-size:.8em;opacity:1}
   #tm-print .cr{font-size:9pt;color:#555;margin:3mm 0 0}
   #tm-print .cr a{color:#000}
+  #tm-print .cr .rights{margin-top:1mm}
   #tm-print .pg2{break-before:page;page-break-before:always}
   #tm-print .rs a{color:#000}
   #tm-print .rs{margin-top:2mm;font-size:9.5pt;color:#333}
@@ -2304,6 +2342,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       const secViews = document.createElement("div");
       secViews.className = "sec";
       secViews.textContent = "מבטים";
+      let uiCardSearch = null;   // CARD_SEARCH_END_482: the cards' search - its header, its field and its list - for the panel's end
       // ----- 1.0.1-L (the user: search in all the buttons): a field above the views. It filters every button of the panel by its name, without regard to nikud
       // or to quotation marks; the groups that hold a match open, the rest step aside; an empty field brings everything back as it was. Nothing per frame. -----
       {
@@ -2422,14 +2461,41 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         const cin = document.createElement("input");
         cin.id = "tm-csearch";
         cin.type = "search";
-        cin.placeholder = "חיפוש בתוך הכרטיסיות...";
+        cin.placeholder = "מילה מן ההסברים…";
         cin.setAttribute("aria-label", "חיפוש מילה בתוך ההסברים שבכרטיסיות");
         cin.autocomplete = "off";
-        wrap.appendChild(cin);
+        // CARD_SEARCH_END_482 (the user, 2.12.2026 23:39: "את החיפוש בכרטסת תעביר לסוף התפריט"): the cards' field is no more under the
+        // buttons' field at the panel's head - it has a section of its own at the panel's end, before the search in the sources' words
+        // (uiCardSearch: put into the panel where the end is built, below). While it lists, the rest of the panel steps aside as before,
+        // and the list stands under the field. The buttons' field, when it finds no button, offers the same words here (a link).
+        const csec = document.createElement("div");
+        csec.className = "sec";
+        csec.id = "tm-csearch-sec";
+        csec.textContent = "חיפוש בתוך הכרטיסיות";
+        const cbox = document.createElement("div");
+        cbox.id = "tm-csearch-box";
+        cbox.appendChild(cin);
+        const cnote = document.createElement("div");
+        cnote.className = "note";
+        cnote.textContent = "כותבים מילה, ומקבלים את הכרטיסיות שבהן היא כתובה.";
+        cbox.appendChild(cnote);
         const cres = document.createElement("div");
         cres.id = "tm-csearch-res";
         cres.setAttribute("aria-live", "polite");
-        panel.appendChild(cres);
+        uiCardSearch = [csec, cbox, cres];
+        {
+          const a = document.createElement("a");
+          a.id = "tm-csearch-jump";
+          a.textContent = " לחיפוש בתוך הכרטיסיות ↓";
+          a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            const q = input.value;
+            cin.value = q;
+            cRun();
+            try { cin.focus({ preventScroll: true }); } catch (_) {}
+          });
+          none.appendChild(a);
+        }
         let cIndex = null, cSaved = null, cTop = 0;
         const cBuild = () => {   // (once, at the first search - the panel is whole by then)
           const out = [], seen = new Set();
@@ -2536,7 +2602,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             cTop = panel.scrollTop;
             cSaved = new Map();
             for (const el of Array.from(panel.children)) {
-              if (el === wrap || el === cres) continue;
+              if (el === wrap || el === cres || el === csec || el === cbox) continue;   // CARD_SEARCH_END_482
               cSaved.set(el, el.style.display);
               el.style.display = "none";
             }
@@ -3953,6 +4019,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         document.addEventListener("visibilitychange", syncHQ);
       }
       //@@slot buildUI.secLay
+      if (uiCardSearch) for (const el of uiCardSearch) panel.appendChild(el);   // CARD_SEARCH_END_482 (72-words.js puts its own section after it, before the units' line)
       panel.appendChild(units);
       const foot = document.createElement("div");
       foot.id = "tm-foot";
@@ -4063,7 +4130,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ]);
         sec("התפריט שבצד", [
           "בתפריט רשומים כל המקומות. לחיצה על שם — מעבירה אל המקום ופותחת עליו הסבר.",
-          "שורת החיפוש שבראש התפריט: כתוב מילה, ויופיעו המקומות שמתאימים לה. השורה שמתחתיה, ״חיפוש בתוך הכרטיסיות״, מחפשת את המילה בתוך ההסברים, ומציגה את הכרטיסיות שבהן היא כתובה — לחיצה על אחת פותחת אותה.",
+          "שורת החיפוש שבראש התפריט: כתוב מילה, ויופיעו המקומות שמתאימים לה. בסוף התפריט, ״חיפוש בתוך הכרטיסיות״: שם המילה מחופשת בתוך ההסברים, ומוצגות הכרטיסיות שבהן היא כתובה — לחיצה על אחת פותחת אותה.",   // CARD_SEARCH_END_482
           "״שיטות ומחלוקות״: כאן בוחרים איך לצייר דבר שנחלקו בו. לחיצה על שיטה — משנה את המודל מיד.",
           "״מה חדש בגרסה זו״, בסוף התפריט — פותח שוב את רשימת החידושים."
         ]);
@@ -4162,6 +4229,19 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
             gh.href = "https://github.com/yoniny/beit-rishon";
             gh.textContent = "github.com/yoniny/beit-rishon";
             cr.appendChild(gh);
+            // PRINT_RIGHTS_482 (the user's decision 13 א, 2.12.2026, after the check against the plugin-writing rules of
+            // Hadabadra/Prayer-pointA, branch otzaria-plugin-skill: "בכל ייצוא או הדפסה: ״כל הזכויות שמורות״ וקישורים לתוסף בחנות
+            // ובגיטהאב"): the plugin's page in Otzaria's store (its store id, from the store's own answer to the 4.8.1 release) - the
+            // address written out, as GitHub's - and the words "כל הזכויות שמורות" on a line of their own
+            cr.appendChild(document.createTextNode(" · בחנות התוספים של אוצריא: "));
+            const sto = document.createElement("a");
+            sto.href = "https://otzaria.org/plugins/6ae7d6d59f8b919ec601bb14";
+            sto.textContent = "otzaria.org/plugins/6ae7d6d59f8b919ec601bb14";
+            cr.appendChild(sto);
+            const rights = document.createElement("div");
+            rights.className = "rights";
+            rights.textContent = "כל הזכויות שמורות.";
+            cr.appendChild(rights);
             return cr;
           };
           const tb = xOpen ? xBody : cardSpr ? cardBody : null, tr = xOpen ? xRefs : cardSpr ? cardRefs : null;
