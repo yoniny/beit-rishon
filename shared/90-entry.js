@@ -1460,6 +1460,7 @@
     for (const o of [-WALK_BODY, WALK_BODY]) if (ent_wbCast(x + px * o, A + 0.1, z + pz * o, ux, 0, uz, sL + WALK_BODY)) return null;
     for (const h of [1.3, 2.4, 3.45]) if (ent_wbCast(lx, ly + h, lz, ux, 0, uz, WALK_BODY + 0.05)) return null;
     if (!ent_walkerClear(lx, lz, ly)) return null;
+    if (ent_walkerBarrier(lx, lz, ly)) return null;   // WALK_BARRIER_483: no landing on a fence or a roof
     const a = Math.max(0.12, s0 - WALK_BODY * 0.6), b = Math.max(a + 0.05, edge + WALK_BODY * 0.6);
     return { x0: x, z0: z, y0: fy, ux, uz, a, b, D: sL, y1: ly, A, t: 0, T: 0.45 + sL / 8 + 0.05 * (A - Math.min(fy, ly)) };
   }
@@ -1476,12 +1477,16 @@
     if (Number.isFinite(y2) && y2 >= y - WALK_UP) return true;
     return !!ent_wbCast(x, y + 0.6, z, ux, 0, uz, 1);   // (lower beyond - but a wall rises there: the ledge runs along it, not over a drop)
   }
-  // WALK_BARRIER_483 (the user, 3.12.2026 02:49, of the City of David: "הוא מדלג, חוצה, עושה מה שבא"; his rule of 2.12.2026: a low
-  // barrier like the soreg is very large - one passes only through its openings): the low wall round a yard of the city is 5 to 9 amot
-  // long and 1.3 to 1.8 over the lane - under WALK_LONG_212's length when met at its middle, and as low as a kerb, so he hopped over it
-  // (6 of 8 sent at one), climbed onto it by a house's corner, or stepped onto it from the higher ground behind. A mesh that says
-  // userData.walkBarrier (set where the house builds it) is a fence: never stepped onto from below (more than 0.3 over his floor),
-  // never a kerb to step over, never a ledge to climb, never hopped - he goes round it to its opening. Is the top at (x, top, z) one?
+  // WALK_BARRIER_483 (the user, 3.12.2026 02:49, of the City of David: "הוא לא קיבל את ההוראה שלא לעבור בתים... הוא מדלג, חוצה, עושה מה
+  // שבא"; his rule of 2.12.2026: a low barrier like the soreg is very large - one passes only through its openings): some things are
+  // walls and never floors. The low wall round a yard of the city is 5 to 9 amot long and 1.3 to 1.8 over the lane - under
+  // WALK_LONG_212's length when met at its middle, and as low as a kerb, so he hopped over it (6 of 8 sent at one), climbed onto it by a
+  // house's corner, or stepped down onto it from the higher ground behind; and a house's roof under a terrace's wall was two climbs of
+  // under two amot from the lane above it (the wall's top, then the roof) - he stood on the roofs. A mesh that says
+  // userData.walkBarrier (set where the house builds it: the yards' walls, the parapets, the garden's wall, the houses and their roofs)
+  // is never stood upon: not stepped onto - from below, from its own height or from above - not a kerb to step over, not a ledge to
+  // climb, not hopped over and not landed on. One who already stands on one (the walk begun there) walks on it and off it.
+  // Is the top at (x, top, z) one? (the near list of the step - after ent_walkerNear)
   function ent_walkerBarrier(x, z, top) {
     const h = ent_wbCast(x, top + 0.3, z, 0, -1, 0, 0.6);
     return !!(h && h.object && h.object.userData && h.object.userData.walkBarrier);
@@ -1532,6 +1537,7 @@
     ent_walkerBody(d, W.eye);
     const n = Math.max(1, Math.ceil(d.length() / 0.33));
     let x = W.x, z = W.z, fy = W.fy, moved = 0;
+    let onBar = ent_walkerBarrier(x, z, fy);   // WALK_BARRIER_483: already on one - he may walk on it and off it
     W.floorStop = null;   // WALK_HOP_212: what stopped him in the floor (a kerb, a rim) - for the push's measuring (ent_walkerHop)
     for (let i = 1; i <= n; i++) {
       const sx = W.x + (d.x * i) / n, sz = W.z + (d.z * i) / n;
@@ -1547,7 +1553,9 @@
         break;
       }
       if (!Number.isFinite(y)) break;
-      if (y > fy + 0.3 && ent_walkerBarrier(sx, sz, y)) { W.floorStop = { x: sx, z: sz, y }; break; }   // WALK_BARRIER_483: a fence's top is no step
+      { const bar = ent_walkerBarrier(sx, sz, y);   // WALK_BARRIER_483: a fence's or a roof's top is no floor - from below, level or above
+        if (bar && !onBar) { W.floorStop = { x: sx, z: sz, y }; break; }
+        onBar = bar; }
       moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
     }
     W.x = x; W.z = z; W.fy = fy;

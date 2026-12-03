@@ -1865,7 +1865,7 @@
         // WALK_CITY_483: the Millo's own things are the walker's too - the square's floor and fence (its gate in the east), the houses, the
         // tents, the mound with its low wall and its crown, the tower. Not the pilgrims (figures: he walks through them, as everywhere) and
         // not the small stones on the mound's sides
-        for (const q of [P, T]) q.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; });
+        for (const q of [P, T]) q.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; if (o.isMesh && /^milloHouses/.test(o.name)) o.userData.walkBarrier = true; });
         ML.parts = { P, T, tentsP, tentsT, housesP, housesT, davidT, fence, tower, pilgrims, gy };
         return ML.parts;
       };
@@ -2251,8 +2251,10 @@
         // in the city is the walker's: the same flag, still noPick for the eye, the click and the camera. Left out (userData.walkNot): the
         // water of the pool between the walls (he walks its bed) and the shields hung on the tower. The garden's low bushes too (leaves an amah high). The yards' low walls are barriers
         // (userData.walkBarrier, 90-entry.js WALK_BARRIER_483): a fence round a yard, open to its lane - entered there, not over the wall;
-        // and so the garden's wall, the low side walls of the terraces' flights of steps and the parapets of the stairs to the pool.
-        CG.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; if (o.isMesh && /^irDavid(Courts|StepSides|StairsRail|GardenWall)$/.test(o.name)) o.userData.walkBarrier = true; });
+        // and so the garden's wall, the low side walls of the terraces' flights of steps and the parapets of the stairs to the pool. The
+        // houses and their roofs too: a roof under a terrace's wall was two climbs from the lane above (the wall's top, then the roof), or a
+        // step down from a higher wall - a barrier is never stood upon, so no one walks the roofs.
+        CG.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; if (o.isMesh && /^irDavid(Courts|StepSides|StairsRail|GardenWall|Houses|HousesRoof)$/.test(o.name)) o.userData.walkBarrier = true; });
         ML.cityParts = { wallG, breachFill, outer, towers, fortG, towerG, stairG, davidG, arkTent };
         try { buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         applyMillo();
