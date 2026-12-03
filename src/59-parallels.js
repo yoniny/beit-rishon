@@ -1865,7 +1865,8 @@
         // WALK_CITY_483: the Millo's own things are the walker's too - the square's floor and fence (its gate in the east), the houses, the
         // tents, the mound with its low wall and its crown, the tower. Not the pilgrims (figures: he walks through them, as everywhere) and
         // not the small stones on the mound's sides
-        for (const q of [P, T]) q.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; if (o.isMesh && /^milloHouses/.test(o.name)) o.userData.walkBarrier = true; });
+        for (const q of [P, T]) q.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; });
+        for (const q of [tentsP, tentsT, housesP, housesT, davidT, fence, tower]) q.traverse((o) => { if (o.isMesh) o.userData.walkBarrier = true; });   // (walls, never floors - WALK_BARRIER_483; the square's floor, the mound, its low wall and its crown are walked on)
         ML.parts = { P, T, tentsP, tentsT, housesP, housesT, davidT, fence, tower, pilgrims, gy };
         return ML.parts;
       };
@@ -2145,14 +2146,14 @@
             for (const a of [-GATE.w / 2, 0, GATE.w / 2]) for (const b of [-D / 2, -D / 4, 0, D / 4, D / 2]) { const [x, z] = P(a, b), y = gnd(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
             const sill = hi + 0.06, [ix, iz] = P(0, 1.6), top = (Number.isFinite(G.top) ? G.top : gyAt(ix, iz) + 6.5) + GATE.over;
             G.sill = sill; G.topY = top;
-            put(GATE.w + 0.2, sill - (lo - 0.8), D, stoneM, 0, 0, lo - 0.8);   // the threshold
+            put(GATE.w + 0.2, sill - (lo - 0.8), D, stoneM, 0, 0, lo - 0.8).userData.walkTread = true;   // the threshold
             for (const sd of [-1, 1]) { const a = sd * (GATE.w / 2 + GATE.pier / 2), [x, z] = P(a, 0), yb = Math.min(TH(x, z), lo) - 1.5; put(GATE.pier, top - yb, D, wallM, a, 0, yb); }   // the piers
             put(GATE.w + 0.2, top - (sill + GATE.h), D, wallM, 0, 0, sill + GATE.h);   // over the opening
             for (const sd of [-1, 1]) { const lw = GATE.w / 2 - 0.15, lf = put(0.22, GATE.h - 0.2, lw, woodM, sd * (GATE.w / 2 - 0.13), D / 2 + lw / 2, sill); lf.userData.walkNot = true; }   // the leaves, open
             for (const side of [-1, 1]) for (let k = 1; k <= 14; k++) {   // the steps: outside (-1) and inside (1)
               const b = side * (D / 2 + (k - 0.5) * 1.0), g = Math.min(gnd(...P(-GATE.w / 2, b)), gnd(...P(0, b)), gnd(...P(GATE.w / 2, b))), yt = sill - 0.5 * k;
               if (yt <= g + 0.25) break;
-              put(GATE.w, yt - (g - 0.8), 1.02, stoneM, 0, b, g - 0.8);
+              put(GATE.w, yt - (g - 0.8), 1.02, stoneM, 0, b, g - 0.8).userData.walkTread = true;
             }
           }
         }
@@ -2253,8 +2254,13 @@
         // (userData.walkBarrier, 90-entry.js WALK_BARRIER_483): a fence round a yard, open to its lane - entered there, not over the wall;
         // and so the garden's wall, the low side walls of the terraces' flights of steps and the parapets of the stairs to the pool. The
         // houses and their roofs too: a roof under a terrace's wall was two climbs from the lane above (the wall's top, then the roof), or a
-        // step down from a higher wall - a barrier is never stood upon, so no one walks the roofs.
-        CG.traverse((o) => { if (o.isMesh && !o.userData.walkNot) o.userData.walkFloor = true; if (o.isMesh && /^irDavid(Courts|StepSides|StairsRail|GardenWall|Houses|HousesRoof)$/.test(o.name)) o.userData.walkBarrier = true; });
+        // step down from a higher wall - a barrier is never stood upon, so no one walks the roofs. And the same of every other thing
+        // that stands in the city (its wall and towers, the gates' piers, the fortress, the tower, David's house, the tent, the trees,
+        // the tombs' rock and its boulders): none of them is a floor.
+        // What he walks ON is the ground, the slopes, the flights' steps, the stairs' treads, the terraces' walls (climbed from below when
+        // under two amot, stepped down from above - the engine's own rules) and the gates' thresholds and steps (userData.walkTread);
+        // everything else of the city is a barrier - a wall, never a floor, and no place for a walk to begin in or on (WALK_START_483).
+        CG.traverse((o) => { if (!o.isMesh || o.userData.walkNot) return; o.userData.walkFloor = true; if (!/^irDavid(Ground|Slopes|Steps|Stairs|Terraces)$/.test(o.name) && !o.userData.walkTread) o.userData.walkBarrier = true; });
         ML.cityParts = { wallG, breachFill, outer, towers, fortG, towerG, stairG, davidG, arkTent };
         try { buildChannel(); } catch (e) { console.warn("[parallels] channel", e && e.message); }
         applyMillo();

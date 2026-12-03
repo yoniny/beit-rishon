@@ -54,7 +54,8 @@
           p2.setXYZ(i, x, y, z);
         }
         g2.computeVertexNormals();
-        const wm = new Mesh(g2, walkM); wm.name = "shiloachCliffWalk"; wm.userData.noPick = true; wm.userData.walkFloor = true; wm.castShadow = wm.receiveShadow = false; G.add(wm);
+        const wm = new Mesh(g2, walkM); wm.name = "shiloachCliffWalk"; wm.userData.noPick = true; wm.userData.walkFloor = true; wm.userData.walkBarrier = true;   // (a wall, never a floor; a walk does not begin in it - 90-entry.js WALK_BARRIER_483, WALK_START_483)
+        wm.castShadow = wm.receiveShadow = false; G.add(wm);
       }
       for (let i = 0; i < ps.count; i++) {
         const a = Math.atan2(ps.getZ(i), ps.getX(i)), v = ps.getY(i);

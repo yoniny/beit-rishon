@@ -1653,6 +1653,30 @@
     }
     return null;
   }
+  // WALK_START_483 (the City of David, now that its houses are the walker's - WALK_CITY_483, WALK_BARRIER_483): the walk began under the
+  // point the view looks at, as it is - inside a house (he then walked out through its wall, from within), or, when the view's point
+  // hung over the lower city (a pan keeps the target's height), on a roof. Where a thing never stood upon (userData.walkBarrier: a house,
+  // its roof, a fence) is over or under the start, he starts on the nearest spot that is free of one - the lane beside it: rings of an
+  // amah round the start, twelve ways each, to 16 amot. A spot is taken when the floor seen from above there is no barrier and no more
+  // than 8 amot off his own, goes on (within a step) 0.6 to four sides, and is not a high thing's top (nothing free of a barrier 3 amot
+  // round it lies more than 4.2 under it - the city's wall, a tower). Elsewhere - no barrier over or under him, as everywhere in Beit
+  // Sheni and in the Temple's own courts - nothing changes. Returns [x, z, fy], or null to keep the start
+  function ent_walkStartFree(x, z, fy) {
+    if (!Number.isFinite(fy)) return null;
+    const list = ent_solids("floor"), ray = new Raycaster(), o = new Vector3();
+    const top = (sx, sz) => { ray.set(o.set(sx, fy + 40, sz), CAM_DOWN); ray.near = 0; ray.far = 80; try { return ent_intersect.first(ray, list); } catch (_) { return null; } };
+    const bar = (h) => !!(h && h.object && h.object.userData && h.object.userData.walkBarrier);
+    if (!bar(top(x, z))) return null;
+    for (let r = 1; r <= 16; r++) for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6 + r * 0.26, sx = x + Math.sin(a) * r, sz = z + Math.cos(a) * r, h = top(sx, sz);
+      if (!h || bar(h) || Math.abs(h.point.y - fy) > 8) continue;
+      let ok = true;
+      for (const [dx, dz] of [[0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) { const g = top(sx + dx, sz + dz); if (!g || bar(g) || Math.abs(g.point.y - h.point.y) > WALK_UP) { ok = false; break; } }
+      for (let j = 0; ok && j < 8; j++) { const g = top(sx + Math.sin(j * Math.PI / 4) * 3, sz + Math.cos(j * Math.PI / 4) * 3); if (g && !bar(g) && g.point.y < h.point.y - 4.2) ok = false; }
+      if (ok) return [sx, sz, h.point.y];
+    }
+    return null;
+  }
   function ent_walkModeSet(on) {
     on = !!on;
     ent_wm.resume = false;   // WALK_PLACE_471: a walk set on or off by hand - no flight's walk after it
@@ -1722,6 +1746,7 @@
       }
       if (!Number.isFinite(fy)) { x = p.x; z = p.z; fy = ent_walkerFloor(p.x, p.z, p.y); }
       if (!Number.isFinite(fy)) fy = Math.max(0, q.y);
+      { const st = ent_walkStartFree(x, z, fy); if (st) { x = st[0]; z = st[1]; fy = st[2]; } }   // WALK_START_483: not in a house, not on its roof
       Object.assign(ent_wm, { x, z, fy, ey: fy + ent_wm.eye, yaw, pitch: -0.08, walked: 0, turnL: false, turnR: false, run: false, drag: null, tight: false });
       ent_walkerFig();
       controls.enabled = false;
