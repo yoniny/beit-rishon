@@ -12,6 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # 4.8.2 (the user's decision 58 א, 3.12.2026): our own check before the store's - tools/check.mjs --release: every module parses,
+      # no name declared twice, every view the panel asks for exists, the divine name is nowhere written out (the built folders too),
+      # and no note in the middle of a line swallows code (SWALLOWED_482 - the City of David's build, broken unseen from 4.2.0 to
+      # 4.8.1). Node only, a few seconds; a problem fails the job, and nothing is published.
+      - name: Our own check (tools/check.mjs --release)
+        run: node tools/check.mjs --release
       - uses: Otzaria/otzaria-plugin-validator@v1
         with:
           path: unified-plugin

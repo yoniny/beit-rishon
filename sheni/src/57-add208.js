@@ -1946,7 +1946,7 @@
         leave: () => { if (SHL.D) SHL.D.DG.visible = false; }, dbg: () => ({ route: SHL.D && SHL.D.route ? SHL.D.route.userData.count : null, fol: SHL.D && SHL.D.fol ? SHL.D.fol.length : null, offF: SHL.offF, offP: SHL.offP, SP: { x: SHL.SP.x, y: SHL.SP.y, gy: SHL.SP.gy, zT: SHL.SP.zT }, standF: standF(), standP: standP(), bowl: BOWL(), bowlY: bowlY(), T, len: SHL.L ? { out: SHL.L.OUT.len, back: SHL.L.BACK.len, in: SHL.L.IN.len } : null }) };
       SH.modelButtons = SH.modelButtons || [];
       SH.modelButtons.push({
-        id: "shiloachDemo", label: "הדגמה: ניסוך המים — מן השילוח", labelOn: "עצור את ההדגמה", maxDist: 140,
+        id: "shiloachDemo", label: "הדגמה: ניסוך המים מן השילוח", labelOn: "עצור את ההדגמה", maxDist: 140,
         title: "״צלוחית של זהב מחזקת שלשת לגים היה ממלא מן השלוח. הגיעו לשער המים, תקעו והריעו ותקעו״ (סוכה ד, ט). ההדגמה: מעזרת ישראל דרך עזרת נשים, הר הבית ושער חולדה המערבי, ובכבש שלפניו אל השילוח; ממלא, חוזר באותה דרך אל שער המים, ומנסך בספל המערבי, ושני כהנים תוקעים על שלחן החלבים.",
         anchor: () => [SHL.POOL[0], Y0 + 9, SHL.POOL[1]],
         get: () => SHL.run,

@@ -958,7 +958,7 @@
     });
     ctx.shared.modelButtons = ctx.shared.modelButtons || [];
     ctx.shared.modelButtons.push({
-      id: "arkGatesDemo", label: "הדגמה: ״דבקו שערים״ — הכנסת הארון", labelOn: "עצור את ההדגמה", maxDist: 46,
+      id: "arkGatesDemo", label: "הדגמה: הכנסת הארון — ״דבקו שערים״", labelOn: "עצור את ההדגמה", maxDist: 46,
       title: "״כשבנה שלמה את בית המקדש, ביקש להכניס ארון לבית קדשי הקדשים. דבקו שערים זה בזה״ (שבת ל.). ההדגמה: ארבעה כהנים נושאים את הארון, השערים דבקים, שלמה מתפלל על הכיור, השערים נפתחים, הארון נכנס תחת כנפי הכרובים, והענן ממלא את הבית.",
       anchor: [CO.xKodeshW + 2.5, F + 10.5, 0],
       get: () => D.run,

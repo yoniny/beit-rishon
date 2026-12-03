@@ -1672,7 +1672,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ["משמרות השוערים (דברי הימים א כו)", "המשמרות — שלושה לכהנים ועשרים ואחד ללויים"], ["לשכת הגזית", "לשכת הגזית — הסנהדרין"],
         ["בית המטבחים", "בית המטבחים"], ["מזבח הנחושת", "המזבח"], ["מידות המזבח — קווי האמות", "מידות המזבח — 32, 30, 28, 26, 24, והמזבח הקודם 28 על 28"],
         ["השיתין — השלמה מן המשנה", "השיתין — שני הנקבים וטבלת השיש"], ["ספלי הניסוך — השלמה מן המשנה", "ספלי הניסוך"],
-        ["הכבשים הקטנים — השלמה מן הגמרא", "כבשים קטנים — רש״י"], ["הכבש", "הכבש הגדול"], ["עולים במזרח ויורדים במערב — הכבש", "עולים במזרח ויורדים במערב — הכבש"],
+        ["הכבשים הקטנים — תוספות", "הכבשים הקטנים"], ["הכבש", "הכבש הגדול"], ["עולים במזרח ויורדים במערב — הכבש", "עולים במזרח ויורדים במערב — הכבש"],
         ["כיור משה", "הכיור"], ["מקום הלויים המשוררים", "דוכן הלויים"], ["האולם ובית החליפות", "האולם"], ["פשפשי בית החליפות", "פשפשי בית החליפות"],
         ["שולחנות האולם — ר׳ יוסי בר׳ יהודה", "שולחנות האולם — שיש וזהב"], ["פתח ההיכל ודלתותיו", "השער הגדול — ארבע הדלתות"],
         ["פתיחת דלתות ההיכל — הדגמה", "פתיחת השער הגדול — הדגמה"], ["ההיכל", "הקודש"], ["שיפוע רצפת הבית", "שיפוע רצפת הבית"],
@@ -1688,11 +1688,11 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         ["דין המנעל בהר הבית", "דין המנעל בהר הבית"], ["בית המדרש שבהר הבית", "בית המדרש שבהר הבית"], ["בית הכנסת שבהר הבית", "בית הכנסת שבהר הבית"],
         ["השער המערבי — שער קיפונוס", "שער קיפונוס"], ["השער הצפוני — שער טדי", "שער טדי"], ["השער הדרומי — שער חולדה", "שערי חולדה"],
         ["בין האולם ולמזבח", "בין האולם ולמזבח"], ["בית החליפות — חלונות הסכינים", "בית החליפות — חלונות הסכינים"],
-        ["חלקי יהודה ובנימין — הרצועה שבדרום המזבח", "חלקי יהודה ובנימין — הרצועה שבדרום המזבח"], ["הכבשים הקטנים — תוספות", "כבשים קטנים — תוספות"],
+        ["חלקי יהודה ובנימין — הרצועה שבדרום המזבח", "חלקי יהודה ובנימין — הרצועה שבדרום המזבח"], ["הכבשים הקטנים — השלמה מן הגמרא", "הכבשים הקטנים"],
         ["שלוש המחתות — בכל יום וביום הכיפורים", "שלוש המחתות — בכל יום וביום הכיפורים"], ["שולחן החלבים — שני השולחנות שבמערב הכבש", "שולחן החלבים — שני השולחנות שבמערב הכבש"],
         ["הליכת עולה רגל — בגובה העיניים (ברטנורא)", "הליכת עולה רגל — בגובה העיניים (ברטנורא)"], ["מצות ערבה — הדגמה", "מצות ערבה — הדגמה"],
         ["מעיין השילוח", "מעיין השילוח"], ["ניסוך המים מן השילוח — הדגמה", "ניסוך המים מן השילוח — הדגמה"],   // 117 א (12:09)
-        ["שלושה עשר השופרות — מתג", "שלשה עשר שופרות"],   // 112 ג (12:09)
+        ["שלושה עשר השופרות", "שלשה עשר שופרות"],   // NAMES_482: without "— מתג"   // 112 ג (12:09)
         ["בית המטבחים", "הטבעות"]   // 113 א (12:09): the Second Temple's rings - this house's slaughter place (its own pair with "בית המטבחים" stays first)
       );
       const samePlaceOf = (t) => {
@@ -3893,7 +3893,12 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
         }
       };
       // 1.0.1-K review (tour-8): the row's input is kept for ctx.ui.autoRotate (the presentation suspends the rotation through it)
-      const autoRotRow = toggleRow("סיבוב איטי", false, setAutoRotate);
+      // PANEL_ROWS_482 (the user's decision 59, 3.12.2026 01:43: "סיבוב אטי להעיף, שורה ניווט להעיף"): the row "סיבוב איטי" is gone from
+      // the panel - the bar's turn buttons do the turning. Its box is kept, out of the page, for ctx.ui.autoRotate (the presentation
+      // asks it and sets it; nothing else can switch it on now)
+      const autoRotRow = document.createElement("input");
+      autoRotRow.type = "checkbox";
+      autoRotRow.addEventListener("change", () => { try { setAutoRotate(autoRotRow.checked); } catch (_) {} });
       // 1.2.0 (the user): indoors the eye stays in the room while it orbits a vessel (the DEFAULT: to see the menorot from behind, come close
       // with the wheel and drag round them). MERGE_WALLS_480 (the user, 2.12.2026: "למה אני צריך 2 מתגים?"): the row "מעבר דרך קירות
       // (שקופים)" that let the eye pass the walls is gone - the bar's "קירות שקופים" on "גם קירות הבניין" does it (90-entry.js cam_inRoom)
@@ -4024,13 +4029,7 @@ html.tm-navfit #tm-panel{max-height:calc(100vh - var(--topbar-h, 56px) - 9px - v
       //@@slot buildUI.secLay
       if (uiCardSearch) for (const el of uiCardSearch) panel.appendChild(el);   // CARD_SEARCH_END_482 (72-words.js puts its own section after it, before the units' line)
       panel.appendChild(units);
-      const foot = document.createElement("div");
-      foot.id = "tm-foot";
-      // 1.1.0: the controls' hint is the "ניווט" dialog of the top bar; the foot only points there
-      foot.textContent = "הוראות ניווט — בכפתור ״ניווט״.";   // PANEL_END_482: shorter
-      foot.style.cursor = "pointer";
-      foot.addEventListener("click", () => { const b = document.getElementById("tm-help-btn"); if (b) b.click(); });
-      panel.appendChild(foot);
+      // PANEL_ROWS_482 (the user's decision 59): the line "הוראות ניווט — בכפתור ״ניווט״" is gone - the button itself is in the top bar
       // NEWS_WIN_211: the way back to the list of this version - the top bar's button goes once the list was seen (1.1.0, the user)
       {
         const fn = document.createElement("div");

@@ -2377,7 +2377,7 @@
       const MB = Array.isArray(ctx2.shared.modelButtons) ? ctx2.shared.modelButtons : (ctx2.shared.modelButtons = []);
       const anc = kAnc;   // KIYOR_PLACE_470: over the machine wherever it stands (relayout)
       MB.push({
-        id: "alt-mukhni-demo", label: "הדגמה: הכיור יורד לבור ועולה", labelOn: "עצור את ההדגמה", maxDist: 120,
+        id: "alt-mukhni-demo", label: "הדגמה: המוכני — הכיור יורד לבור ועולה", labelOn: "עצור את ההדגמה", maxDist: 120,
         title: "המוכני של בן קטין: בערב מסירים את מכסה הבור, והזרוע מרימה את הכיור מן הכן ומשקיעה אותו בבור, ״שלא יהיו מימיו נפסלין בלינה״ (יומא ג, י); בבוקר הוא עולה וחוזר אל הכן. צורת המכונה, הבור ומספר החבלים — בחירת מודל.",
         anchor: () => anc,
         get: () => M.t0 >= 0,

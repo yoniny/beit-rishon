@@ -836,7 +836,7 @@
       (ctx.shared.demoStops || []).push({ id: "hei-lulim-demo", running: () => lOn, stop: () => ctx.shared.lulimStop() });
       ctx.shared.modelButtons = ctx.shared.modelButtons || [];
       ctx.shared.modelButtons.push({
-        id: "hei-lulim-demo", label: "הדגמה: עלייה בלולים", labelOn: "עצור את ההדגמה", maxDist: 90,
+        id: "hei-lulim-demo", label: "הדגמה: הליכה בלולים", labelOn: "עצור את ההדגמה", maxDist: 90,
         title: "״ובלולים יעלו על התיכנה ומן התיכנה אל השלשים״ (מלכים א ו, ח) — מן החוץ דרך הפתח שבתא האמצעי שבדרום, ובלולים סביב העמוד, אל הקומה האמצעית ומשם אל השלישית.",
         anchor: () => {
           const p = ctx.camera && ctx.camera.position, YR = ctx.shared.yatziaReading;

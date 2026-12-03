@@ -2571,7 +2571,7 @@
           // 1.9.2 (the user, a screenshot from the court: "למה הכפתורים האלו מופיעים אם אני בכלל בשער?"): the demonstrations' pills only near
           // their place and seen - the ray test on (a wall between hides them), a short reach, and only from the ulam, the heichal or the court
           // in front of them
-          id: "hei-gate-demo", label: "הדגמה: פתיחת ארבע הדלתות", labelOn: "עצור את ההדגמה", maxDist: 90,
+          id: "hei-gate-demo", label: "הדגמה: פתיחת השער הגדול", labelOn: "עצור את ההדגמה", maxDist: 90,
           title: "ארבע דלתות השער הגדול (מידות ד, א), לשיטה שנבחרה בתפריט, תחת ״שיטות ומחלוקות״: הדלתות סגורות, המפתח והנגר, ונפתחות — בהליכה, בגובה העיניים. המתג של השיטה האחרת מראה את שלה.",
           anchor: () => {
             const p = ctx2.camera && ctx2.camera.position;
