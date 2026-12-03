@@ -1409,6 +1409,7 @@
   }
   function ent_walkerHopPlan1(x, z, fy, ux, uz, f) {
     const px = -uz, pz = ux, top0 = fy + WALK_HOP_H, SIDES = [0, -WALK_BODY, WALK_BODY];
+    if (f.hit && f.hit.object && f.hit.object.userData && f.hit.object.userData.walkBarrier) return null;   // WALK_BARRIER_483: a fence is not hopped
     let s0 = f.d;
     // taller than the highest hop: the face goes on over it (one level ray a side - the usual answer at a wall)
     for (const o of SIDES) if (ent_wbCast(x + px * o, top0 + 0.1, z + pz * o, ux, 0, uz, s0 + 0.6)) return null;
@@ -1437,6 +1438,8 @@
       if (y > top) top = y;
     }
     if (edge < 0 || !(top > fy + WALK_UP) || top > top0 + 0.06 || edge - s0 > WALK_HOP_D + 0.12) return null;   // deeper than WALK_HOP_D (or nothing to hop over)
+    // WALK_BARRIER_483: what he would go over (found by the floor loop or his body's rays - no face of it in hand) is a fence
+    for (const o of SIDES) { const sm = (s0 + edge) / 2, hb = ent_wbCast(x + ux * sm + px * o, top0 + 0.05, z + uz * sm + pz * o, 0, -1, 0, WALK_HOP_H + WALK_UP + 0.25); if (hb && hb.object && hb.object.userData && hb.object.userData.walkBarrier) return null; }
     // its own parts over the top the rays down found (a post at a corner, a rim at its very face): level rays across his width, a quarter
     // of an amah higher each time, to the first height clear over all of it
     for (let k = 0; k < 20; k++) {
@@ -1472,6 +1475,16 @@
     const y2 = ent_walkerFloor(x + ux, z + uz, y + WALK_UP);
     if (Number.isFinite(y2) && y2 >= y - WALK_UP) return true;
     return !!ent_wbCast(x, y + 0.6, z, ux, 0, uz, 1);   // (lower beyond - but a wall rises there: the ledge runs along it, not over a drop)
+  }
+  // WALK_BARRIER_483 (the user, 3.12.2026 02:49, of the City of David: "הוא מדלג, חוצה, עושה מה שבא"; his rule of 2.12.2026: a low
+  // barrier like the soreg is very large - one passes only through its openings): the low wall round a yard of the city is 5 to 9 amot
+  // long and 1.3 to 1.8 over the lane - under WALK_LONG_212's length when met at its middle, and as low as a kerb, so he hopped over it
+  // (6 of 8 sent at one), climbed onto it by a house's corner, or stepped onto it from the higher ground behind. A mesh that says
+  // userData.walkBarrier (set where the house builds it) is a fence: never stepped onto from below (more than 0.3 over his floor),
+  // never a kerb to step over, never a ledge to climb, never hopped - he goes round it to its opening. Is the top at (x, top, z) one?
+  function ent_walkerBarrier(x, z, top) {
+    const h = ent_wbCast(x, top + 0.3, z, 0, -1, 0, 0.6);
+    return !!(h && h.object && h.object.userData && h.object.userData.walkBarrier);
   }
   // WALK_RIM_212 (the user's report: stuck by the walk to the yesod in the azara - its kerbs stand a hair over a step, 1.25 - 1.35 amot
   // over the court): a thin rim a little over a step (up to WALK_RIM over his floor) is stepped over at once, as a kerb is, when his floor
@@ -1527,12 +1540,14 @@
       if (ch && !ent_walkerClear(x, z, fy)) ch = null;
       const y = ent_walkerFloor(sx, sz, fy + WALK_UP);
       if (ch || (Number.isFinite(y) && y > fy + WALK_UP + 0.05)) {
-        const ry = ch ? ch.point.y : y, r = ry <= fy + WALK_RIM ? ent_walkerRim(sx, sz, fy, d) : null;
+        const ry = ch ? ch.point.y : y, bar = ch ? !!(ch.object && ch.object.userData && ch.object.userData.walkBarrier) : ent_walkerBarrier(sx, sz, y);   // WALK_BARRIER_483: a fence is no kerb
+        const r = ry <= fy + WALK_RIM && !bar ? ent_walkerRim(sx, sz, fy, d) : null;
         if (r) { moved += Math.hypot(r.x - x, r.z - z); x = r.x; z = r.z; fy = r.y; break; }   // WALK_RIM_212: over a kerb
         W.floorStop = { x: sx, z: sz, y: ry };   // (for the push's measuring, ent_walkerHop)
         break;
       }
       if (!Number.isFinite(y)) break;
+      if (y > fy + 0.3 && ent_walkerBarrier(sx, sz, y)) { W.floorStop = { x: sx, z: sz, y }; break; }   // WALK_BARRIER_483: a fence's top is no step
       moved += Math.hypot(sx - x, sz - z); x = sx; z = sz; fy = y;
     }
     W.x = x; W.z = z; W.fy = fy;
@@ -1551,6 +1566,7 @@
     for (const k of [0.45, 0.75, 1.05]) {
       const x = W.x + ux * k, z = W.z + uz * k, y = ent_walkerFloor(x, z, W.fy + WALK_CLIMB + 0.1);
       if (!Number.isFinite(y) || y <= W.fy + WALK_UP - 0.05 || y > W.fy + WALK_CLIMB + 0.05) continue;
+      { const hb = hit(x, y + 0.3, z, 0, -1, 0, 0.6); if (hb && hb.object && hb.object.userData && hb.object.userData.walkBarrier) continue; }   // WALK_BARRIER_483: a fence's top is no ledge
       if (hit(W.x, y + 1.3, W.z, ux, 0, uz, k + 0.2) || hit(W.x, y + W.eye - 0.2, W.z, ux, 0, uz, k + 0.2)) continue;   // a wall over the ledge
       if (hit(x, y + 0.15, z, 0, 1, 0, W.eye + 0.3)) continue;   // a roof over it, under his head
       if (!ent_walkerClimbOk(x, z, y, ux, uz)) continue;   // WALK_CLIMB_GUARD_212: a ledge to stand on - not a rim over a drop, not into a solid
@@ -3580,7 +3596,7 @@
     ent_zoomStep();
     ent_zbStep();   // ZOOM_EASE_NZR: the + / − buttons and keys
     ent_liftStep();   // 1.0.2 (M): the eye's height (the keys, Shift + wheel)
-    if (ent_wm.on) ent_walkerStep();   // WALKER_470: walk mode - the walker sets the eye himself (no controls)
+    if (ent_wm.on) { ent_intersect.hold(true); try { ent_walkerStep(); } finally { ent_intersect.hold(false); } }   // WALKER_470: walk mode - the walker sets the eye himself (no controls); BOUNDS_HOLD_483: nothing moves while he steps - the solids' boxes are taken once for all his rays
     else {
       ent_walkStep();   // 1.2.2: the arrows walk
       cam_update();   // 1.2.0: controls.update(), "סיבוב איטי" in place in mode "look"

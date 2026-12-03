@@ -865,6 +865,11 @@
           basinY: SP.base, basinDz: 0.55, fallZ: SP.z - SP.zT, pool: null, lake: { dx: SHL.POOL[0] - SP.x, dz: SHL.POOL[1] - SP.z, rx: 3.2, rz: 2.3 },   // NATURAL_POOL_B2 (decision 122 b): the fall drops into a natural pool; the walled pool of before - gone
           lights: { torch: 85, moon: 34 }, sfx: (n, op) => { if (typeof SH.sfx === "function") SH.sfx(n, op); }, roar: { name: "water", dur: 4.5, gain: 3.2 } });
         SHL.kit.batchPlants();
+        // WALK_SPRING_483 (as the First Temple's, the slot buildUI of its 70-ui.slots.js): walk mode from the place "מעיין השילוח" (its
+        // view: 70-ui.slots.js, tg [-131, -51.5, 540], cam [-150, -26, 500] - the two must stay as they are there) started under the point
+        // the view looks at, inside the cliff; now that the cliff is a wall for the walker (shared/frag/shiloach.js WALK_CITY_483) he began
+        // shut among its spires. The view says where its walk starts (90-entry.js WALK_VIEW_472): before the natural pool, facing the fall
+        try { (SH.flyPoints = SH.flyPoints || {}).shiloachSpring = { pos: [-150, -26, 500], target: [-131, -51.5, 540], walk: [SP.x + 2, SP.z - 8, Math.atan2(-1.5, 8.3)] }; } catch (_) {}
         Y0 = SHL.kit.pool ? SHL.kit.pool.y0 : gy;
         SP.base = SHL.kit.basinY;
         if (!(typeof SH.camLow === "number" && SH.camLow <= Y0 - 3)) SH.camLow = Y0 - 3;   // SHILOACH_WEST_B2: the eye (and the walk mode) may go down into the valley, to the spring

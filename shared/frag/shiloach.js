@@ -34,10 +34,28 @@
     const rockM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.0 });
     const cA = new Color(0xb8642c), cL = new Color(0xd88f4c), cD = new Color(0x7e3f1c), cT = new Color();
     const recess = (x, y, z) => (Math.abs(x) < 1.25 * S && y < MY + 1.1 * S && z < 0.32 * S);   // the face round the opening stays back
+    // WALK_CITY_483 (the user, 3.12.2026: in walk mode the walker goes through large things): the cliff is noPick - no click, no wall for
+    // the eye - and so the walker walked through it. Each spire now has a plain copy of its own outline (14 x 6 faces - the drawn one is
+    // 56 x 30, too many triangles for his rays), not drawn, for the walker alone (userData.walkFloor, shared/90-entry.js ent_solids):
+    // a very large thing - a wall. One face only, so that a walker put inside it walks out. In both houses.
+    const walkM = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
     const spire = (cx, cz, rx, rz, h, sd) => {
       const g = new CylinderGeometry(1, 1, 1, 56, 30, true).translate(0, 0.5, 0), ps = g.attributes.position, col = new Float32Array(ps.count * 3);
       const base = Math.min(gL(cx - rx, cz), gL(cx + rx, cz), gL(cx, cz - rz), gL(cx, cz + rz), gL(cx, cz)) - 1.6;
       const top = gL(cx, cz) + h, H = top - base;
+      {
+        const g2 = new CylinderGeometry(1, 1, 1, 14, 6, true).translate(0, 0.5, 0), p2 = g2.attributes.position;
+        for (let i = 0; i < p2.count; i++) {
+          const a = Math.atan2(p2.getZ(i), p2.getX(i)), v = p2.getY(i);
+          const taper = (1 - 0.5 * Math.pow(v, 1.5)) * (v > 0.86 ? Math.sqrt(Math.max(0.02, 1 - Math.pow((v - 0.86) / 0.14, 2))) : 1);
+          const f = taper * (1 + 0.028 * Math.sin(a * 7 + sd) + 0.016 * Math.sin(a * 13 + v * 5 + sd * 2) + 0.11 * Math.sin(v * 3.6 + a * 2 + sd) + 0.06 * Math.sin(v * 7.5 + a * 3 + sd * 3) + 0.04 * Math.cos(a * 4 - v * 6 + sd));
+          let x = cx + Math.cos(a) * rx * f, z = cz + Math.sin(a) * rz * f; const y = base + v * H;
+          if (recess(x, y, z)) z = 0.32 * S;
+          p2.setXYZ(i, x, y, z);
+        }
+        g2.computeVertexNormals();
+        const wm = new Mesh(g2, walkM); wm.name = "shiloachCliffWalk"; wm.userData.noPick = true; wm.userData.walkFloor = true; wm.castShadow = wm.receiveShadow = false; G.add(wm);
+      }
       for (let i = 0; i < ps.count; i++) {
         const a = Math.atan2(ps.getZ(i), ps.getX(i)), v = ps.getY(i);
         const taper = (1 - 0.5 * Math.pow(v, 1.5)) * (v > 0.86 ? Math.sqrt(Math.max(0.02, 1 - Math.pow((v - 0.86) / 0.14, 2))) : 1);
