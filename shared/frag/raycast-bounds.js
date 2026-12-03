@@ -14,7 +14,7 @@
     // the burst is given again as it is. Outside a hold nothing changes.
     let heldAt = 0, holdN = 0;
     const bounds = (o) => {
-      if (heldAt) { const h = objectBounds.get(o); if (h && h.held === heldAt) return h.heldBox; }
+      if (heldAt) { const h = o.__tmB; if (h && h.held === heldAt) return h.heldBox; }   // (the record kept on the mesh itself: a plain field, not the map's search - 850 of them a ray)
       const g = o.geometry, p = g && g.attributes && g.attributes.position;
       // A custom/deformed raycast may hit outside the ordinary vertex box. Let it run.
       if (!o.isMesh || o.isSkinnedMesh || o.isBatchedMesh || !p || p.isGLBufferAttribute ||
@@ -58,7 +58,7 @@
       for (let i = 0; i < 16; i++) if (b.matrix[i] !== e[i]) { b.matrix[i] = e[i]; dirty = true; }
       if (dirty) b.world.copy(b.local).applyMatrix4(o.matrixWorld).expandByScalar(1e-7);
       const out = finite(b.world) ? b.world : null;
-      if (heldAt) { b.held = heldAt; b.heldBox = out; }
+      if (heldAt) { b.held = heldAt; b.heldBox = out; o.__tmB = b; }
       return out;
     };
     // INST_GRID_483 (the City of David in walk mode: its houses, roofs, terraces, steps and yards are instanced meshes of hundreds of
