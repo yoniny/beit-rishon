@@ -1691,10 +1691,11 @@
       // החומות אשר אצל גן המלך"; the Ralbag 3644:743 "אצל גן המלך" - in the south wall, by the king's garden; one wall only is drawn
       // there). Where along its wall each gate stands (the stretch of the outline, and how far along it), its size and its form - model
       // choices. Each: { id, i (the stretch POLY[i] -> POLY[i + 1]), u (how far along it), x, z, (dx, dz) along the wall, (nx, nz) into the city }
-      // GATES_484 (the user, 5.12.2026 19:10: "אגב השערים לא קטנים מדי?"; 19:15, decision 117: "ב"): the opening 8 amot wide and 7 high
-      // (until 4.8.3: 6 by 5.5 - small beside a wall that stands 9 to 11 amot over the threshold, and a man of 3). No source gives the
-      // gates' measure - a model choice, as before
-      const GATE = { w: 8, h: 7, pier: 2.4, over: 1.8 };
+      // GATES_484 (the user, 5.12.2026 19:10: "אגב השערים לא קטנים מדי?"; 19:15, decision 117: "ב" - 8 by 7; told that the wall leaves
+      // room for about 8 - it stands 9.3 to 11.5 amot over the thresholds - 21:05, decision 130 a: "תגביה"): the opening 8 amot wide
+      // and 8 high (until 4.8.3: 6 by 5.5 - small beside the wall, and a man of 3). No source gives the gates' measure - a model
+      // choice, as before
+      const GATE = { w: 8, h: 8, pier: 2.4, over: 1.8 };
       const GATES = [["ayin", 6, 0.232], ["bein", 5, 0.775], ["mayim", 1, 0.3]].map(([id, i, u]) => {
         const [ax, az] = POLY[i], [bx, bz] = POLY[(i + 1) % POLY.length], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
         let nx = -dz, nz = dx; if (nx * ((IR_C.W + IR_C.E) / 2 - x) + nz * ((IR_C.N + IR_C.tip[1]) / 2 - z) < 0) { nx = -nx; nz = -nz; }
@@ -2169,8 +2170,10 @@
           // out along that way, unseen from outside. NO SOURCE says where the second wall ran, how far from the first, how high or how
           // long - all MODEL CHOICES (W2): 12 amot out (middle to middle), its top 7 over the gate's threshold (the city's wall: about
           // 11.5), 2.2 thick, from 8 amot west of the gate's middle (short of the channel to the spring) to 44 east of it, toward the
-          // city's tip; its two ends open (a stretch of a longer wall, as Hezekiah's other wall is drawn by the Millo alone). Shown
-          // with the gate, in every time of the city. A wall for the walker (WALK_CITY_483, at the build's end).
+          // city's tip; its two ends open (a stretch of a longer wall, as Hezekiah's other wall is drawn by the Millo alone).
+          // SHOWN ONLY "בימי חזקיהו" (the user, 21:05, decision 130 c: "רק בימי חזקיהו"): in the group `outer`, with Hezekiah's other
+          // wall by the Millo ("ולחוצה החומה אחרת", II Chr 32:5; the row's option "בימי חזקיהו — חומה כפולה") - at first it was shown
+          // with the gate in every time. A wall for the walker while shown (WALK_CITY_483, at the build's end; a hidden mesh is none).
           {
             const G = GATES.find((q) => q.id === "bein"), W2 = { off: 12, a0: 8, a1: -44, h: 7, t: 2.2 };
             if (G && Number.isFinite(G.sill)) {
@@ -2178,7 +2181,7 @@
               let lo = Infinity;
               for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8, z = z0 + (z1 - z0) * k / 8; lo = Math.min(lo, TH(x, z), gnd(x, z)); }
               const yb = lo - 1.5, top = G.sill + W2.h;
-              const m = H2.box(gatesG, Math.hypot(x1 - x0, z1 - z0), top - yb, W2.t, wallM, (x0 + x1) / 2, yb, (z0 + z1) / 2);
+              const m = H2.box(outer, Math.hypot(x1 - x0, z1 - z0), top - yb, W2.t, wallM, (x0 + x1) / 2, yb, (z0 + z1) / 2);
               m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
               m.name = "irDavidWall2";
               m.userData.wallTop = top;

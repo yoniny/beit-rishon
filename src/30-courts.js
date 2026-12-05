@@ -416,16 +416,20 @@
         bench.name = "lesserCourtBench";
         bench.castShadow = bench.receiveShadow = true;
         lg2.add(bench);
-        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: 0.45, s: 0.7, pose: "bench", seat: 0.45, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.2, name: "lesserCourtFigures" });
+        // FEET_FLOOR_484 (the user, 5.12.2026 21:05, decision 130 b: "לתקן"): the chamber's floor is a slab 0.08 thick (below), and the
+        // figures stood on its underside - their feet were under the floor (their shoes were never seen; bare now, they must be). FL:
+        // the judges' legs reach the floor's top (the bench's top stays at 0.45), the scribes and the students stand and sit on it
+        const FL = 0.08;
+        PPL.crowd(lg2, PPL.facing(arcPts(R, 23, 0, Math.PI), [0, 0], false), { y: 0.45, s: 0.7, pose: "bench", seat: 0.45 - FL, kind: "judge", tone: PPL.age(23), big: 11, shadow: true, fwd: 0.2, name: "lesserCourtFigures" });
         // the two scribes, standing before them, one at the right and one at the left (Sanhedrin 4:3)
-        PPL.crowd(lg2, [[-2.2, 1.3, Math.PI], [2.2, 1.3, Math.PI]], { y: 0, s: 0.7, pose: "stand", kind: "scribe", tone: () => 1, shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(lg2, [[-2.2, 1.3, Math.PI], [2.2, 1.3, Math.PI]], { y: FL, s: 0.7, pose: "stand", kind: "scribe", tone: () => 1, shadow: true, name: "lesserCourtFigures" });
         // the three rows of students (4:4): round, on the ground (Rashi 37a) / straight (the Yad Ramah)
         const stR = new Group(), stS = new Group();
         stS.visible = false;
         lg2.add(stR);
         lg2.add(stS);
-        PPL.crowd(stR, [6.15, 4.95, 3.75].flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: 0, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
-        PPL.crowd(stS, [1.3, 2.5, 3.7].flatMap((dz) => Array.from({ length: 23 }, (_, i) => [-5.5 + i * 0.5, -dz, Math.PI])), { y: 0, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(stR, [6.15, 4.95, 3.75].flatMap((r) => PPL.facing(arcPts(r, 23, 0.07 * Math.PI, 0.93 * Math.PI), [0, 0], true)), { y: FL, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
+        PPL.crowd(stS, [1.3, 2.5, 3.7].flatMap((dz) => Array.from({ length: 23 }, (_, i) => [-5.5 + i * 0.5, -dz, Math.PI])), { y: FL, s: 0.6, pose: "ground", kind: "student", shadow: true, name: "lesserCourtFigures" });
         rounds.push(stR);
         straights.push(stS);
         // the chamber: three whole walls, the front one with its door (3 wide, 5 high), and the roof
@@ -654,9 +658,12 @@
           }
           return out;
         };
+        // FEET_FLOOR_484 (the user's decision 130 b): the chamber's marble lies 0.03 over the court's level, and the figures' feet were
+        // under it (measured: the floor at AZ + 0.03). GFL: the judges' legs to the marble's top, the students and the scribes on it
+        const GFL = 0.03;
         // PEOPLE_KIT_204: a judge on each seat, his face as the seat's; the one in the middle a little larger; the beards white by
         // him, grey further and black-brown at the row's two ends ("יושבין לפניו כפי שניהם וכפי מעלתם", the Rambam, Sanhedrin 1:3)
-        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0, Math.PI), [SX, SZ], false), { y: AZ + 0.45, s: 0.62, pose: "bench", seat: 0.45, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
+        PPG.crowd(g, PPG.facing(ovalPts(SA, SB, CRT_GAZIT_SEATS.n, 0, Math.PI), [SX, SZ], false), { y: AZ + 0.45, s: 0.62, pose: "bench", seat: 0.45 - GFL, kind: "judge", tone: PPG.age(CRT_GAZIT_SEATS.n), big: (CRT_GAZIT_SEATS.n - 1) / 2, name: "sanhedrinFigures" });
         const stRound = new Group(), stStraight = new Group();
         stRound.name = "sanhedrinStudentsRound";
         stStraight.name = "sanhedrinStudentsStraight";
@@ -664,11 +671,11 @@
         g.add(stRound);
         g.add(stStraight);
         // the students sit on the ground, their faces to the judges ("יושבין לפניהם"): no beards, a kippah and peyot (the user, 12.11.2026 01:42)
-        PPG.crowd(stRound, [1.9, 3.2, 4.5].flatMap((d) => PPG.facing(ovalPts(SA - d, SB - d, 23, 0.1 * Math.PI, 0.9 * Math.PI), [SX, SZ], true)), { y: AZ, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });
-        PPG.crowd(stStraight, [1.7, 3.0, 4.3].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ - 6.6 + i * 0.6, -Math.PI / 2])), { y: AZ, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
+        PPG.crowd(stRound, [1.9, 3.2, 4.5].flatMap((d) => PPG.facing(ovalPts(SA - d, SB - d, 23, 0.1 * Math.PI, 0.9 * Math.PI), [SX, SZ], true)), { y: AZ + GFL, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });
+        PPG.crowd(stStraight, [1.7, 3.0, 4.3].flatMap((dx) => Array.from({ length: 23 }, (_, i) => [SX - dx, SZ - 6.6 + i * 0.6, -Math.PI / 2])), { y: AZ + GFL, s: 0.58, pose: "ground", kind: "student", name: "sanhedrinFigures" });   // GAZIT_MEIRI_137: north-south
         ctx.shared.sanhedrinRows = { mode: "round", set(m) { this.mode = m === "straight" ? "straight" : "round"; stRound.visible = this.mode === "round"; stStraight.visible = this.mode === "straight"; const LS = ctx.shared.lesserStudents; if (LS) { for (const x of LS.rounds) x.visible = this.mode === "round"; for (const x of LS.straights) x.visible = this.mode === "straight"; } return this.mode; } };   // 1.3.7: the lesser chambers' rows too
         // the two scribes of the judges, standing in the half circle before them
-        PPG.crowd(g, [-2.6, 2.6].map((sx) => [SX - 0.6, SZ + sx, -Math.PI / 2]), { y: AZ, s: 0.62, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // their faces to the judges, a tablet in the hand ("וכותבין")
+        PPG.crowd(g, [-2.6, 2.6].map((sx) => [SX - 0.6, SZ + sx, -Math.PI / 2]), { y: AZ + GFL, s: 0.62, pose: "stand", kind: "scribe", tone: () => 1, name: "sanhedrinScribe" });   // their faces to the judges, a tablet in the hand ("וכותבין")
         // the names inside: a layer that goes with the open roof (the pill "crt-gazit-roof")
         const gazitIn = new Group();
         gazitIn.name = "gazitInside";
