@@ -4230,15 +4230,19 @@
             return [p[0], p[1], p[2], 0.86 + 0.1 * Math.sin(Math.PI * j / 3)];
           });
           const bands = [0.49, 0.635, 0.78].map(bandAt);
-          // the foot: its heel on the floor at the leg's end, the toes up and forward; in a shoe as the other foot's
-          const fa = -LL.ga + 1.22, fd = [Math.sin(fa), Math.cos(fa)], fn = [-Math.cos(fa), Math.sin(fa)];   // (y, z): the foot's way, its sole's normal
-          const ank = LL.at(LL.len), ext = Math.hypot(0.1 * fd[0], 0.034 * fn[0]);
-          const foot = new SphereGeometry(1, 10, 6);
-          foot.scale(0.052, 0.034, 0.1);
+          // the foot: its heel on the floor at the leg's end, the toes up and forward
+          // FEET_484 (the user's decision 106, 5.12.2026): bare, as every figure inside the Temple Mount - the kit's own bare foot (PW.foot),
+          // in this figure's skin tone; its ankle at the leg's end. Until 4.8.3 a ball in a dark shoe, as the other foot's was
+          const fa = -LL.ga + 1.22;   // the foot's way, from +z up
+          const ank = LL.at(LL.len);
+          const foot = PW.foot(LEG, false);
           foot.rotateX(-fa);
-          const fz = ank[1] + fd[1] * 0.035, fy = -0.5 + 0.003 + ext;
-          foot.translate(xc, fy, fz);
-          const shoeM = new MeshStandardMaterial({ color: 0x2f2a26, roughness: 0.9 });
+          foot.computeBoundingBox();
+          foot.translate(xc, -0.5 + 0.003 - foot.boundingBox.min.y, ank[1] + 0.05 * Math.sin(fa) + 0.012 * Math.cos(fa));
+          foot.computeBoundingBox();
+          const fbb = foot.boundingBox, fy = (fbb.min.y + fbb.max.y) / 2, fz = (fbb.min.z + fbb.max.z) / 2, ext = (fbb.max.y - fbb.min.y) / 2;   // (its middle and half its height, for the checks: MUM.leg)
+          const footM = PW.mats.skin.clone();
+          footM.color.setHex(PW.SKINS[1]);   // (the kit's tone of a crowd's first figure)
           // the staff: a plain stick, from the floor at his left leaning on his left shoulder
           const sF = [0.5, -0.5 + 0.004, 0.1], sC = [0.362, 0.62, 0.02], sd0 = [sC[0] - sF[0], sC[1] - sF[1], sC[2] - sF[2]], sl = Math.hypot(...sd0), SL = 1.52;
           const stick = new CylinderGeometry(0.019, 0.022, SL, 8, 6);
@@ -4251,7 +4255,7 @@
             G.add(mumMesh(wind, linen));
             for (const b of boards) G.add(mumMesh(b, wood));
             for (const b of bands) G.add(mumMesh(b, linen));
-            G.add(mumMesh(foot, shoeM));
+            G.add(mumMesh(foot, footM));
             G.add(mumMesh(stick, staffM));
           }
           MUM.leg = { LL, xc, foot: [xc, fy, fz], ext, stick: [sF, sd0.map((v) => v / sl), SL] };
@@ -4372,5 +4376,8 @@
       // pocket between the big ramp, the altar and the walk to the yesod (90-entry.js ent_walkViewStart)
       azarah: { pos: [150, 105, 150], target: [20, 15, 0], walk: [80, 9.5, -Math.PI / 2] }
     });
+    // WALK_SEEN_484: the house's own start of a walk, for a far view whose point is not what is seen (90-entry.js ent_walkModeSet) -
+    // the same open court before the altar, facing it
+    ctx2.shared.walkHome = [80, 9.5, -Math.PI / 2];
   }
 

@@ -1691,7 +1691,10 @@
       // החומות אשר אצל גן המלך"; the Ralbag 3644:743 "אצל גן המלך" - in the south wall, by the king's garden; one wall only is drawn
       // there). Where along its wall each gate stands (the stretch of the outline, and how far along it), its size and its form - model
       // choices. Each: { id, i (the stretch POLY[i] -> POLY[i + 1]), u (how far along it), x, z, (dx, dz) along the wall, (nx, nz) into the city }
-      const GATE = { w: 6, h: 5.5, pier: 2.4, over: 1.8 };
+      // GATES_484 (the user, 5.12.2026 19:10: "אגב השערים לא קטנים מדי?"; 19:15, decision 117: "ב"): the opening 8 amot wide and 7 high
+      // (until 4.8.3: 6 by 5.5 - small beside a wall that stands 9 to 11 amot over the threshold, and a man of 3). No source gives the
+      // gates' measure - a model choice, as before
+      const GATE = { w: 8, h: 7, pier: 2.4, over: 1.8 };
       const GATES = [["ayin", 6, 0.232], ["bein", 5, 0.775], ["mayim", 1, 0.3]].map(([id, i, u]) => {
         const [ax, az] = POLY[i], [bx, bz] = POLY[(i + 1) % POLY.length], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
         let nx = -dz, nz = dx; if (nx * ((IR_C.W + IR_C.E) / 2 - x) + nz * ((IR_C.N + IR_C.tip[1]) / 2 - z) < 0) { nx = -nx; nz = -nz; }
@@ -2065,11 +2068,11 @@
         // terraces' walls across it (the rise there is the ground's own slope), flights of steps (all six boxes of a flight)
         {
           const drop = (list, group, hit, mates) => { const keep = []; for (let k = 0; k < list.length; k += group) { let bad = false; for (let j = 0; j < group; j++) if (hit(list[k + j])) bad = true; keep.push(!bad); } const f = (L2, g2) => { const o = []; for (let k = 0; k < L2.length; k++) if (keep[Math.floor(k / g2)]) o.push(L2[k]); L2.length = 0; for (const v of o) L2.push(v); }; f(list, group); for (const [L2, g2] of mates || []) f(L2, g2); };
-          const along = (b) => { const c = Math.cos(b[6] || 0), n = Math.sin(b[6] || 0), lz = b[5] > b[3], len = lz ? b[5] : b[3], ux = lz ? n : c, uz = lz ? c : -n; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) if (inGate(b[0] + ux * u * len, b[2] + uz * u * len, 3.8, -1, 17)) return true; return false; };   // (a long box: five points along its length)
-          drop(hs, 1, (h) => inGate(h[0], h[2], 4.2 + Math.max(h[3], h[5]) / 2, -2, 17), [[hsC, 1], [rf, 1], [rfC, 1]]);
+          const along = (b) => { const c = Math.cos(b[6] || 0), n = Math.sin(b[6] || 0), lz = b[5] > b[3], len = lz ? b[5] : b[3], ux = lz ? n : c, uz = lz ? c : -n; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) if (inGate(b[0] + ux * u * len, b[2] + uz * u * len, GATE.w / 2 + 0.8, -1, 17)) return true; return false; };   // (a long box: five points along its length)
+          drop(hs, 1, (h) => inGate(h[0], h[2], GATE.w / 2 + 1.2 + Math.max(h[3], h[5]) / 2, -2, 17), [[hsC, 1], [rf, 1], [rfC, 1]]);
           drop(courts, 2, (b) => along(b));
           drop(rw, 1, (b) => along(b));
-          drop(tst, 6, (b) => inGate(b[0], b[2], 4.6, -1, 17));
+          drop(tst, 6, (b) => inGate(b[0], b[2], GATE.w / 2 + 1.6, -1, 17));   // (GATES_484: the three margins as they were, round the wider gate)
         }
         // (WALK_CITY_483: a flight's four steps and its two low side walls in two meshes - the side walls are fences for the walker, the
         // steps are his way up: a flight is entered at its foot or its head, not over its side)
@@ -2144,7 +2147,7 @@
             const put = (w, h, d, mat, a, b, y) => { const [x, z] = P(a, b), m = H2.box(gatesG, w, h, d, mat, x, y, z); m.rotation.y = ry; return m; };
             let lo = Infinity, hi = -Infinity;
             for (const a of [-GATE.w / 2, 0, GATE.w / 2]) for (const b of [-D / 2, -D / 4, 0, D / 4, D / 2]) { const [x, z] = P(a, b), y = gnd(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-            const sill = hi + 0.06, [ix, iz] = P(0, 1.6), top = (Number.isFinite(G.top) ? G.top : gyAt(ix, iz) + 6.5) + GATE.over;
+            const sill = hi + 0.06, [ix, iz] = P(0, 1.6), top = Math.max((Number.isFinite(G.top) ? G.top : gyAt(ix, iz) + 6.5) + GATE.over, sill + GATE.h + 1.2);   // (GATES_484: never less than 1.2 of wall over the opening)
             G.sill = sill; G.topY = top;
             put(GATE.w + 0.2, sill - (lo - 0.8), D, stoneM, 0, 0, lo - 0.8).userData.walkTread = true;   // the threshold
             for (const sd of [-1, 1]) { const a = sd * (GATE.w / 2 + GATE.pier / 2), [x, z] = P(a, 0), yb = Math.min(TH(x, z), lo) - 1.5; put(GATE.pier, top - yb, D, wallM, a, 0, yb); }   // the piers
@@ -2154,6 +2157,32 @@
               const b = side * (D / 2 + (k - 0.5) * 1.0), g = Math.min(gnd(...P(-GATE.w / 2, b)), gnd(...P(0, b)), gnd(...P(GATE.w / 2, b))), yt = sill - 0.5 * k;
               if (yt <= g + 0.25) break;
               put(GATE.w, yt - (g - 0.8), 1.02, stoneM, 0, b, g - 0.8).userData.walkTread = true;
+            }
+          }
+          // WALL2_484 (the user, 5.12.2026 19:10, on the one wall drawn by the gate "between the two walls": "יש לזה מקור"; shown the
+          // sources, 19:15, decision 116: "כן"): A SECOND WALL BY THAT GATE. Read in his library: Metzudat David on II Kings 25:4
+          // (3335:1467) "בדרך השער העומד בין שתי החומות אשר אצל גן המלך"; the Ralbag (3644:742) "שיצאו דרך שהיה בין שתי חומות כדי
+          // שלא יראום כשדים ולא ירגישו בהם"; Chomat Anakh (3298:388) "דרך השער שהיה בין שתי החומות"; the Malbim (3379:759) "כי ירושלים
+          // היתה מוקפת ג' חומות"; and on the same words in Isaiah 22:11 Rashi (3686:1417) "החומות כפולות: חיל וחומה". (Rashi on II Kings
+          // 25:4, 3680:826, reads otherwise: a cave from the king's house to the plains of Jericho.) So: a stretch of an outer wall,
+          // lower than the city's wall, outside it and along it by the gate - the gate opens into the way between the two, and one goes
+          // out along that way, unseen from outside. NO SOURCE says where the second wall ran, how far from the first, how high or how
+          // long - all MODEL CHOICES (W2): 12 amot out (middle to middle), its top 7 over the gate's threshold (the city's wall: about
+          // 11.5), 2.2 thick, from 8 amot west of the gate's middle (short of the channel to the spring) to 44 east of it, toward the
+          // city's tip; its two ends open (a stretch of a longer wall, as Hezekiah's other wall is drawn by the Millo alone). Shown
+          // with the gate, in every time of the city. A wall for the walker (WALK_CITY_483, at the build's end).
+          {
+            const G = GATES.find((q) => q.id === "bein"), W2 = { off: 12, a0: 8, a1: -44, h: 7, t: 2.2 };
+            if (G && Number.isFinite(G.sill)) {
+              const P = (a, b) => [G.x + G.dx * a + G.nx * b, G.z + G.dz * a + G.nz * b], [x0, z0] = P(W2.a0, -W2.off), [x1, z1] = P(W2.a1, -W2.off);
+              let lo = Infinity;
+              for (let k = 0; k <= 8; k++) { const x = x0 + (x1 - x0) * k / 8, z = z0 + (z1 - z0) * k / 8; lo = Math.min(lo, TH(x, z), gnd(x, z)); }
+              const yb = lo - 1.5, top = G.sill + W2.h;
+              const m = H2.box(gatesG, Math.hypot(x1 - x0, z1 - z0), top - yb, W2.t, wallM, (x0 + x1) / 2, yb, (z0 + z1) / 2);
+              m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+              m.name = "irDavidWall2";
+              m.userData.wallTop = top;
+              G.wall2 = { a: [x0, z0], b: [x1, z1], top, off: W2.off, t: W2.t };
             }
           }
         }
@@ -2299,7 +2328,7 @@
         } catch (e) { console.warn("[parallels] ir david view limits", e && e.message); }
         return IR.visible;
       };
-      ctx.shared.irDavid = { get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
+      ctx.shared.irDavid = { get on() { return IR.visible; }, set: setLayer, millo: MILLO_C, ground: (x, z) => ridgeH(x, z), buildChannel: () => buildChannel(), rebuildChannel: () => { ML.chSig = null; return buildChannel(); }, channel: () => ML.channel || null, drawnH: (x, z) => drawnH(x, z), poly: () => IR_C.poly, gates: () => GATES.map((G) => ({ wall2: G.wall2 || null, id: G.id, x: G.x, z: G.z, dx: G.dx, dz: G.dz, nx: G.nx, nz: G.nz, sill: G.sill, top: G.topY, w: GATE.w, h: GATE.h })), stats: () => ({ houses: ML.cityCount || 0, terraces: ML.terraceCount || 0, courts: ML.courtCount || 0, flights: ML.stepFlights || 0, check: ML.chk || null, milloCheck: ML.milloChk || null, millo: !!ML.parts, err: ML.err, errC: ML.errC, buildMs: ML.buildMs }) };
       ctx.shared.millo = {
         get form() { return ML.form; }, get time() { return ML.time; },
         setForm(f) { ML.form = f === "tel" ? "tel" : "plaza"; applyMillo(); return ML.form; },

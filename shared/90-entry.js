@@ -328,13 +328,13 @@
   var CAM_LOOK_MIN = 0.03;
   var cam = { mode: "orbit", inside: true, lookLock: false, roofed: false, floorY: -Infinity, decideAt: 0, ray: null, n: new Vector3(), tmp: new Vector3(), s: new Spherical(), dirs: [new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1)], up: new Vector3(0, 1, 0) };
   var ent_look = cam;   // (the name the roofed test below uses for its ray and directions)
-  var ent_sol = { t: -1e9, all: [], roof: [], floor: [], door: [], doorBox: null };
+  var ent_sol = { t: -1e9, all: [], roof: [], floor: [], door: [], walkOnly: [], doorBox: null };
   //@@include raycast-bounds
   function ent_solids(withCut) {
     const now = performance.now();
     if (now - ent_sol.t > 1000) {
       ent_sol.t = now;
-      const all = [], roof = [], floor = [], door = [], cut = new Set();
+      const all = [], roof = [], floor = [], door = [], walkOnly = [], cut = new Set();
       for (const k of ["cutaway", "yatziaCut", "ulamCut", "forestBoardsCut"]) {
         const list = ctx && ctx[k];
         if (Array.isArray(list)) for (const m of list) if (m) cut.add(m);
@@ -359,7 +359,7 @@
         // userData.walkFloor stays out of every list but the walk's floor (ent_solids("floor")).
         if (o.isMesh && o.userData.noPick && o.userData.walkFloor && !off) {
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
-          if (m && m.visible !== false) floor.push(o);
+          if (m && m.visible !== false) { floor.push(o); walkOnly.push(o); }   // WALK_EYE_484: walkOnly - these alone
         }
         if (o.isMesh && !o.userData.noPick && !(o.geometry && o.geometry.type === "BoxGeometry" && o.scale.x > 1000)) {
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
@@ -385,9 +385,10 @@
       ent_sol.roof = roof;
       ent_sol.floor = floor;
       ent_sol.door = door;
+      ent_sol.walkOnly = walkOnly;
       ent_sol.doorBox = null;   // (their boxes, made when first asked for - ent_walkDuck)
     }
-    return withCut === "floor" ? ent_sol.floor : withCut ? ent_sol.roof : ent_sol.all;
+    return withCut === "floor" ? ent_sol.floor : withCut === "walkOnly" ? ent_sol.walkOnly : withCut ? ent_sol.roof : ent_sol.all;
   }
   // WALK_DOOR_480: a doorway lower than the walker (a wicket): the ray at his eyes meets its lintel while the one at 1.3 passes under it -
   // where a door stands (the hit within an amah of a door's box, up to two amot over its top), he stoops and goes through. The doors'
@@ -1139,7 +1140,11 @@
       try {
         const dir = want.clone().sub(head), L = dir.length(); dir.divideScalar(L);
         const ray = cam.ray || (cam.ray = new Raycaster()); ray.camera = camera; ray.set(head, dir); ray.near = 0.3; ray.far = L;
-        const h = ent_intersect.first(ray, ent_solids(false));
+        // WALK_EYE_484 (the user's note 103 b, 5.12.2026: in the City of David the eye behind the walker was at times behind a house's
+        // roof - "אם זה בקלות"): the City's houses, walls and ground are the walk's alone (noPick, userData.walkFloor - ent_solids
+        // "walkOnly"), so this test did not see them; now they too bring the eye in before them. The nearer of the two lists' hits
+        const hitEye = () => { const a = ent_intersect.first(ray, ent_solids(false)), w = ent_solids("walkOnly"), b = w.length ? ent_intersect.first(ray, w) : null; return a && b ? (a.distance <= b.distance ? a : b) : a || b; };
+        const h = hitEye();
         if (h) {
           const room = W.tight ? 4 : 3, d1 = Math.max(1.2, h.distance - 0.4);
           if (d1 >= room) want.copy(head).addScaledVector(dir, d1);
@@ -1148,7 +1153,7 @@
             w2.set(W.x - f.x * 4.5, eyeY + 9, W.z - f.z * 4.5);
             const dir2 = w2.sub(head), L2 = dir2.length(); dir2.divideScalar(L2);
             ray.set(head, dir2); ray.far = L2;
-            const h2 = ent_intersect.first(ray, ent_solids(false)), d2 = h2 ? Math.max(1.2, h2.distance - 0.4) : L2;
+            const h2 = hitEye(), d2 = h2 ? Math.max(1.2, h2.distance - 0.4) : L2;
             if (d2 >= room) want.copy(head).addScaledVector(dir2, d2);
             else tight = true;
           }
@@ -1708,7 +1713,38 @@
       // over it and the eye has none (the view looks from outside at a point under a ramp or an overhang), he starts as from far - on the
       // first open floor toward the eye. An eye inside a house (its rooms seen from within) - under the view's point, as before
       const under = !vw && p.distanceTo(q) <= 90 && Number.isFinite(fy) && ent_roofed(new Vector3(q.x, fy + ent_wm.eye, q.z)) && !ent_roofed(p);
-      if (!(vw && Number.isFinite(vwY)) && (p.distanceTo(q) > 90 || under)) {
+      // WALK_SEEN_484 (a report passed on by the user, 5.12.2026 19:54: "כשמפעילים הליכה בהקטנה הענין מסתבך"): found - the view made small
+      // with the wheel (the zoom keeps the point under the cursor, so the view's point - the orbit's own target - drifts: after 25
+      // notches it lay on the Mount's floor 150 amot behind the House, hidden by it), then the walk button: he started under that
+      // hidden point, in a far corner of the Mount, facing a wall - not at what the picture's middle shows. Now, from far (90 amot and
+      // more): the first thing the middle of the picture shows (a ray from the eye through the view's point, on the solids and on
+      // the walk's own - the City of David); when it lies more than 40 amot (level) from the view's point, that point is not what is
+      // seen and is left: inside the Temple Mount he starts at the house's own start of a walk (ctx.shared.walkHome [x, z, yaw] - the
+      // open court before the altar, facing the House), and outside it on the lowest open ground that goes on (three samples within
+      // WALK_UP), from what is seen toward the eye, within 60 amot - facing it. A view whose point is what is seen: as before.
+      let seenStart = false;
+      if (!(vw && Number.isFinite(vwY)) && p.distanceTo(q) > 90) {
+        try {
+          const ray = ent_look.ray || (ent_look.ray = new Raycaster()), dirS = new Vector3().subVectors(q, p).normalize();
+          ray.camera = camera; ray.set(p, dirS); ray.near = 0.5; ray.far = 8000;
+          const hA = ent_intersect.first(ray, ent_solids(false)), wOnly = ent_solids("walkOnly"), hB = wOnly.length ? ent_intersect.first(ray, wOnly) : null;
+          const hS = hA && hB ? (hA.distance <= hB.distance ? hA : hB) : hA || hB;
+          if (hS && Math.hypot(hS.point.x - q.x, hS.point.z - q.z) > 40) {
+            const S = (ctx && ctx.shared) || {}, sx0 = hS.point.x, sz0 = hS.point.z, inMount = typeof S.harHabayitHas === "function" ? S.harHabayitHas(sx0, sz0) : true, H0 = S.walkHome;
+            if (inMount && Array.isArray(H0)) {
+              const hy = ent_walkerFloor(H0[0], H0[1], 400);
+              if (Number.isFinite(hy)) { x = H0[0]; z = H0[1]; fy = hy; yaw = H0[2]; seenStart = true; }
+            } else if (!inMount) {
+              const hx = p.x - sx0, hz = p.z - sz0, hl = Math.hypot(hx, hz) || 1, ys = [];
+              for (let d = 0; d <= 60; d += 2.5) { const sx = sx0 + (hx / hl) * d, sz = sz0 + (hz / hl) * d; ys.push([ent_walkerFloor(sx, sz, 400), sx, sz]); }
+              let low = Infinity;
+              for (let i = 0; i + 2 < ys.length; i++) { const a = ys[i][0], b = ys[i + 1][0], c = ys[i + 2][0]; if (Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) && Math.max(a, b, c) - Math.min(a, b, c) <= WALK_UP && a < low) low = a; }
+              for (const [y, sx, sz] of ys) if (Number.isFinite(y) && y <= low + WALK_UP && ent_walkOpen(sx, y, sz)) { x = sx; z = sz; fy = y; seenStart = true; break; }
+            }
+          }
+        } catch (_) {}
+      }
+      if (!seenStart && !(vw && Number.isFinite(vwY)) && (p.distanceTo(q) > 90 || under)) {
         const hx = p.x - q.x, hz = p.z - q.z, hl = Math.hypot(hx, hz) || 1, at = new Vector3();
         let d0 = -1;
         for (let d = 0; d <= 70; d += 2.5) {

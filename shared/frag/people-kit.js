@@ -88,7 +88,8 @@
     // hands, parchment for the scribes' tablets), its head, eyes and hair. Until now here a texture of its own, a ball of a head with a
     // nose of two small balls, and the eyes drawn round
     const FACE = tm_face(), texFace = FACE.tex.skin;
-    const mCloth = new MeshStandardMaterial({ color: 0x2f2f36, vertexColors: true, roughness: 0.9 });      // the black robe, the kippah, the shoes
+    const mCloth = new MeshStandardMaterial({ color: 0x2f2f36, vertexColors: true, roughness: 0.9 });      // the black robe, the kippah
+    const mShoe = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.3, metalness: 0, envMapIntensity: 0.9 });   // FEET_484: polished black leather (the tone - the vertices')
     const mSkin = new MeshStandardMaterial({ color: 0xffffff, map: texFace, roughness: 0.8 });
     const mHair = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.95, side: DoubleSide });
     // FACE_E: the near figures' hair - face.js's materials for it (the strands' texture, their ends single hairs - alphaTest); the balls
@@ -314,6 +315,58 @@
     };
     // MUMIN_W: a hand where the caller puts it - h = { H (its wrist's end of the palm), W (the wrist, the arm's end), rx, ry }
     const handAt = (sd, h) => { const q = handFlat(sd); if (h.rx) q.rotateX(h.rx); if (h.ry) q.rotateY(h.ry); q.translate(h.H[0], h.H[1], h.H[2]); return { W: h.W, hand: skinPart(q) }; };
+    // ---------- FEET_484 (the user, 5.12.2026 18:50: "יכול להיות שיש מישהו עם נעליים בביהמ"ק? במודל שלי"; 19:04, decision 106: "ב רק
+    // תשפר את הנעליים ותתאים אותן לנעליים אלגנטיות של היום. תוסיף גם את ג'"): until 4.8.3 every figure of this kit had two dark balls for
+    // shoes (in the robe's own cloth), in the Temple too - against the model's own card "דין המנעל בהר הבית" (Berakhot 9:5: "לא יכנס להר
+    // הבית במקלו ובמנעלו"; the Rambam, Beit HaBechirah 7:2). Now each figure has BARE FEET inside the Temple Mount and SHOES outside it:
+    // footBare - the heel, the arch, the ball, five toes, the ankle up into the robe (the skin's patch, the figure's own skin tone);
+    // footShoe - a plain black leather shoe of today, as the user asked: an almond toe with a toe cap, a welted sole, a low heel, a dark
+    // sock up into the robe. Both in the figure's units, the ankle over the origin, the floor at y 0, the toes to +z; sd: +1 the left
+    // foot (at +x). MODEL CHOICES: the feet's and the shoe's form and measures.
+    const bumpF = (a, b, x) => { const t = (x - a) / (b - a); return t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t); };
+    const rowsOf = (T) => (v) => T[Math.round(v * (T.length - 1))];
+    const FB_T = [0, 0.02, 0.07, 0.16, 0.3, 0.45, 0.6, 0.75, 0.88, 0.96, 1], FB_W = [[0, 0.026], [0.2, 0.03], [0.45, 0.0305], [0.75, 0.042], [1, 0.04]], FB_H = [[0, 0.04], [0.2, 0.06], [0.4, 0.05], [0.7, 0.03], [1, 0.02]];
+    const footBare = (sd) => {
+      const ZB = -0.062, LEN = 0.222, tv = rowsOf(FB_T), parts = [];   // from the heel's back to the toes' roots
+      parts.push(surf(8, FB_T.length - 1, (u, v, o) => {
+        const t = tv(v), a = u * TAU, cs = Math.cos(a), sn = Math.sin(a);
+        const cap = t < 0.16 ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - t / 0.16, 2))) : t > 0.9 ? Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.9) / 0.1, 2))) : 1;
+        o.x = spl(FB_W, t) * cap * Math.sign(cs) * Math.pow(Math.abs(cs), 0.8) + sd * 0.004 * bumpF(0.5, 1, t);
+        o.y = 0.002 + (sn > 0 ? spl(FB_H, t) * (0.4 + 0.6 * cap) * Math.pow(sn, 0.85) : 0);
+        o.z = ZB + t * LEN;
+      }));
+      for (let i = 0; i < 5; i++) {   // the toes, the great one at the inner side
+        const rx = [0.0125, 0.0088, 0.0082, 0.0076, 0.007][i], rz = [0.022, 0.0175, 0.016, 0.0145, 0.013][i];
+        parts.push(at(sph(rx, rx * 0.86, rz, 5, 4), sd * (-0.0265 + i * 0.0157), rx * 0.86 + 0.001, ZB + LEN - 0.01 + [0.013, 0.012, 0.008, 0.003, -0.003][i]));
+      }
+      parts.push(at(new CylinderGeometry(0.031, 0.035, 0.14, 8, 1, true), 0, 0.105, -0.012));   // the ankle, up under the hem
+      return mergeGeometries(parts.map(skinPart));
+    };
+    const SH_T = [0, 0.012, 0.04, 0.085, 0.15, 0.23, 0.295, 0.305, 0.4, 0.5, 0.6, 0.69, 0.752, 0.76, 0.82, 0.88, 0.93, 0.965, 0.988, 1];
+    const SH_W = [[0, 0.025], [0.15, 0.0325], [0.35, 0.034], [0.55, 0.04], [0.7, 0.0445], [0.82, 0.042], [0.92, 0.033], [1, 0.02]];
+    const SH_H = [[0, 0.05], [0.08, 0.06], [0.3, 0.062], [0.42, 0.055], [0.6, 0.042], [0.8, 0.034], [0.93, 0.028], [1, 0.016]];
+    const footShoe = (sd) => {
+      const ZB = -0.078, LEN = 0.285, LEATHER = 0.026, SOLE = 0.012, tv = rowsOf(SH_T);
+      const capW = (t) => (t < 0.085 ? Math.sqrt(Math.max(0, 1 - Math.pow(1 - t / 0.085, 2))) : t > 0.88 ? Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.88) / 0.12, 2))) : 1);
+      const ys = (t) => 0.022 - 0.01 * sstep(0.3, 0.52, t);                                                  // the sole's top: higher over the heel
+      const lean = (t) => -sd * 0.006 * sstep(0.55, 1, t) + sd * 0.003 * bumpF(0.5, 0.9, t);                  // the toe a little to the inner side, the ball out
+      const upper = surf(10, SH_T.length - 1, (u, v, o) => {
+        const t = tv(v), a = u * TAU, cs = Math.cos(a), sn = Math.sin(a), k = capW(t), capOn = t >= 0.76 ? 0.0013 : 0;   // (the toe cap lies over the vamp)
+        o.x = (spl(SH_W, t) * k + capOn) * Math.sign(cs) * Math.pow(Math.abs(cs), 0.75) + lean(t);
+        o.y = ys(t) + (sn > 0 ? (spl(SH_H, t) * (t > 0.88 ? 0.35 + 0.65 * k : 1) + capOn) * Math.pow(sn, 0.85) : 0);
+        o.z = ZB + t * LEN;
+        o.c = LEATHER * (t === 0.752 && sn > 0 ? 0.45 : 1);                                                   // the cap's seam
+      });
+      const sole = surf(10, SH_T.length - 1, (u, v, o) => {
+        const t = tv(v), a = u * TAU, cs = Math.cos(a), sn = Math.sin(a);
+        o.x = (spl(SH_W, t) + 0.0045) * capW(t) * Math.sign(cs) * Math.pow(Math.abs(cs), 0.5) + lean(t);
+        o.y = sn > 0 ? ys(t) + 0.001 : (t < 0.3 || t > 0.6 ? 0 : 0.009 * (1 - sstep(0.46, 0.6, t)));           // the heel's breast, the waist raised
+        o.z = ZB - 0.004 + t * (LEN + 0.008);
+        o.c = SOLE;
+      });
+      const sock = shade(at(new CylinderGeometry(0.03, 0.034, 0.15, 8, 1, true), 0, 0.12, -0.012), 0.016);
+      return mergeGeometries([upper, sole, sock]);
+    };
     const cache = {};
     // PEOPLE_KIT_211: `robe` - the robe's own colour (the cap and the far figure go with it); a standing figure holds the tablet
     // and the pen only when it is a scribe (kind "worker": the same body, its two hands before it)
@@ -357,7 +410,6 @@
           const HO = sd === legOut ? handOnLeg(L, sd) : mum && mum.hand && mum.hand[sd] ? handAt(sd, mum.hand[sd]) : null;   // MUMIN_W: the hand of the stretched leg's side lies on its thigh, along its slope; or where the caller puts it
           if (!noArms) for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.27, 0.43, 0.03], HO ? HO.W : [sd * 0.15, 0.225, 0.26])) cloth.push(q);   // (EAT_B2: noArms - the arms are the caller's)
           if (!noArms) skin.push(HO ? HO.hand : hand(sd, [sd * 0.13, 0.2, 0.27], -sd * 0.25));
-          if (sd !== legOut) cloth.push(shade(at(sph(0.05, 0.032, 0.1, 5, 3), sd * 0.1, -L + 0.032, 0.42), 0.4));   // the shoes (MUMIN_W: not the stretched leg's - the caller's)
         } else if (pose === "ground") {
           for (const q of arm([sd * 0.245, SY - 0.01, 0], [sd * 0.285, 0.44, -0.02], [sd * 0.262, 0.225, 0.15])) cloth.push(q);
           skin.push(hand(sd, [sd * 0.25, 0.195, 0.17], sd * 0.1));
@@ -367,7 +419,6 @@
           const W = sd > 0 ? [0.11, 1.4, 0.25] : [-0.1, 1.46, 0.27];
           if (!noArms) for (const q of arm([sd * 0.25, SY - 0.01, 0], [sd * 0.275, 1.4, 0.02], W)) cloth.push(q);   // MUSICIANS_305
           if (!noArms) skin.push(hand(sd, sd > 0 ? [0.1, 1.395, 0.26] : [-0.09, 1.475, 0.27], -sd * 0.3));
-          cloth.push(shade(at(sph(0.05, 0.03, 0.1, 5, 3), sd * 0.1, 0.03, 0.07), 0.4));
         }
       }
       if (pose === "bench") cloth.push(lapBench(L, legOut));
@@ -376,6 +427,17 @@
         skin.push(shade(flatUV(at(rot(new BoxGeometry(0.21, 0.016, 0.27), -0.5), 0.01, 1.455, 0.37), 0.92, 0.86), 1));   // the scribe's tablet ("וכותבין", Sanhedrin 4:3)
         cloth.push(shade(limb([-0.07, 1.5, 0.36], [-0.11, 1.6, 0.33], 0.006, 0.004, 5), 0.5));                          // and his pen
       }
+      // FEET_484: the two feet - bare, and in shoes (a man on the ground: his feet under the robe - none; MUMIN_W: the stretched leg's
+      // foot is the caller's): the near level's, each its own InstancedMesh (crowd)
+      const feet = pose === "ground" ? null : (() => {
+        const y0 = pose === "bench" ? -L : 0, z0 = pose === "bench" ? 0.355 : 0, bare = [], shoe = [];
+        for (const sd of [-1, 1]) {
+          if (pose === "bench" && sd === legOut) continue;
+          bare.push(at(rot(footBare(sd), 0, sd * 0.2, 0), sd * 0.1, y0, z0));
+          shoe.push(at(rot(footShoe(sd), 0, sd * 0.13, 0), sd * 0.1, y0, z0 + 0.006));
+        }
+        return { bare: mergeGeometries(bare), shoe: mergeGeometries(shoe) };
+      })();
       cloth.push(headT(kind === "kohen" ? hatK() : kind === "levi" ? kippahBack(14, 3) : kippah(14, 3)));
       const avG = kind === "kohen" ? avnet(seated ? -OFF : 0, 40, 12) : null;   // AVNET_305
       // FACE_E: the head with its neck, and its hair - face.js's: "lo" for every near figure; "hi" (and the balls of the eyes) for the few
@@ -435,10 +497,11 @@
       }
       far.push(tint(at(sph(HR[0], HR[1], HR[2], 6, 4), 0, HY, 0), cS));
       far.push(tint(at(sph(HR[0] * 1.09, HR[1] * 1.09, HR[2] * 1.09, 6, 2, 0, TAU, 0, 0.92), 0, HY, -0.004), cK));
-      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null };   // TEFILLIN_A2; FACE_E: head, close
+      const R0 = { cloth: mergeGeometries(cloth), skin: skin.length ? mergeGeometries(skin) : null, head, hair, close, mid, far: mergeGeometries(far), avnet: avG, tef: kind === "kohen" || kind === "levi" ? tefG(HY) : null, feet };   // TEFILLIN_A2; FACE_E: head, close; FEET_484: feet
       if (mum && mum.warp) {   // MUMIN_W: every part of the figure moved alike - near, mid and far, and the full face when it is made
         const f = mum.warp;
         for (const k of ["cloth", "skin", "head", "far", "avnet", "tef"]) warpGeo(R0[k], f, k);
+        if (feet) { warpGeo(feet.bare, f, "cloth"); warpGeo(feet.shoe, f, "cloth"); }   // FEET_484 (as the old shoes, which were of the cloth)
         R0.hair.forEach((q) => warpGeo(q, f, "hair"));
         for (const k of ["cloth", "skin", "hair", "avnet"]) warpGeo(mid[k], f, "mid-" + k);
         const g0 = close.geo;
@@ -458,6 +521,11 @@
       const noAv = o.avnet === false, avN = G.avnet && !noAv ? mk(G.avnet, AVN.mat()) : null, avD = G.mid.avnet && !noAv ? mk(G.mid.avnet, AVN.mat()) : null;   // AVNET_305
       const tef = G.tef ? mk(G.tef, mTefP) : null;   // TEFILLIN_A2
       if (avN) AVN.meshes.push(avN, avD);
+      // FEET_484: o.feet "bare" | "shoe" - as said; else by the figure's place: bare inside the Temple Mount (ctx.shared.harHabayitHas(x, z),
+      // each house's 20-mount.js - the square of its walls), in shoes outside it. A figure that walks in through a gate of the Mount
+      // (the walker of walk mode, the processions from the Shiloach) is barefoot from the gate, and in shoes again when it goes out
+      const feetMode = o.feet === "bare" || o.feet === "shoe" ? o.feet : "auto";
+      const ftB = G.feet ? mk(G.feet.bare, mSkin) : null, ftS = G.feet ? mk(G.feet.shoe, mShoe) : null, SHOD = [], ftAt = [];
       let ax = 0, az = 0;
       for (const p of pts) { ax += p[0] / n; az += p[1] / n; }
       let R = 0;
@@ -493,6 +561,23 @@
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
         if (im.count > 0) (im === fm ? far : im === mCl || im === mSk || im === mHr || im === avD ? mid : near).add(im);
       }
+      // FEET_484: each of the two meshes holds only its own figures, packed (ftAt[i]: figure i's place in its mesh), so that a crowd all
+      // barefoot draws no shoe at all; laid again when a figure's state changes. Not culled (their instances change)
+      const feetLay = () => {
+        let b = 0, sN = 0;
+        for (let i = 0; i < n; i++) {
+          if (SHOD[i]) { ftS.setMatrixAt(sN, M[i]); ftAt[i] = sN++; }
+          else { ftB.setMatrixAt(b, M[i]); ftB.setColorAt(b, CS[i]); ftAt[i] = b++; }
+        }
+        ftB.count = b; ftS.count = sN; ftB.visible = b > 0; ftS.visible = sN > 0;
+        ftB.instanceMatrix.needsUpdate = ftS.instanceMatrix.needsUpdate = true;
+        if (ftB.instanceColor) ftB.instanceColor.needsUpdate = true;
+      };
+      if (ftB) {
+        for (let i = 0; i < n; i++) SHOD[i] = feetMode === "shoe";
+        for (const im of [ftB, ftS]) { im.frustumCulled = false; near.add(im); }
+        feetLay();
+      }
       near.visible = false;
       far.visible = false;
       anchor.position.set(ax, o.y, az);
@@ -511,6 +596,21 @@
       const sel = new Map(), wInv = new Matrix4(), cL = new Vector3(), hp = new Vector3();
       const lastCamera = new Vector3(), lastParent = new Matrix4();
       let selKey = "", poseVersion = 0, lastPose = -1, lastFactor = 0;
+      // FEET_484: the state by the place, when the crowd is seen near - only when a figure or the crowd's parent has moved
+      const ftP = new Vector3(), ftParent = new Matrix4();
+      let ftPose = -1;
+      const feet = !ftB || feetMode !== "auto" ? null : {
+        update() {
+          const has = ctx.shared && ctx.shared.harHabayitHas;
+          if (typeof has !== "function") return;
+          parent.updateWorldMatrix(true, false);
+          if (ftPose === poseVersion && ftParent.equals(parent.matrixWorld)) return;
+          ftPose = poseVersion; ftParent.copy(parent.matrixWorld);
+          let ch = false;
+          for (let i = 0; i < n; i++) { ftP.setFromMatrixPosition(M[i]).applyMatrix4(parent.matrixWorld); const sh = !has(ftP.x, ftP.z); if (sh !== SHOD[i]) { SHOD[i] = sh; ch = true; } }
+          if (ch) feetLay();
+        }
+      };
       const putClose = (i, j) => {   // figure i as the j-th of the near ones
         const sl = slots[i], hk = CL.hair[sl[0]], hj = hk.count++;
         CL.head.setMatrixAt(j, M[i]); CL.head.setColorAt(j, CS[i]); CL.eyes.setMatrixAt(j, M[i]);
@@ -545,7 +645,7 @@
           flagAll();
         }
       };
-      LOD.push({ near, mid, far, anchor, parent, R: R * 1.0, lv: 1, k: o.lodK > 0 ? o.lodK : 1, min: o.minLv | 0, tef, close });   // PEOPLE_LOD_304: lodK, minLv (this house's copy); TEFILLIN_A2; FACE_E: close
+      LOD.push({ near, mid, far, anchor, parent, R: R * 1.0, lv: 1, k: o.lodK > 0 ? o.lodK : 1, min: o.minLv | 0, tef, close, feet });   // PEOPLE_LOD_304: lodK, minLv (this house's copy); TEFILLIN_A2; FACE_E: close; FEET_484: feet
       // MUSICIANS_305: the crowd's handle - its level of detail, and a figure moved (its matrix: place, turn, scale)
       const lodE = LOD[LOD.length - 1], allIm = [cloth, skin, fm, mCl, mSk, mHr].concat(avN ? [avN, avD] : [], tef ? [tef] : []).filter(Boolean);   // AVNET_305, TEFILLIN_A2
       let disposed = false;
@@ -562,7 +662,7 @@
             const j = AVN.meshes.indexOf(im);
             if (j >= 0) AVN.meshes.splice(j, 1);
           }
-          for (const im of allIm.concat([head], hairs, clAll)) im.dispose();
+          for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [])) im.dispose();
           if (o.mum && o.mum.legOut) mCl0.dispose();   // this crowd's private double-sided clone
           for (const g of [near, mid, far, anchor]) { g.removeFromParent(); g.clear(); }
         },
@@ -570,12 +670,14 @@
           if (disposed) return;
           for (const im of allIm) im.setMatrixAt(i, m);
           M[i].copy(m);
+          if (ftB) (SHOD[i] ? ftS : ftB).setMatrixAt(ftAt[i], m);   // FEET_484
           poseVersion++;
           const c = sel.get(i), sl = slots[i];
           if (c) { CL.head.setMatrixAt(c[0], m); CL.eyes.setMatrixAt(c[0], m); CL.hair[c[1]].setMatrixAt(c[2], m); }   // FACE_E: a near one - its full face moves
           else { head.setMatrixAt(i, m); if (sl) hairs[sl[0]].setMatrixAt(sl[1], m); }
         },
-        done() { if (!disposed) for (const im of allIm.concat([head], hairs, clAll)) im.instanceMatrix.needsUpdate = true; }
+        done() { if (!disposed) for (const im of allIm.concat([head], hairs, clAll, ftB ? [ftB, ftS] : [])) im.instanceMatrix.needsUpdate = true; },
+        feet: feet ? () => feet.update() : null   // FEET_484: the feet's state set now (a figure drawn outside the model's own frames)
       };
       return near;
     };
@@ -653,6 +755,7 @@
         if (lv !== e.lv || e.near.visible !== (lv === 0) || e.mid.visible !== (lv === 1)) { e.lv = lv; e.near.visible = lv === 0; e.mid.visible = lv === 1; e.far.visible = lv === 2; }
         if (e.tef && lv === 0) e.tef.visible = tefOK();   // TEFILLIN_A2
         if (e.close && lv === 0) e.close.update(cam, f);   // FACE_E: the nearest figures' full face
+        if (e.feet && lv === 0) e.feet.update();   // FEET_484: bare inside the Mount, in shoes outside it
       }
     });
     // pts [[x, z] ...] along a row round the centre c: every one's face to the row's inner side (`away`: to its outer side)
@@ -665,6 +768,6 @@
     });
     // the beards along a row of n judges: white by the one in the middle, grey further, black-brown at the two ends
     const age = (n) => (i) => { const d = Math.abs(i - (n - 1) / 2) / ((n - 1) / 2); return d < 0.34 ? 0 : d < 0.67 ? 1 : 2; };
-    return (ctx.__tmPeople = { crowd, facing, age, rig, legLine });   // MUMIN_W: legLine
+    return (ctx.__tmPeople = { crowd, facing, age, rig, legLine, foot: (sd, shod) => (shod ? footShoe(sd) : footBare(sd)), mats: { skin: mSkin, shoe: mShoe }, SKINS });   // MUMIN_W: legLine; FEET_484: foot, mats, SKINS (a foot the caller draws)
   }
   // ===== PEOPLE_KIT_204 END

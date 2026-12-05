@@ -807,4 +807,10 @@
     ctx.shared.gates = Object.assign(ctx.shared.gates || {}, { greatE: gE, greatW: gW, greatN: gN, greatS: gS, newCourtE: { x: WC.x1, z: 0, name: "השער המזרחי של החצר החיצונה" } });
     ctx.shared.outerCourtItems = outerItems; // 1.0.1 (FIXES D.3): [{key, name, x, y, z, cam}] - the chambers (north pair), the עמוד and the donation chest, for the UI's place items
     ctx.shared.groundY = GROUND_Y;
+    // FEET_484: inside the Temple Mount (the square of its walls, 500 x 500) - the figures of the people kit are barefoot there, and in
+    // shoes outside it (shared/frag/people-kit.js; the user's decision 106, 5.12.2026); the line - the middle of the wall
+    ctx.shared.harHabayitHas = (x, z) => x > CO2.harW && x < CO2.harE && z > CO2.harN && z < CO2.harS;
+    // WALK_SEEN_484: the house's own start of a walk, for a far view whose point is not what is seen (90-entry.js ent_walkModeSet) -
+    // the inner court on the House's axis, between the east gate and the altar's place (14 amot east of its east face), facing west
+    ctx.shared.walkHome = [CO2.xAltarE + 14, CO2.altarZ, -Math.PI / 2];
   }

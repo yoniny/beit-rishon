@@ -7,6 +7,9 @@
     ctx2.root.add(g);
     const CX = (CO.harW + CO.harE) / 2;
     const CZ = (CO.harN + CO.harS) / 2;
+    // FEET_484: inside the Temple Mount (the square of its walls, 500 x 500) - the figures of the people kit are barefoot there, and in
+    // shoes outside it (shared/frag/people-kit.js; the user's decision 106, 5.12.2026); the line - the middle of the wall
+    ctx2.shared.harHabayitHas = (x, z) => x > CO.harW && x < CO.harE && z > CO.harN && z < CO.harS;
     const T = 5;
     const WH = 27;
     // (1.9.1: the eastern wall's height is per reading - see ctx2.shared.eastWall below; until 1.9.0 one height, 24)
@@ -478,7 +481,7 @@
       const ensureFig = () => {
         if (fig) return;
         fig = new Group(); SG.add(fig);
-        try { tm_people(ctx2).crowd(fig, [[OLV.x, 0, -Math.PI / 2]], { y: yTop + 0.4, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, exact: true, name: "parahPriest" }); } catch (_) {}
+        try { tm_people(ctx2).crowd(fig, [[OLV.x, 0, -Math.PI / 2]], { y: yTop + 0.4, s: 1.4, pose: "stand", kind: "kohen", robe: 0xf1ede2, exact: true, name: "parahPriest", feet: "bare" }); } catch (_) {}   // FEET_484 (the user's decision 112, 5.12.2026 19:10: "יחף") - outside the Mount, and barefoot
       };
       ctx2.labels.push(
         { text: "״שהכהן השורף את הפרה עומד בראש הר המשחה, ומתכוון ורואה בפתחו של היכל בשעת הזית הדם״ (מידות ב, ד)", x: OLV.x - 10, y: E + 9, z: 0, size: 4, layer: "parahSight", far: 1600 },
