@@ -1717,13 +1717,15 @@
       // with the wheel (the zoom keeps the point under the cursor, so the view's point - the orbit's own target - drifts: after 25
       // notches it lay on the Mount's floor 150 amot behind the House, hidden by it), then the walk button: he started under that
       // hidden point, in a far corner of the Mount, facing a wall - not at what the picture's middle shows. Now, from far (90 amot and
-      // more): the first thing the middle of the picture shows (a ray from the eye through the view's point, on the solids and on
+      // more), in a view zoomed by the wheel since the last flight (ent_wm.wheeled - a view as a flight left it keeps its own point: the
+      // check of every place's view, 228 of them, showed six whose point stands 40 amot and more behind what the ray meets first - a
+      // gate seen over its ramp, the chel, the Mount of Olives - and they start where they did): the first thing the middle of the picture shows (a ray from the eye through the view's point, on the solids and on
       // the walk's own - the City of David); when it lies more than 40 amot (level) from the view's point, that point is not what is
       // seen and is left: inside the Temple Mount he starts at the house's own start of a walk (ctx.shared.walkHome [x, z, yaw] - the
       // open court before the altar, facing the House), and outside it on the lowest open ground that goes on (three samples within
       // WALK_UP), from what is seen toward the eye, within 60 amot - facing it. A view whose point is what is seen: as before.
       let seenStart = false;
-      if (!(vw && Number.isFinite(vwY)) && p.distanceTo(q) > 90) {
+      if (ent_wm.wheeled && !(vw && Number.isFinite(vwY)) && p.distanceTo(q) > 90) {
         try {
           const ray = ent_look.ray || (ent_look.ray = new Raycaster()), dirS = new Vector3().subVectors(q, p).normalize();
           ray.camera = camera; ray.set(p, dirS); ray.near = 0.5; ray.far = 8000;
@@ -2211,6 +2213,7 @@
         }
         return;
       }
+      ent_wm.wheeled = true;   // WALK_SEEN_484: the wheel's zoom keeps the point under the cursor - the view's point may no longer be what is seen
       const dy = e.deltaY;
       if (!dy || !isFinite(dy)) {
         if (e.ctrlKey) e.preventDefault();   // a pinch event with no vertical delta: still never zoom the page
@@ -3650,6 +3653,7 @@
         const lk = flyAnim.look;
         flyAnim = null;
         ent_flyLastT = null;
+        ent_wm.wheeled = false;   // WALK_SEEN_484: the view's point is the flight's own
         cam_killInertia();   // CAM_219 (2): nothing of an input in the flight goes on after it
         if (lk) cam.lookForce = true;   // ULAM_PILL_470 (cam_decide's slot: "look" while it holds - until the next flight)
         cam_decide();   // 1.2.0
